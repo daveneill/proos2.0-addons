@@ -1,0 +1,157 @@
+import os
+"""Core 2.0 Health bench (register 2099). Run from the core folder: python3 bench2/health2_bench.py"""
+import json
+import re
+import sys
+import time
+
+sys.path.insert(0, ".")
+from proos import health2, healthmon, door  # noqa: E402
+
+fails = []
+
+
+def check(ok, what):
+    print(("PASS  " if ok else "FAIL  ") + what)
+    if not ok:
+        fails.append(what)
+
+
+names = {"media_player.family_room_samsung_tv": "Family Room TV", "media_player.family_room_shield_2": "Shield"}
+name = lambda e: names.get(e, "A device")  # noqa: E731
+now = time.time()
+incs = [
+    {"id": "a", "kind": "committed_unavailable", "room": "Family Room", "slug": "family_room", "severity": "critical",
+     "subject": "media_player.family_room_samsung_tv", "since": now - 600},
+    {"id": "b", "kind": "committed_missing", "room": "Family Room", "slug": "family_room",
+     "subject": "media_player.gone_tv_old"},
+    {"id": "c", "kind": "link_unstable", "room": "Family Room", "slug": "family_room",
+     "subject": "media_player.family_room_shield_2",
+     "cause": "media_player.family_room_shield_2 dropped its reporting link 5 times in the last 30 minutes."},
+    {"id": "d", "kind": "source_no_input", "room": "Family Room", "slug": "family_room",
+     "subject": "media_player.family_room_shield_2"},
+    {"id": "e", "kind": "provisional_room", "room": "Family Room", "slug": "family_room", "subject": "prov"},
+    {"id": "f", "kind": "record_fault", "room": "Family Room", "slug": "family_room", "subject": "rec"},
+    {"id": "g", "kind": "update_pending", "room": "ProOS", "slug": "site", "title": "ProOS update"},
+    {"id": "h", "kind": "gear_down", "room": "Site", "slug": "site", "title": "Switch down"},
+    {"id": "i", "kind": "membership_drift", "room": "Home", "slug": "home", "title": "drifted"},
+]
+out = health2.payload(incs, name, now=now)
+ids = [x["id"] for x in out]
+check(ids == ["a", "b", "c", "d", "e", "f"], "only the H1 faults reach Repairs (update, network, drift stay off): %s" % ids)
+for x in out:
+    check(health2.clean(x["title"]) and health2.clean(x["cause"]),
+          "words clean (no entity id, no platform name): %s" % x["title"])
+    check(isinstance(x.get("fix"), dict) and x["fix"].get("kind") in ("reload", "open"), "has a fix: %s" % x["title"])
+byid = {x["id"]: x for x in out}
+check(byid["a"]["title"] == "Family Room TV isn't answering" and "10 minutes" in byid["a"]["cause"],
+      "not answering: named, with how long — %s" % byid["a"]["cause"][:70])
+check(byid["a"]["fix"] == {"kind": "reload", "entity": "media_player.family_room_samsung_tv", "name": "Family Room TV"},
+      "not answering: the fix is Reload of that device")
+check("5 times in the last 30 minutes" in byid["c"]["cause"] and byid["c"]["fix"].get("holds"), "dropping: count kept, fix reload + watch")
+check(byid["d"]["fix"]["url"] == "/config/areas/area/family_room", "no input: the fix opens the room (AV Setup)")
+check(not health2.clean("media_player.family_room_samsung_tv is down") and not health2.clean("Home Assistant")
+      and not health2.clean("hassio"), "the word check catches an entity id, the platform's name and Hassio")
+
+# a TV that is off is never a fault (Dave 30 Oct, 3 Nov)
+check(not healthmon._dead_state("off") and not healthmon._dead_state("standby"), "a TV that is off is not 'not answering'")
+check(healthmon._dead_state("unavailable"), "unavailable is 'not answering'")
+
+# the gate: with ONLY = H1, the other checks are not run
+called = []
+for fn in ("_update_check", "_missed_check", "_infra_check", "push_check", "mirror_check", "address_drift_check",
+           "unconfirmed_check", "membership_drift_check", "witness_blackout_check", "music_wedge_check",
+           "provider_stream_check", "_witness_integrity"):
+    setattr(healthmon, fn, (lambda n: (lambda *a, **k: called.append(n)))(fn))
+
+
+class _P:
+    @staticmethod
+    def load():
+        return {"areas": {}}
+
+
+healthmon.ONLY = set(health2.H1)
+healthmon._scan({}, _P, lambda r: None, {})
+check(called == [], "H1 gate: no network, update, drift, music, push, Assist or witness check ran: %s" % called)
+healthmon.ONLY = None
+healthmon._scan({}, _P, lambda r: None, {})
+check(len(called) >= 10, "Core 1.0 (no gate) still runs every check (%d)" % len(called))
+
+# the door: fixable repairs, every reason it uses has its words
+src = door._REPAIRS
+compile(src, "repairs.py", "exec")
+check("is_fixable=True" in src and "async_create_fix_flow" in src, "door repairs are fixable, with a fix flow")
+tr = json.loads(door._TRANSLATIONS)["issues"]["fault"]["fix_flow"]
+used = set(re.findall(r'reason="([a-z_]+)"', src))
+check(used <= set(tr["abort"]), "every fix-flow ending has its words: %s" % sorted(used))
+check("reload" in tr["step"], "the Reload step has its words")
+for k, v in list(tr["abort"].items()) + [("reload", tr["step"]["reload"]["description"])]:
+    check(health2.clean(re.sub(r"\{[a-z]+\}", "", v)), "door words clean: %s" % k)
+check("repairs" in door.DOOR_ON and "sensor" in door.DOOR_ON, "door 2.0.3: sensor and repairs parts on")
+
+# REGISTER 2110: the port map uses the network integration's own login; nothing else's login is read
+import tempfile, importlib
+from proos import platform_entries as pe, uniconsole as uc
+store = {"data": {"entries": [
+    {"domain": "unifi", "entry_id": "u1", "title": "Default", "data": {"host": "10.0.0.1", "port": 443, "username": "admin",
+                                                                      "password": "pw1", "site": "default", "verify_ssl": False}},
+    {"domain": "samsungtv_smart", "entry_id": "s1", "data": {"host": "10.0.0.9", "token": "tok", "password": "x"}},
+    {"domain": "tplink_omada", "entry_id": "o1", "disabled_by": "user", "data": {"host": "10.0.0.2", "username": "a", "password": "b"}}]}}
+tf = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False); json.dump(store, tf); tf.close()
+pe._ENTRIES = tf.name
+lu = pe.login_of("unifi")
+check(lu and lu["username"] == "admin" and lu["password"] == "pw1" and lu["host"] == "10.0.0.1", "UniFi login read from the platform's own entry")
+check(pe.login_of("samsungtv_smart") is None, "a non-network integration's login is never read")
+check(pe.login_of("tplink_omada") is None, "a disabled network integration is not used")
+check("password" not in (pe.data("unifi") or {}) and "token" not in (pe.data("samsungtv_smart") or {}), "everything else still scrubs the login")
+check(uc.host(None, None)[0] == "10.0.0.1" and uc.site() == "default", "the console address and site come from the platform's entry")
+check(uc.has_login(None), "the platform's UniFi login counts as ProOS's login (no second sign-in)")
+check(all(a[0] not in ("connect", "talk") for a in uc.APPS), "UniFi Connect and Talk are gone from the console's apps")
+w = health2.words({"kind": "network_login", "brand": "UniFi Network", "domain": "unifi"}, lambda e: None)
+check(w and w["fix"]["url"] == "/config/integrations/integration/unifi" and health2.clean(w["title"] + w["cause"]),
+      "a refused network login gets 2.0 words and a fix that opens the integration: %s" % (w or {}).get("title"))
+check("ProOSOptions" not in door._FLOW and "options" not in json.loads(door._TRANSLATIONS), "door 2.0.9: no Configure window")
+
+# REGISTER 2111: 1.0's recovery is the only recovery — no 2.0 copies
+import ast as _ast
+srv = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
+d2 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos", "devices2.py")).read()
+check("def _port_cycle" not in srv, "the 2.0 port cycle is gone")
+check("def power_cycle" not in d2 and "def set_power" not in d2 and "device_power.json" not in d2, "the 2.0 outlet store and cycle are gone")
+check("_recovery_bind(entity, b)" in srv and srv.count("def _recovery_bind") == 1, "Pro 1.0 and the device page write ONE recovery binding")
+check("_reload_integration(_be, _br.get(\"method\"), _br)" in srv, "the device page's Power Cycle runs 1.0's executor")
+check('"assist_handoff"' in srv.split("ENGINE_2_ON = ")[1][:400], "Fix hands the fault to Assist in 2.0 (register 450)")
+check("/health/fix" in door._REPAIRS and "async_reload" not in door._REPAIRS, "the Repairs fix goes to Core's 1.0 fix; the door reloads nothing itself")
+check("assist_tried" in json.loads(door._TRANSLATIONS)["issues"]["fault"]["fix_flow"]["abort"], "the Assist outcome has its words")
+check("powered" in srv and "watts > 0" in srv, "a PoE port is offered as a power path only when it powers the device")
+
+check("address_is_entry" in srv and "netmap.harvest(client=_client)" in srv and "_shared" in srv,
+      "2112: a device's address is its own (1.0's netmap reading); a hub's address is never shown as the device's")
+# 2113: 1.0's network checks in 2.0 — their words and fixes
+for _inc in ({"kind": "infra_down", "title": "Network gear offline — USW-24-G2"},
+             {"kind": "network_blind"},
+             {"kind": "address_drift", "device": "Bedroom TV", "domain": "samsungtv_smart", "entry_id": "E1",
+              "configured": "192.168.8.20", "seen": "192.168.8.41"}):
+    _w = health2.words(_inc, lambda e: None)
+    check(_w and _w.get("fix") and health2.clean(_w["title"] + " " + _w["cause"]),
+          "%s: 2.0 words, clean, with a fix — %s" % (_inc["kind"], (_w or {}).get("title")))
+check(health2.words({"kind": "address_drift", "domain": "samsungtv_smart", "entry_id": "E1"}, lambda e: None)["fix"]["url"]
+      == "/config/integrations/integration/samsungtv_smart#config_entry=E1", "address drift's fix opens that integration")
+check("_healthmon_mod.ONLY |= set(_h2.H_NET)" in srv and "_healthmon_mod.ADDR_SOURCES_FN = _addr_sources2" in srv,
+      "2.0 runs 1.0's gear and address checks with 1.0's readers")
+from proos import addrdrift as _ad
+_i = _ad.incident({"device": "X", "domain": "d", "entry_id": "E", "configured": "a", "seen": "b", "mac": "m"})
+check(_i.get("domain") == "d" and _i.get("entry_id") == "E" and _i["kind"] == "address_drift", "1.0's drift card carries its integration")
+# 2115 (W1): 1.0's device watch in 2.0, and its witness checks' words
+check('"watch")' in srv.split("ENGINE_2_ON = ")[1][:600] and "_watcher = Watcher(_client, watches=_watches," in srv.split("def _engine2_main")[1],
+      "Core 2.0 starts 1.0's Watcher (discover_watches, 1.0's recovery executor)")
+check("_healthmon_mod.ONLY |= set(_h2.H_WATCH)" in srv, "the witness checks come on with the watch")
+for _inc in ({"kind": "witness_blackout", "subject": "UniFi Network", "actions": [{"kind": "reload", "entity": "sensor.x"}]},
+             {"kind": "frozen_session", "subject": "media_player.tv", "room": "Family Room"},
+             {"kind": "off_with_traffic", "subject": "media_player.tv", "room": "Family Room"}):
+    _w = health2.words(_inc, lambda e: "Family Room TV")
+    check(_w and _w.get("fix", {}).get("kind") == "reload" and _w["fix"].get("entity") and health2.clean(_w["title"] + " " + _w["cause"]),
+          "%s: 2.0 words, clean, Fix hands it to Assist — %s" % (_inc["kind"], (_w or {}).get("title")))
+print("\n%d failed" % len(fails))
+sys.exit(1 if fails else 0)
