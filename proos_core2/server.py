@@ -14718,7 +14718,8 @@ ENGINE_2 = True
 #          with it (which switch port each device is on — the platform's UniFi integration does not give it).
 ENGINE_2_ON = ("door", "rooms", "activities", "drivers", "roomstate", "health", "devices", "connect", "assist", "unifi",
                "assist_handoff",   # 2111: Fix hands the fault to Assist, as 1.0 (register 450)
-               "watch")            # 2115: 1.0's device watch (W1)
+               "watch",            # 2115: 1.0's device watch (W1)
+               "assist_bg")        # 2117: 1.0's Assist/Health background work (W2)
 DRIVERS_2_ON = ("samsungtv_smart",)
 
 
@@ -14825,6 +14826,31 @@ def _engine2_main(cfg):
             print("  watcher running (interval 5s) -> GET /watchers")
         except Exception as _wse:                                # noqa: BLE001
             print(f"  watch · skipped: {_wse}")
+    if "assist_bg" in ENGINE_2_ON:
+        # W2 (register 2117): 1.0's Assist and Health background work, started as 1.0's main() starts it — the daily
+        # sweep (663), the platform's own faults and log read into Health (1014/1027), failed requests to the asker's
+        # phone (1179), new Health problems to Assist once per subject per day (1180), the habits behind suggestions,
+        # the watch's self-heal re-discovery (440), and proactive notices (1022). NOT started here, each with its reason
+        # in the register: 1.0's rooms tidy (_reconnect_loop — 2.0's room ruling: the platform's room is the truth),
+        # the platform-tools keeper (it installs an app; Dave's yes first), the Apple TV learner (W6).
+        for _fn, _nm in ((_sweep_loop, "proos-sweep-daily"), (_platform_faults_loop, "proos-platform-faults"),
+                         (_outcome_loop, "proos-outcome"), (_health_assist_loop, "proos-health-assist"),
+                         (_habits_loop, "proos-habits")):
+            threading.Thread(target=_fn, name=_nm, daemon=True).start()
+        if _WATCH_REDISCOVER_SEC > 0 and "watch" in ENGINE_2_ON:
+            threading.Thread(target=_watch_rediscover_loop, name="proos-watch-heal", daemon=True).start()
+        global _proactive
+        if _proactive_mod is not None and _watcher is not None:
+            try:
+                _proactive_mod.RECIPIENTS_FN = _alert_recipients
+                _proactive = _proactive_mod.Proactive(
+                    _client, _watcher, enabled=lambda: bool(_opt("proactive_notify", True)),
+                    incidents=(_healthmon_mod.incidents if _healthmon_mod is not None else None))
+                _proactive.start()
+            except Exception as _pe:                             # noqa: BLE001
+                print(f"  proactive · skipped: {_pe}")
+        print("  assist · 1.0's background work on: sweep, platform faults, outcomes, Health to Assist, habits, "
+              "watch self-heal, proactive notices")
     if "roomstate" in ENGINE_2_ON and _ctlbridge_mod is not None:
         try:
             global _ctlbridge

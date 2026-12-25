@@ -144,7 +144,7 @@ from proos import addrdrift as _ad
 _i = _ad.incident({"device": "X", "domain": "d", "entry_id": "E", "configured": "a", "seen": "b", "mac": "m"})
 check(_i.get("domain") == "d" and _i.get("entry_id") == "E" and _i["kind"] == "address_drift", "1.0's drift card carries its integration")
 # 2115 (W1): 1.0's device watch in 2.0, and its witness checks' words
-check('"watch")' in srv.split("ENGINE_2_ON = ")[1][:600] and "_watcher = Watcher(_client, watches=_watches," in srv.split("def _engine2_main")[1],
+check('"watch",' in srv.split("ENGINE_2_ON = ")[1][:700] and "_watcher = Watcher(_client, watches=_watches," in srv.split("def _engine2_main")[1],
       "Core 2.0 starts 1.0's Watcher (discover_watches, 1.0's recovery executor)")
 check("_healthmon_mod.ONLY |= set(_h2.H_WATCH)" in srv, "the witness checks come on with the watch")
 for _inc in ({"kind": "witness_blackout", "subject": "UniFi Network", "actions": [{"kind": "reload", "entity": "sensor.x"}]},
@@ -153,5 +153,11 @@ for _inc in ({"kind": "witness_blackout", "subject": "UniFi Network", "actions":
     _w = health2.words(_inc, lambda e: "Family Room TV")
     check(_w and _w.get("fix", {}).get("kind") == "reload" and _w["fix"].get("entity") and health2.clean(_w["title"] + " " + _w["cause"]),
           "%s: 2.0 words, clean, Fix hands it to Assist — %s" % (_inc["kind"], (_w or {}).get("title")))
+# 2117 (W2): 1.0's Assist and Health background work in 2.0
+_e2 = srv.split("def _engine2_main")[1].split("\ndef main():")[0]
+for _nm in ("_sweep_loop", "_platform_faults_loop", "_outcome_loop", "_health_assist_loop", "_habits_loop",
+            "_watch_rediscover_loop", "_proactive_mod.Proactive("):
+    check(_nm in _e2, "Core 2.0 starts 1.0's %s" % _nm)
+check("(_reconnect_loop," not in _e2 and "target=_reconnect_loop" not in _e2 and "target=_mirror_keeper" not in _e2, "not started: 1.0's rooms tidy, the app-installing tools keeper")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
