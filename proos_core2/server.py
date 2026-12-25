@@ -14722,7 +14722,11 @@ ENGINE_2_ON = ("door", "rooms", "activities", "drivers", "roomstate", "health", 
                "assist_bg",        # 2117: 1.0's Assist/Health background work (W2)
                "voice",            # 2119: 1.0's voice sentences and event stream (W3)
                "music")            # 2120: 1.0's music and speakers (W4)
-DRIVERS_2_ON = ("samsungtv_smart",)
+DRIVERS_2_ON = ("samsungtv_smart",
+                # W6 (register 2122): 1.0's own drivers. Not here, each for its reason: global_cache (IR / RS-232 parked
+                # out of the beta, 1461); apple_tv (ProOS's copy carries the platform's own name and would REPLACE the
+                # platform's Apple TV integration — 2.0 makes it a layer on the platform's own, a build of its own).
+                "wattbox", "savant_ha", "aegis_ajax", "proos_nest", "coollink")
 
 
 def _on2(name):
@@ -14937,6 +14941,36 @@ def _voice_event(data):
     threading.Thread(target=_go, daemon=True, name="voice-app").start()
 
 
+# W6 (register 2122): 1.0's Google Nest pass (1627), moved out of main() unchanged so Core 2.0 runs the same pass.
+def _nest_start():
+    from proos import nestlink as _nl_boot
+    def _nest_ensure_driver():
+        try:
+            _have = _client._req("GET", "/api/config/config_entries/entry?domain=proos_nest") or []
+            if isinstance(_have, list) and _have:
+                return {"ok": True}
+            _r = _client._req("POST", "/api/config/config_entries/flow", {"handler": "proos_nest"}) or {}
+            if _r.get("type") in ("create_entry", "abort"):
+                return {"ok": True}
+            return {"ok": False, "why": "the ProOS Nest driver did not finish being added (%s)" % str(_r.get("type"))[:40]}
+        except Exception as _e:                              # noqa: BLE001
+            return {"ok": False, "why": "The ProOS Nest driver is not loaded yet. Restart the platform, then it is added "
+                                        "by itself. (%s)" % str(_e)[:80]}
+    _nl_boot.ENSURE_DRIVER = _nest_ensure_driver
+
+    def _nest_pass_loop():
+        _added = False
+        while True:
+            try:
+                _st = _nl_boot.tick()
+                if _st and not _added:                       # linked, and the driver may not have been loaded at the time
+                    _added = bool(_nest_ensure_driver().get("ok"))
+            except Exception as _e:                          # noqa: BLE001
+                print("  nest · pass check failed: %s" % str(_e)[:160], flush=True)
+            time.sleep(60)
+    threading.Thread(target=_nest_pass_loop, name="nest-pass", daemon=True).start()
+
+
 def _engine2_main(cfg):
     port = int(cfg.get("port", 8770))
     print(f"  CORE 2.0 · engine only · on: {', '.join(ENGINE_2_ON) or 'nothing'} · 1.0's start-up does not run")
@@ -15076,7 +15110,8 @@ def _engine2_main(cfg):
             global _ctlbridge
             _ctlbridge = _ctlbridge_mod.ActivityPublisher(
                 _client, project, get_controller,
-                witnesses=((lambda: _netev_mod.load_witnesses()) if (_netev_mod and "watch" in ENGINE_2_ON) else {}))
+                witnesses=((lambda: _netev_mod.load_witnesses()) if (_netev_mod and "watch" in ENGINE_2_ON) else {}),
+                savant_host=str(_opt("savant_host", "") or ""))        # W6: 1.0's Savant feed (629/630), as 1.0 sets it
             _ctlbridge.converge = False              # observe only: never fires a script
             _ctlbridge.awareness = "activities"
             _ctlbridge.auto_home_weather = False     # 2086: Core 2.0 never moves a device into a room on its own
@@ -15103,6 +15138,11 @@ def _engine2_main(cfg):
             _ctlbridge.start()
         except Exception as _rse:                                # noqa: BLE001
             print(f"  roomstate · skipped: {_rse}")
+    if "drivers" in ENGINE_2_ON and "proos_nest" in DRIVERS_2_ON:
+        try:
+            _nest_start()                                        # W6: 1.0's Nest pass (1627)
+        except Exception as _nse:                                # noqa: BLE001
+            print(f"  nest · pass not started: {_nse}")
     if "connect" in ENGINE_2_ON:
         threading.Thread(target=_connect2_loop, name="connect-2", daemon=True).start()
     print(f"  serving on http://0.0.0.0:{port}")
@@ -15656,31 +15696,7 @@ def main():
         # when an account is linked. The platform answers "no such integration" until it has restarted with the driver in.
         from proos import nestlink as _nl_boot
 
-        def _nest_ensure_driver():
-            try:
-                _have = _client._req("GET", "/api/config/config_entries/entry?domain=proos_nest") or []
-                if isinstance(_have, list) and _have:
-                    return {"ok": True}
-                _r = _client._req("POST", "/api/config/config_entries/flow", {"handler": "proos_nest"}) or {}
-                if _r.get("type") in ("create_entry", "abort"):
-                    return {"ok": True}
-                return {"ok": False, "why": "the ProOS Nest driver did not finish being added (%s)" % str(_r.get("type"))[:40]}
-            except Exception as _e:                              # noqa: BLE001
-                return {"ok": False, "why": "The ProOS Nest driver is not loaded yet. Restart the platform, then it is added "
-                                            "by itself. (%s)" % str(_e)[:80]}
-        _nl_boot.ENSURE_DRIVER = _nest_ensure_driver
-
-        def _nest_pass_loop():
-            _added = False
-            while True:
-                try:
-                    _st = _nl_boot.tick()
-                    if _st and not _added:                       # linked, and the driver may not have been loaded at the time
-                        _added = bool(_nest_ensure_driver().get("ok"))
-                except Exception as _e:                          # noqa: BLE001
-                    print("  nest · pass check failed: %s" % str(_e)[:160], flush=True)
-                time.sleep(60)
-        threading.Thread(target=_nest_pass_loop, name="nest-pass", daemon=True).start()
+        _nest_start()                                            # 2122: one Nest pass, 1.0 and 2.0
 
         # REGISTER 1632 — ProOS Cameras stopped at every start of the box and stayed stopped. The box's own watchdog is
         # turned on for it (proos/proscams.py keep_running), two minutes after Core starts so the box has settled.

@@ -165,5 +165,12 @@ check("_voice_sentences_write()" in srv.split("def main():")[1], "1.0's main() s
 check("_ha_stream.on_voice = _voice_event" in _e2 and "_voice_sentences_write()" in _e2, "Core 2.0 hears the sentences and writes them")
 # 2120 (W4): 1.0's music layers in 2.0
 check("_music = MusicLayer(_client)" in _e2 and "_ma = MaCommissioner(_ma_conn)" in _e2, "Core 2.0 builds 1.0's music layers")
+# 2122 (W6): 1.0's drivers, Savant feed and Nest pass in 2.0
+_d2on = srv.split("DRIVERS_2_ON = ")[1].split('"coollink")')[0] + '"coollink"'
+_d2on = "\n".join(l.split("#")[0] for l in _d2on.splitlines())
+check(all(d in _d2on for d in ('"wattbox"', '"savant_ha"', '"aegis_ajax"', '"proos_nest"', '"coollink"')), "2.0 installs 1.0's drivers")
+check('"apple_tv"' not in _d2on and '"global_cache"' not in _d2on, "not the Apple TV copy (would replace the platform's) nor Global Cache (parked)")
+check(srv.count("def _nest_start") == 1 and "_nest_start()" in _e2 and "_nest_start()" in srv.split("def main():")[1], "one Nest pass, 1.0 and 2.0")
+check('savant_host=str(_opt("savant_host", "") or "")' in _e2, "2.0 feeds Savant as 1.0 does")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
