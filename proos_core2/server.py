@@ -14719,7 +14719,8 @@ ENGINE_2 = True
 ENGINE_2_ON = ("door", "rooms", "activities", "drivers", "roomstate", "health", "devices", "connect", "assist", "unifi",
                "assist_handoff",   # 2111: Fix hands the fault to Assist, as 1.0 (register 450)
                "watch",            # 2115: 1.0's device watch (W1)
-               "assist_bg")        # 2117: 1.0's Assist/Health background work (W2)
+               "assist_bg",        # 2117: 1.0's Assist/Health background work (W2)
+               "voice")            # 2119: 1.0's voice sentences and event stream (W3)
 DRIVERS_2_ON = ("samsungtv_smart",)
 
 
@@ -14751,6 +14752,188 @@ def _place_activities(gen: dict) -> list:
             except Exception as e:                               # noqa: BLE001
                 print(f"  activities · could not put {eid} in {aid}: {e}", flush=True)
     return placed
+
+
+def _voice_sentences_write():
+    """W3 (register 2119): 1.0's voice sentences written into the platform's own sentence files and automations —
+    activities (733), each room's apps (853), favourites (855), scene/activity phrases (894), weather (forecast),
+    the phrasebook (1133), music by name (866), the music warmer (880), learned sentences retired (1139). Moved out
+    of 1.0's main() unchanged so Core 2.0 runs the same writer."""
+    try:
+        # REGISTER 733: and every committed activity has its own sentences.
+        _va = project.voice_activities(_client, project.load())
+        if _va.get("ok"):
+            print(f"  voice · activities: {_va.get('action')} "
+                  f"({_va.get('sentences', 0)} sentences)")
+            if _va.get("action") in ("written", "removed") and _journal_mod is not None:
+                _journal_mod.emit("service", "voice_activities",
+                                  {"action": _va.get("action"),
+                                   "activities": _va.get("activities") or []})
+        else:
+            print(f"  voice · activities not written: {_va.get('error')}")
+    except Exception as _va_e:
+        print(f"  voice · activities skipped: {_va_e}")
+    try:
+        # REGISTER 853: and every app each room's devices carry, as instant sentences.
+        from proos import voiceapps as _vapps
+        _vp = _vapps.voice_apps(_client, project.load())
+        if _vp.get("ok"):
+            print(f"  voice · apps: {_vp.get('action')} ({_vp.get('sentences', 0)} sentences"
+                  f"{', ' + ', '.join(_vp.get('apps') or []) if _vp.get('apps') else ''})")
+            if _vp.get("action") in ("written", "removed") and _journal_mod is not None:
+                _journal_mod.emit("service", "voice_apps", {"action": _vp.get("action"), "apps": _vp.get("apps") or []})
+        else:
+            print(f"  voice · apps not written: {_vp.get('error')}")
+    except Exception as _vp_e:
+        print(f"  voice · apps skipped: {_vp_e}")
+    try:
+        # REGISTER 855: and every room speaker's favourites and own playlists, as instant sentences.
+        _vf = _voice_favs_write(project.load())
+        if _vf.get("ok"):
+            print(f"  voice · favourites: {_vf.get('action')} ({_vf.get('sentences', 0)} sentences, "
+                  f"{_vf.get('favourites', 0)} favourites)")
+            if _vf.get("action") in ("written", "removed") and _journal_mod is not None:
+                _journal_mod.emit("service", "voice_favourites", {"action": _vf.get("action"), "favourites": _vf.get("favourites", 0)})
+        else:
+            print(f"  voice · favourites not written: {_vf.get('error')}")
+    except Exception as _vf_e:
+        print(f"  voice · favourites skipped: {_vf_e}")
+    try:
+        # REGISTER 894: every scene's and activity's trigger phrases, said on their own ("movie time").
+        from proos import voicephrases as _vph
+        _vq = _vph.voice_phrases(_client)
+        if _vq.get("ok"):
+            print(f"  voice · phrases: {_vq.get('action')} ({_vq.get('sentences', 0)} sentences"
+                  f"{'; clashes ' + str(_vq.get('clashes')) if _vq.get('clashes') else ''})")
+        else:
+            print(f"  voice · phrases not written: {_vq.get('error')}")
+    except Exception as _vq_e:
+        print(f"  voice · phrases skipped: {_vq_e}")
+    try:
+        # REGISTER 978: the weather for today, tomorrow and each weekday, said at once from the home's own
+        # forecast — the platform matches the sentence and reads the forecast; no AI (12.1 s → the platform's).
+        from proos import voiceweather as _vwx
+        _vw = _vwx.voice_weather(_client)
+        print(f"  voice · weather: {_vw.get('action')} ({_vw.get('sentences', 0)} sentences, "
+              f"{_vw.get('provider') or 'no weather provider'})" + (f" ({_vw.get('error')})" if _vw.get('error') else ""))
+    except Exception as _vw_e:
+        print(f"  voice · weather skipped: {_vw_e}")
+    try:
+        # REGISTER 1133: more ways of saying the platform's own commands ("set the bedroom lights to 50%") —
+        # the platform's own sentences file, so they are instant instead of a 10–17 s cloud AI turn.
+        from proos import voicephrasebook as _vpb
+        _vb = _vpb.write(_client)
+        print(f"  voice · phrasebook: {_vb.get('action')}" + (f" ({_vb.get('error')})" if _vb.get('error') else ""))
+    except Exception as _vb_e:
+        print(f"  voice · phrasebook skipped: {_vb_e}")
+    try:
+        # REGISTER 866: music by name from ANY voice door — the platform's own wildcard sentence, answered with Core's words.
+        from proos import voicemusic as _vmus
+        _vm = _vmus.voice_music(_client)
+        print(f"  voice · music: {_vm.get('action')}" + (f" ({_vm.get('error')})" if _vm.get('error') else ""))
+    except Exception as _vm_e:
+        print(f"  voice · music skipped: {_vm_e}")
+    try:
+        # REGISTER 880: the committed room speakers' service lists are kept warm, so a spoken request never
+        # pays the speaker's cold read (3.4 s on the box).
+        from proos import musicsearch as _msw
+        _msw.start_warmer(_client, _music_speakers)
+        print("  voice · music warmer: on for %s" % (", ".join(_music_speakers()) or "no speaker yet"))
+    except Exception as _mw_e:
+        print(f"  voice · music warmer skipped: {_mw_e}")
+    try:
+        # REGISTER 1139: the plan road's LEARNED sentences are retired with it. Read on Dave's box 1 Nov: five of
+        # its six were saved guesses — "No 100%" → Bedroom volume 100 %, "All of them" → every light on, "Turn on" →
+        # Office lights, "And a lot of" → Office lights off, "Turn it up a bit" → always the Office. ProOS's own
+        # automation is removed (an installer-edited one is left alone — project.voice_write's rule).
+        from proos import project as _pj_l
+        from proos import homeplan as _hpl
+        _lp = _pj_l.voice_write(_client, _hpl.VOICE_LEARNED_ID, None)
+        print(f"  voice · learned sentences retired: {_lp.get('action')}")
+    except Exception as _lp_e:
+        print(f"  voice · learned skipped: {_lp_e}")
+
+
+# W3 (register 2119): 1.0's voice-event handler, moved out of main() unchanged so Core 2.0 hears the same sentences.
+def _voice_event(data):
+    # REGISTER 853: a sentence the home was given ("open netflix in the bedroom") — the platform matched
+    # it and answered at once; Core now does the act, the same launch the app tiles use, off the stream's thread.
+    from proos import voiceapps as _vapps
+    t0 = time.time()
+
+    def _go():
+        nonlocal data        # register 868: the music branch re-binds it below; without this every voice event died
+        before = None
+        if data.get("kind") == "favourite" and data.get("entity_id"):
+            try:
+                before = _client._req("GET", "/api/states/%s" % data["entity_id"]) or {}   # 869: what it was playing
+            except Exception:                            # noqa: BLE001
+                before = None
+        # REGISTER 855: a favourite or the speaker's own playlist is the platform's own play; an app is appctl's launch.
+        if data.get("kind") == "favourite":
+            from proos import voicefavs as _vfavs
+            res = _vfavs.handle(_client, data)
+            what = data.get("name")
+        elif data.get("kind") == "plan":
+            # REGISTER 1139: a learned sentence is NEVER replayed — they were the plan road's saved guesses (858/863;
+            # "No 100%" → Bedroom volume 100 %). A copy an installer kept fires into this and nothing happens.
+            res = {"error": "learned sentences are retired — ask Assist instead"}
+            what = data.get("text")
+        elif data.get("kind") == "scene":
+            # REGISTER 894: a scene's own phrase — the ONE apply path (the dashboard tap's), companions and all.
+            res = _assist.apply_scene(_client, _ws_call, project, _ma, data.get("entity_id") or "", None)
+            if res.get("ok") is None and not res.get("error"):
+                res["ok"] = True
+            res.setdefault("played", data.get("name"))
+            what = data.get("name")
+        elif data.get("kind") == "music":
+            # REGISTER 866: the platform's sentence waits for Core's own words — the one music road, then the reply.
+            from proos import voicemusic as _vmus
+            rnr = _assist.ToolRunner(_client, _ws_call, project, {"id": "learned", "name": "Home"}, ma=_ma,
+                                     awareness=_assist_awareness(), mcp=_mcp_client())
+            rooms = [(a.get("area_id"), a.get("name")) for a in (_client.area_registry() or [])]
+            res = _vmus.handle(_client, rnr, rooms, data)
+            _vmus.reply(_client, data.get("cid"), res.get("say"))
+            data = dict(data, room=res.get("area"), entity_id=res.get("playing_on"))
+            what = res.get("picked") or res.get("music")
+            if res.get("ok"):
+                res.setdefault("played", what)
+        else:
+            res = _vapps.handle(_client, project, data)
+            what = data.get("app")
+        ms = int((time.time() - t0) * 1000)
+        print("  voice · %s %s in %s → %s (%d ms)" % (data.get("kind"), what, data.get("room"),
+                                                         ("done " + str(res.get("launched") or res.get("played"))) if res.get("ok")
+                                                         else (res.get("error") or res), ms), flush=True)
+        # REGISTER 856: the reply was said at once; the device's own state decides whether it was true.
+        from proos import voicecheck as _vck
+        if res.get("ok") and data.get("kind") in ("plan", "music"):
+            okc, secs, words = True, 0, "each call answered"       # the tools themselves read back (their own law)
+        elif res.get("ok") and data.get("kind") == "scene":
+            # Dave, 14 Oct (register 873): running an existing scene is just running it — nothing is asked after.
+            okc, secs, words = True, 0, "the scene ran"
+        elif res.get("ok") and data.get("kind") == "app":
+            # DAVE'S RULING 14 Oct 14:59 (register 873): "assist should not have to confirm if it ran as it's just
+            # running the activity or shortcut" — the shortcut ran (device on, command taken); nothing is asked after.
+            # REGISTER 1084 (Dave 30 Oct: "if a device can not confirm then it can only send"): confirmed only when
+            # the device reports the app in front; otherwise it was SENT — said as such, and no correction raised.
+            okc, secs, words = ((True, 0, "the device shows %s" % res.get("launched")) if res.get("opened") is True
+                                else (None, 0, "sent — the device doesn't show which app is open"))
+        elif res.get("ok"):
+            okc, secs, words = _vck.check_play(_client, data.get("entity_id"), what, before=before)
+        else:
+            okc, secs, words = False, 0, res.get("error") or "it couldn't be done"
+        print("  voice · %s %s %s (%.1f s)" % (what, "confirmed:" if okc else ("sent:" if okc is None else "NOT confirmed:"), words, secs), flush=True)
+        if okc is False:
+            _dash_ping("voice", _vck.correction(data.get("room"), words))
+        if _journal_mod is not None:
+            try:
+                _journal_mod.emit(str(data.get("area") or "site"), "voice_" + str(data.get("kind") or "act"),
+                                  {"what": what, "device": data.get("device") or data.get("entity_id"), "ok": bool(res.get("ok")),
+                                   "confirmed": okc, "check_s": secs, "words": words, "error": res.get("error"), "ms": ms})
+            except Exception:                            # noqa: BLE001
+                pass
+    threading.Thread(target=_go, daemon=True, name="voice-app").start()
 
 
 def _engine2_main(cfg):
@@ -14826,6 +15009,30 @@ def _engine2_main(cfg):
             print("  watcher running (interval 5s) -> GET /watchers")
         except Exception as _wse:                                # noqa: BLE001
             print(f"  watch · skipped: {_wse}")
+    if "voice" in ENGINE_2_ON:
+        # W3 (register 2119): 1.0's event stream (Stage 1, 16 Aug) so the platform's matched sentences reach Core
+        # (on_voice = 1.0's _voice_event), the watch wakes on every change, and 1.0's sentence writer runs once.
+        global _ha_stream
+        try:
+            from proos.ha_stream import HaStream
+            _ha_stream = HaStream(cfg["base_url"], cfg["token"])
+            _ha_stream.start()
+            _client.stream = _ha_stream
+            auth.watch(_ha_stream)
+            _ha_stream.on_voice = _voice_event
+            if _watcher is not None:
+                _ha_stream.on_change = lambda eid, _w=_watcher: _w.poke_if_watched(eid)
+            print("  voice · event stream on (the platform's sentences reach Core)")
+        except Exception as _hse:                                # noqa: BLE001
+            print(f"  voice · event stream skipped: {_hse}")
+
+        def _voice_boot():
+            time.sleep(20)
+            try:
+                _voice_sentences_write()
+            except Exception as _vbe:                            # noqa: BLE001
+                print(f"  voice · sentences skipped: {_vbe}")
+        threading.Thread(target=_voice_boot, name="voice-2", daemon=True).start()
     if "assist_bg" in ENGINE_2_ON:
         # W2 (register 2117): 1.0's Assist and Health background work, started as 1.0's main() starts it — the daily
         # sweep (663), the platform's own faults and log read into Health (1014/1027), failed requests to the asker's
@@ -14922,85 +15129,6 @@ def main():
         _client.stream = _ha_stream
         auth.watch(_ha_stream)        # register 447: a revoked login is heard
 
-        def _voice_event(data):
-            # REGISTER 853: a sentence the home was given ("open netflix in the bedroom") — the platform matched
-            # it and answered at once; Core now does the act, the same launch the app tiles use, off the stream's thread.
-            from proos import voiceapps as _vapps
-            t0 = time.time()
-
-            def _go():
-                nonlocal data        # register 868: the music branch re-binds it below; without this every voice event died
-                before = None
-                if data.get("kind") == "favourite" and data.get("entity_id"):
-                    try:
-                        before = _client._req("GET", "/api/states/%s" % data["entity_id"]) or {}   # 869: what it was playing
-                    except Exception:                            # noqa: BLE001
-                        before = None
-                # REGISTER 855: a favourite or the speaker's own playlist is the platform's own play; an app is appctl's launch.
-                if data.get("kind") == "favourite":
-                    from proos import voicefavs as _vfavs
-                    res = _vfavs.handle(_client, data)
-                    what = data.get("name")
-                elif data.get("kind") == "plan":
-                    # REGISTER 1139: a learned sentence is NEVER replayed — they were the plan road's saved guesses (858/863;
-                    # "No 100%" → Bedroom volume 100 %). A copy an installer kept fires into this and nothing happens.
-                    res = {"error": "learned sentences are retired — ask Assist instead"}
-                    what = data.get("text")
-                elif data.get("kind") == "scene":
-                    # REGISTER 894: a scene's own phrase — the ONE apply path (the dashboard tap's), companions and all.
-                    res = _assist.apply_scene(_client, _ws_call, project, _ma, data.get("entity_id") or "", None)
-                    if res.get("ok") is None and not res.get("error"):
-                        res["ok"] = True
-                    res.setdefault("played", data.get("name"))
-                    what = data.get("name")
-                elif data.get("kind") == "music":
-                    # REGISTER 866: the platform's sentence waits for Core's own words — the one music road, then the reply.
-                    from proos import voicemusic as _vmus
-                    rnr = _assist.ToolRunner(_client, _ws_call, project, {"id": "learned", "name": "Home"}, ma=_ma,
-                                             awareness=_assist_awareness(), mcp=_mcp_client())
-                    rooms = [(a.get("area_id"), a.get("name")) for a in (_client.area_registry() or [])]
-                    res = _vmus.handle(_client, rnr, rooms, data)
-                    _vmus.reply(_client, data.get("cid"), res.get("say"))
-                    data = dict(data, room=res.get("area"), entity_id=res.get("playing_on"))
-                    what = res.get("picked") or res.get("music")
-                    if res.get("ok"):
-                        res.setdefault("played", what)
-                else:
-                    res = _vapps.handle(_client, project, data)
-                    what = data.get("app")
-                ms = int((time.time() - t0) * 1000)
-                print("  voice · %s %s in %s → %s (%d ms)" % (data.get("kind"), what, data.get("room"),
-                                                                 ("done " + str(res.get("launched") or res.get("played"))) if res.get("ok")
-                                                                 else (res.get("error") or res), ms), flush=True)
-                # REGISTER 856: the reply was said at once; the device's own state decides whether it was true.
-                from proos import voicecheck as _vck
-                if res.get("ok") and data.get("kind") in ("plan", "music"):
-                    okc, secs, words = True, 0, "each call answered"       # the tools themselves read back (their own law)
-                elif res.get("ok") and data.get("kind") == "scene":
-                    # Dave, 14 Oct (register 873): running an existing scene is just running it — nothing is asked after.
-                    okc, secs, words = True, 0, "the scene ran"
-                elif res.get("ok") and data.get("kind") == "app":
-                    # DAVE'S RULING 14 Oct 14:59 (register 873): "assist should not have to confirm if it ran as it's just
-                    # running the activity or shortcut" — the shortcut ran (device on, command taken); nothing is asked after.
-                    # REGISTER 1084 (Dave 30 Oct: "if a device can not confirm then it can only send"): confirmed only when
-                    # the device reports the app in front; otherwise it was SENT — said as such, and no correction raised.
-                    okc, secs, words = ((True, 0, "the device shows %s" % res.get("launched")) if res.get("opened") is True
-                                        else (None, 0, "sent — the device doesn't show which app is open"))
-                elif res.get("ok"):
-                    okc, secs, words = _vck.check_play(_client, data.get("entity_id"), what, before=before)
-                else:
-                    okc, secs, words = False, 0, res.get("error") or "it couldn't be done"
-                print("  voice · %s %s %s (%.1f s)" % (what, "confirmed:" if okc else ("sent:" if okc is None else "NOT confirmed:"), words, secs), flush=True)
-                if okc is False:
-                    _dash_ping("voice", _vck.correction(data.get("room"), words))
-                if _journal_mod is not None:
-                    try:
-                        _journal_mod.emit(str(data.get("area") or "site"), "voice_" + str(data.get("kind") or "act"),
-                                          {"what": what, "device": data.get("device") or data.get("entity_id"), "ok": bool(res.get("ok")),
-                                           "confirmed": okc, "check_s": secs, "words": words, "error": res.get("error"), "ms": ms})
-                    except Exception:                            # noqa: BLE001
-                        pass
-            threading.Thread(target=_go, daemon=True, name="voice-app").start()
         _ha_stream.on_voice = _voice_event
 
         def _panel_wake(data):
@@ -15182,99 +15310,7 @@ def main():
                     print(f"  voice · exposure not written: {_vx.get('error')}")
             except Exception as _ve:
                 print(f"  voice · exposure skipped: {_ve}")
-            try:
-                # REGISTER 733: and every committed activity has its own sentences.
-                _va = project.voice_activities(_client, project.load())
-                if _va.get("ok"):
-                    print(f"  voice · activities: {_va.get('action')} "
-                          f"({_va.get('sentences', 0)} sentences)")
-                    if _va.get("action") in ("written", "removed") and _journal_mod is not None:
-                        _journal_mod.emit("service", "voice_activities",
-                                          {"action": _va.get("action"),
-                                           "activities": _va.get("activities") or []})
-                else:
-                    print(f"  voice · activities not written: {_va.get('error')}")
-            except Exception as _va_e:
-                print(f"  voice · activities skipped: {_va_e}")
-            try:
-                # REGISTER 853: and every app each room's devices carry, as instant sentences.
-                from proos import voiceapps as _vapps
-                _vp = _vapps.voice_apps(_client, project.load())
-                if _vp.get("ok"):
-                    print(f"  voice · apps: {_vp.get('action')} ({_vp.get('sentences', 0)} sentences"
-                          f"{', ' + ', '.join(_vp.get('apps') or []) if _vp.get('apps') else ''})")
-                    if _vp.get("action") in ("written", "removed") and _journal_mod is not None:
-                        _journal_mod.emit("service", "voice_apps", {"action": _vp.get("action"), "apps": _vp.get("apps") or []})
-                else:
-                    print(f"  voice · apps not written: {_vp.get('error')}")
-            except Exception as _vp_e:
-                print(f"  voice · apps skipped: {_vp_e}")
-            try:
-                # REGISTER 855: and every room speaker's favourites and own playlists, as instant sentences.
-                _vf = _voice_favs_write(project.load())
-                if _vf.get("ok"):
-                    print(f"  voice · favourites: {_vf.get('action')} ({_vf.get('sentences', 0)} sentences, "
-                          f"{_vf.get('favourites', 0)} favourites)")
-                    if _vf.get("action") in ("written", "removed") and _journal_mod is not None:
-                        _journal_mod.emit("service", "voice_favourites", {"action": _vf.get("action"), "favourites": _vf.get("favourites", 0)})
-                else:
-                    print(f"  voice · favourites not written: {_vf.get('error')}")
-            except Exception as _vf_e:
-                print(f"  voice · favourites skipped: {_vf_e}")
-            try:
-                # REGISTER 894: every scene's and activity's trigger phrases, said on their own ("movie time").
-                from proos import voicephrases as _vph
-                _vq = _vph.voice_phrases(_client)
-                if _vq.get("ok"):
-                    print(f"  voice · phrases: {_vq.get('action')} ({_vq.get('sentences', 0)} sentences"
-                          f"{'; clashes ' + str(_vq.get('clashes')) if _vq.get('clashes') else ''})")
-                else:
-                    print(f"  voice · phrases not written: {_vq.get('error')}")
-            except Exception as _vq_e:
-                print(f"  voice · phrases skipped: {_vq_e}")
-            try:
-                # REGISTER 978: the weather for today, tomorrow and each weekday, said at once from the home's own
-                # forecast — the platform matches the sentence and reads the forecast; no AI (12.1 s → the platform's).
-                from proos import voiceweather as _vwx
-                _vw = _vwx.voice_weather(_client)
-                print(f"  voice · weather: {_vw.get('action')} ({_vw.get('sentences', 0)} sentences, "
-                      f"{_vw.get('provider') or 'no weather provider'})" + (f" ({_vw.get('error')})" if _vw.get('error') else ""))
-            except Exception as _vw_e:
-                print(f"  voice · weather skipped: {_vw_e}")
-            try:
-                # REGISTER 1133: more ways of saying the platform's own commands ("set the bedroom lights to 50%") —
-                # the platform's own sentences file, so they are instant instead of a 10–17 s cloud AI turn.
-                from proos import voicephrasebook as _vpb
-                _vb = _vpb.write(_client)
-                print(f"  voice · phrasebook: {_vb.get('action')}" + (f" ({_vb.get('error')})" if _vb.get('error') else ""))
-            except Exception as _vb_e:
-                print(f"  voice · phrasebook skipped: {_vb_e}")
-            try:
-                # REGISTER 866: music by name from ANY voice door — the platform's own wildcard sentence, answered with Core's words.
-                from proos import voicemusic as _vmus
-                _vm = _vmus.voice_music(_client)
-                print(f"  voice · music: {_vm.get('action')}" + (f" ({_vm.get('error')})" if _vm.get('error') else ""))
-            except Exception as _vm_e:
-                print(f"  voice · music skipped: {_vm_e}")
-            try:
-                # REGISTER 880: the committed room speakers' service lists are kept warm, so a spoken request never
-                # pays the speaker's cold read (3.4 s on the box).
-                from proos import musicsearch as _msw
-                _msw.start_warmer(_client, _music_speakers)
-                print("  voice · music warmer: on for %s" % (", ".join(_music_speakers()) or "no speaker yet"))
-            except Exception as _mw_e:
-                print(f"  voice · music warmer skipped: {_mw_e}")
-            try:
-                # REGISTER 1139: the plan road's LEARNED sentences are retired with it. Read on Dave's box 1 Nov: five of
-                # its six were saved guesses — "No 100%" → Bedroom volume 100 %, "All of them" → every light on, "Turn on" →
-                # Office lights, "And a lot of" → Office lights off, "Turn it up a bit" → always the Office. ProOS's own
-                # automation is removed (an installer-edited one is left alone — project.voice_write's rule).
-                from proos import project as _pj_l
-                from proos import homeplan as _hpl
-                _lp = _pj_l.voice_write(_client, _hpl.VOICE_LEARNED_ID, None)
-                print(f"  voice · learned sentences retired: {_lp.get('action')}")
-            except Exception as _lp_e:
-                print(f"  voice · learned skipped: {_lp_e}")
+            _voice_sentences_write()                             # 2119: one writer, 1.0 and 2.0
             try:
                 # A2 Phase 3 (regs 272-273, Dave's ruling): Core converges
                 # www/ to its shipped app copies on every boot \u2014 install
