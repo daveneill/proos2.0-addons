@@ -149,3 +149,33 @@ def login_of(domain: str) -> dict | None:
                 "site": d.get("site") or d.get("site_id") or "default", "verify_ssl": bool(d.get("verify_ssl")),
                 "entry_id": e.get("entry_id"), "title": e.get("title") or domain}
     return None
+
+
+# REGISTER 2123 (Dave 26 Dec: "we enter this once per integration as per the platform"): the UniFi suite's Access
+# integration keeps its own API token in its platform entry; ProOS's Access features (people, PINs, the log) read it
+# there instead of asking the installer for a second one. Read on every call, never copied.
+TOKEN_DOMAINS = ("unifi_access",)
+
+
+def token_of(domain: str) -> dict | None:
+    """{host, token, entry_id} from the platform's own entry for a TOKEN_DOMAINS integration, or None."""
+    if domain not in TOKEN_DOMAINS:
+        return None
+    try:
+        with open(_ENTRIES, encoding="utf-8") as fh:
+            raw = ((json.load(fh) or {}).get("data") or {}).get("entries") or []
+    except Exception:  # noqa: BLE001
+        return None
+    for e in raw:
+        if e.get("domain") != domain or e.get("disabled_by"):
+            continue
+        d = dict(e.get("data") or {})
+        tok = d.get("api_token") or d.get("token") or d.get("api_key")
+        if not tok:
+            return None
+        h = str(d.get("host") or "").strip()
+        if "://" in h:
+            from urllib.parse import urlparse
+            h = urlparse(h).hostname or ""
+        return {"host": h.split(":")[0], "token": str(tok), "entry_id": e.get("entry_id")}
+    return None

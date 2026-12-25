@@ -172,5 +172,18 @@ check(all(d in _d2on for d in ('"wattbox"', '"savant_ha"', '"aegis_ajax"', '"pro
 check('"apple_tv"' not in _d2on and '"global_cache"' not in _d2on, "not the Apple TV copy (would replace the platform's) nor Global Cache (parked)")
 check(srv.count("def _nest_start") == 1 and "_nest_start()" in _e2 and "_nest_start()" in srv.split("def main():")[1], "one Nest pass, 1.0 and 2.0")
 check('savant_host=str(_opt("savant_host", "") or "")' in _e2, "2.0 feeds Savant as 1.0 does")
+# 2123 (W7): Access reads the platform's own UniFi Access token
+_st2 = {"data": {"entries": [{"domain": "unifi_access", "entry_id": "a1", "data": {"api_token": "TOK", "host": "10.0.0.5", "verify_ssl": False}}]}}
+tf2 = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False); json.dump(_st2, tf2); tf2.close()
+pe._ENTRIES = tf2.name
+check((pe.token_of("unifi_access") or {}).get("token") == "TOK" and pe.token_of("unifiprotect") is None, "the Access token comes from the platform's Access entry, and only there")
+_calls = []
+class _NoCreds:
+    def get(self, k): return None
+    def meta(self, k): return {}
+_d, _w = uc.access_call(_NoCreds(), None, "GET", "/api/v1/developer/doors",
+                        http=lambda m, u, b, hd: (_calls.append((u, hd)) or (200, {}, b'{"code":"SUCCESS","data":[]}')))
+check(_calls and _calls[0][0] == "https://10.0.0.5:12445/api/v1/developer/doors" and _calls[0][1]["Authorization"] == "Bearer TOK",
+      "Access is called at the platform entry's host with its token: %s" % (_calls[:1],))
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

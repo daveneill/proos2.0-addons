@@ -15138,6 +15138,16 @@ def _engine2_main(cfg):
             _ctlbridge.start()
         except Exception as _rse:                                # noqa: BLE001
             print(f"  roomstate · skipped: {_rse}")
+    if "unifi" in ENGINE_2_ON:
+        # W7 (register 2123): 1.0's camera events and their pictures, read from the platform's own Protect media (696),
+        # configured exactly as 1.0's main() configures it.
+        try:
+            from proos import protectmedia as _pm
+            _pm.configure(_ws_call, _platform_get_bytes)
+            print("  camera events: Core reads the platform's Protect media (shrink tool %s)"
+                  % ("present" if _pm.shrink_available() else "MISSING — full-size pictures"), flush=True)
+        except Exception as _pm_e:                               # noqa: BLE001
+            print(f"  camera events: not started — {_pm_e}", flush=True)
     if "drivers" in ENGINE_2_ON and "proos_nest" in DRIVERS_2_ON:
         try:
             _nest_start()                                        # W6: 1.0's Nest pass (1627)

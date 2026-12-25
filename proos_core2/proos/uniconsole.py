@@ -377,11 +377,19 @@ def access_call(creds, platform_host, method, path, body=None, http=None):
     """(data, why-not) for one Access call. Only the Access API's own developer paths; only with the Access token."""
     http = http or HTTP
     h, _ = host(creds, platform_host)
+    tok = creds.get(SVC_ACCESS)
+    try:                                                         # REGISTER 2123: the platform's Access entry first
+        from proos import platform_entries as _pe
+        _pa = _pe.token_of("unifi_access")
+    except Exception:                                            # noqa: BLE001
+        _pa = None
+    if _pa:
+        h, tok = (_pa.get("host") or (h or "").split(":")[0]), _pa["token"]
+    h = (h or "").split(":")[0]
     if not h:
         return None, "the console's address is not known yet"
-    tok = creds.get(SVC_ACCESS)
     if not tok:
-        return None, "no Access API token is set (Console Settings → Access token)"
+        return None, "the UniFi Access integration has no API token on this box (add UniFi Access in the platform)"
     if not (path.startswith("/api/v1/developer/") and (path.split("?")[0] in ACCESS_OK
             or re.match(r"^/api/v1/developer/doors/[0-9A-Za-z_-]{6,64}/(unlock|lock_rule)$", path))):
         return None, "not an Access call ProOS makes"
