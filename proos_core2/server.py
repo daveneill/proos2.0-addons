@@ -14720,7 +14720,8 @@ ENGINE_2_ON = ("door", "rooms", "activities", "drivers", "roomstate", "health", 
                "assist_handoff",   # 2111: Fix hands the fault to Assist, as 1.0 (register 450)
                "watch",            # 2115: 1.0's device watch (W1)
                "assist_bg",        # 2117: 1.0's Assist/Health background work (W2)
-               "voice")            # 2119: 1.0's voice sentences and event stream (W3)
+               "voice",            # 2119: 1.0's voice sentences and event stream (W3)
+               "music")            # 2120: 1.0's music and speakers (W4)
 DRIVERS_2_ON = ("samsungtv_smart",)
 
 
@@ -15009,6 +15010,18 @@ def _engine2_main(cfg):
             print("  watcher running (interval 5s) -> GET /watchers")
         except Exception as _wse:                                # noqa: BLE001
             print(f"  watch · skipped: {_wse}")
+    if "music" in ENGINE_2_ON:
+        # W4 (register 2120): 1.0's music layers, built as 1.0's main() builds them — MusicLayer (the platform's own
+        # media search and play, Sonos, own playlists first) and the ProOS Music commissioner, which connects only when
+        # the box has ProOS Music (1.0's music_assistant option; off by default, and ProOS Music stays hidden — 28 Nov).
+        global _music, _ma
+        try:
+            _music = MusicLayer(_client)
+            _ma = MaCommissioner(_ma_conn)
+            print("  music · on (the platform's media search and play; ProOS Music %s)"
+                  % ("on" if cfg.get("music_assistant") else "off — not on this box"))
+        except Exception as _mse:                                # noqa: BLE001
+            print(f"  music · skipped: {_mse}")
     if "voice" in ENGINE_2_ON:
         # W3 (register 2119): 1.0's event stream (Stage 1, 16 Aug) so the platform's matched sentences reach Core
         # (on_voice = 1.0's _voice_event), the watch wakes on every change, and 1.0's sentence writer runs once.

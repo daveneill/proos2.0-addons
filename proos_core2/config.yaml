@@ -1,5 +1,5 @@
 name: ProOS Core 2.0
-version: "2.0.25"
+version: "2.0.26"
 slug: proos_core2
 description: >-
   The operational layer above Home Assistant — state-based room control,

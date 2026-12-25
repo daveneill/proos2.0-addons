@@ -163,5 +163,7 @@ check("(_reconnect_loop," not in _e2 and "target=_reconnect_loop" not in _e2 and
 check(srv.count("def _voice_sentences_write") == 1 and srv.count("def _voice_event(") == 1, "one voice writer and one voice handler")
 check("_voice_sentences_write()" in srv.split("def main():")[1], "1.0's main() still writes the sentences")
 check("_ha_stream.on_voice = _voice_event" in _e2 and "_voice_sentences_write()" in _e2, "Core 2.0 hears the sentences and writes them")
+# 2120 (W4): 1.0's music layers in 2.0
+check("_music = MusicLayer(_client)" in _e2 and "_ma = MaCommissioner(_ma_conn)" in _e2, "Core 2.0 builds 1.0's music layers")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
