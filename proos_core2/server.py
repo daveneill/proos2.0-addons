@@ -14722,7 +14722,7 @@ ENGINE_2 = True
 #          ProOS voice engine, room-speaker replies (each its own step).
 #   unifi  (register 2108): the console's local user from the ProOS integration's Configure window; the port map read
 #          with it (which switch port each device is on — the platform's UniFi integration does not give it).
-ENGINE_2_ON = ("firstboot", "door", "rooms", "activities", "drivers", "roomstate", "health", "devices", "connect", "assist", "unifi",
+ENGINE_2_ON = ("firstboot", "frontdoor", "door", "rooms", "activities", "drivers", "roomstate", "health", "devices", "connect", "assist", "unifi",
                "assist_handoff",   # 2111: Fix hands the fault to Assist, as 1.0 (register 450)
                "watch",            # 2115: 1.0's device watch (W1)
                "assist_bg",        # 2117: 1.0's Assist/Health background work (W2)
@@ -14977,6 +14977,57 @@ def _nest_start():
     threading.Thread(target=_nest_pass_loop, name="nest-pass", daemon=True).start()
 
 
+class _Door2Handler(Handler):
+    """2136 (Dave, 26 Dec 16:15–16:17 "go"): 1.0's front door on the box's own address (registers 945, 1259–1263),
+    for 2.0. Everything passes straight through to the platform kept inside the box (the Pro 2.0 screens, the
+    websocket, streams); a sign-in passes only for a ProOS app or the box's own pages while the box is ProOS-only —
+    anything else gets 1.0's blank "not found" (frontdoor.refuse), never a page."""
+
+    def _door2(self, method):
+        from proos import frontdoor as _fd, door as _dr, sysadmin as _sa
+        _body = None
+        _kind = _fd.sign_in_path(self.path)
+        if _kind and _fd.only_proos_on(_dr.HA_CONFIG, _dr.QUIET_FILE):
+            if _kind == "closed":
+                # 2.0's own sign-in page (the platform's, in ProOS's look) asks /auth/providers; it is let through only
+                # for the box's own page — the page it was asked from must itself be a ProOS sign-in (its client id).
+                from urllib.parse import urlsplit as _us, parse_qs as _pq
+                _ref = self.headers.get("Referer") or ""
+                _rq = _pq(_us(_ref).query)
+                if not (_us(_ref).path.strip("/") == "auth/authorize"
+                        and _fd.client_allowed((_rq.get("client_id") or [""])[0], self.headers)):
+                    return _fd.refuse(self)
+                return _fd.passthrough(self, _fd.platform_address(_sa._info))
+            n = int(self.headers.get("Content-Length") or 0)
+            _body = self.rfile.read(n) if n > 0 else b""
+            cid = _fd.client_of(method, self.path, _body, self.headers.get("Content-Type"))
+            if not (_fd.client_allowed(cid, self.headers) or (cid is None and _fd.is_revoke(_body))
+                    or (cid is None and method == "DELETE")):
+                return _fd.refuse(self)
+        _fd.passthrough(self, _fd.platform_address(_sa._info), body=_body)
+
+    def do_GET(self):
+        self._door2("GET")
+
+    def do_POST(self):
+        self._door2("POST")
+
+    def do_PUT(self):
+        self._door2("PUT")
+
+    def do_DELETE(self):
+        self._door2("DELETE")
+
+    def do_PATCH(self):
+        self._door2("PATCH")
+
+    def do_HEAD(self):
+        self._door2("HEAD")
+
+    def do_OPTIONS(self):
+        self._door2("OPTIONS")
+
+
 def _engine2_main(cfg):
     port = int(cfg.get("port", 8770))
     print(f"  CORE 2.0 · engine only · on: {', '.join(ENGINE_2_ON) or 'nothing'} · 1.0's start-up does not run")
@@ -15025,6 +15076,26 @@ def _engine2_main(cfg):
                                                                  os.environ.get("PROOS_DATA_DIR", "/data")), flush=True)
             except Exception as _oqe:                            # noqa: BLE001
                 print(f"  only ProOS · not set: {_oqe}", flush=True)
+
+            # 1.0's register 1002: a box never told its time zone and country asks the platform's own location
+            # service once (a reset box too — 2134 clears them).
+            try:
+                from proos import homelocale as _hl2
+
+                def _hl2_loop():
+                    while True:
+                        try:
+                            _h = _hl2.ensure(_ws_call)
+                            if _h.get("changed") or _h.get("error"):
+                                print(f"  locale · {_h}", flush=True)
+                            if _h.get("done"):
+                                return
+                        except Exception as _he:                 # noqa: BLE001
+                            print(f"  locale · pass failed: {_he}", flush=True)
+                        time.sleep(600)
+                threading.Thread(target=_hl2_loop, name="home-locale-2", daemon=True).start()
+            except Exception as _hse:                            # noqa: BLE001
+                print(f"  locale · not started: {_hse}")
 
             def _theme_later():
                 time.sleep(90)
@@ -15226,6 +15297,35 @@ def _engine2_main(cfg):
             print(f"  nest · pass not started: {_nse}")
     if "connect" in ENGINE_2_ON:
         threading.Thread(target=_connect2_loop, name="connect-2", daemon=True).start()
+    if "frontdoor" in ENGINE_2_ON and port != 80:
+        # 2136: the box's own address (port 80) — answered only where the ProOS image moved the platform inside the box
+        # and gave Core the box's port 80 (register 945); elsewhere the add-on's 80/tcp stays off and this is unused.
+        def _door80_2():
+            try:
+                _proos_server(80, _Door2Handler).serve_forever()
+            except Exception as _e80:                            # noqa: BLE001
+                print(f"  front door · port 80 not served: {_e80}", flush=True)
+        threading.Thread(target=_door80_2, name="door-80-2", daemon=True).start()
+        print("  front door · the box's own address passes to the platform inside; sign-in ProOS-only")
+        # 1.0's register 945 address keeper, unchanged: on a box whose platform is inside, the address the platform
+        # gives out for itself is kept at the box's own address (ProOS's door), and moved when the box's address moves.
+        try:
+            from proos import platformdoor as _pdoor2
+
+            def _pdoor2_loop():
+                last = None
+                while True:
+                    try:
+                        _pd = _pdoor2.ensure(_sv, _ws_call)
+                        if _pd.get("changed") or (_pd.get("error") and _pd.get("error") != last):
+                            print(f"  front door · the platform's address: {_pd}", flush=True)
+                        last = _pd.get("error")
+                    except Exception as _pde:                    # noqa: BLE001
+                        print(f"  front door · address pass failed: {_pde}", flush=True)
+                    time.sleep(60)
+            threading.Thread(target=_pdoor2_loop, name="platform-door-2", daemon=True).start()
+        except Exception as _pdse:                               # noqa: BLE001
+            print(f"  front door · address keeper not started: {_pdse}")
     print(f"  serving on http://0.0.0.0:{port}")
     ThreadingHTTPServer.allow_reuse_address = True
     try:

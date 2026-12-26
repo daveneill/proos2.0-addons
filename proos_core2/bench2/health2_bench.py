@@ -215,5 +215,18 @@ _e2s = open("server.py", encoding="utf-8").read().split("\ndef main():")[0]
 check('"firstboot"' in _e2s.split("ENGINE_2_ON = (")[1].split(")")[0] and "provision.auto_onboard(ws_call=_ws_call)" in _e2s
       and "_fb2.install_frontend()" in _e2s and '"/core/restart"' in _e2s,
       "Core 2.0 starts with 1.0's provisioning, then the screens, and restarts the platform once when something was put in place")
+# 2136: ProOS-only from the first start; 1.0's front door on the box's own address for 2.0
+from proos import frontdoor as _fdb
+_e2t = open("server.py", encoding="utf-8").read().split("\ndef main():")[0]
+check('"frontdoor"' in _e2t.split("ENGINE_2_ON = (")[1].split(")")[0] and "_Door2Handler" in _e2t
+      and "_fd_q.ensure_default(" in _e2t.split("def _engine2_main")[1] and "_pdoor2.ensure(" in _e2t,
+      "Core 2.0 makes the box ProOS-only, keeps its address, and answers the box's own address with 1.0's front door")
+check(not _fdb.client_allowed("https://home-assistant.io/iOS", {"Host": "192.168.8.240"})
+      and _fdb.client_allowed("http://192.168.8.240/", {"Host": "192.168.8.240"}),
+      "the platform's own app is not a ProOS sign-in; the box's own page is")
+check(_fdb.sign_in_path("/auth/providers") == "closed" and _fdb.sign_in_path("/auth/login_flow") == "sign_in"
+      and _fdb.sign_in_path("/frontend_latest/app.js") == "", "only the sign-in paths are judged; every other path passes")
+check('"core.uuid"' in _e2t and '"core.config"' in _e2t, "a factory reset clears the home's name and the platform's own id")
+
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
