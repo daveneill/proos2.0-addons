@@ -44,13 +44,13 @@ import time
 
 # Bumped ONLY when the integration's own code below changes — a Core
 # update that leaves the door alone must not ask for a restart.
-DOOR_BUILD = "2.0.10"
+DOOR_BUILD = "2.0.11"
 # CORE 2.0 (register 2087): the integration Core 2.0 writes is the door alone. Each part the 1.0 door also carried comes
 # back with its own feature, by adding its name here, with Dave's yes:
 #   "sensor" rooms' states as entities (rooms/activities) · "conversation" + "llm_tools" ProOS Assist (Assist) ·
 #   "presence" the box announced on the network as ProOS · "repairs" Health's faults on the platform's Repairs list
 #   (Health) · "matterhub" Google and Alexa.
-DOOR_ON = ("sensor", "repairs", "conversation")   # 2096 sensors · 2099 Repairs · 2106 ProOS Assist as the platform's agent
+DOOR_ON = ("sensor", "repairs", "conversation", "presence")   # 2096 sensors · 2099 Repairs · 2106 ProOS Assist · 2144 found as ProOS (Dave 2136 "go")
 DOMAIN = "proos"
 # REGISTER 928 (door build 3): conversation.py — "ProOS Assist", the platform's
 # own way of plugging an assistant into its voice pipeline, so a room's own

@@ -228,5 +228,9 @@ check(_fdb.sign_in_path("/auth/providers") == "closed" and _fdb.sign_in_path("/a
       and _fdb.sign_in_path("/frontend_latest/app.js") == "", "only the sign-in paths are judged; every other path passes")
 check('"core.uuid"' in _e2t and '"core.config"' in _e2t, "a factory reset clears the home's name and the platform's own id")
 
+# 2144: the box is found on the network as ProOS — the door carries "presence" (2136's step 1 was missing it)
+from proos import door as _dr
+check("presence" in _dr.DOOR_ON and "presence.py" in _dr.files(None), "the door announces the box as ProOS and quiets the platform's own announcement")
+
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
