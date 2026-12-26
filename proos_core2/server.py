@@ -12628,12 +12628,12 @@ class Handler(BaseHTTPRequestHandler):
                     pass
                 return
             if parts == ["factory-reset"]:
-                # Destructive: wipe to a brand-new install. OWNER (Developer) only
-                # — an installer must not be able to wipe their own commission.
-                # Explicit confirm token; recovery backup taken inside factory_reset.
+                # Destructive: wipe to a brand-new install (the shipped state). 2135 (Dave, 26 Dec 15:45: "factory
+                # reset is for installer too as it just takes it back to shipped state"): the installer or the
+                # Developer. Explicit confirm token; recovery backup taken inside factory_reset.
                 u = getattr(self, "_user", None)
-                if not (u and u.get("is_owner")):
-                    return self._send(403, {"error": "Developer access required"})
+                if not (u and (u.get("is_owner") or u.get("is_admin"))):
+                    return self._send(403, {"error": "Installer access required"})
                 body = self._body() or {}
                 if body.get("confirm") != "FACTORY":
                     return self._send(400, {"error": "factory reset requires confirm=FACTORY"})
