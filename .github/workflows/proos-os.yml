@@ -1,0 +1,69 @@
+name: ProOS system build
+# ProOS's own operating system (register 2149, ledger W18 step 3): the platform's open-source OS build at a fixed
+# release, with ProOS's name, version file, own platform image and ProOS Core 2.0 preloaded.
+on:
+  workflow_dispatch:
+    inputs:
+      board:
+        description: "Board (rpi5_64 or generic_x86_64)"
+        default: "rpi5_64"
+  push:
+    branches: [main]
+    paths: ["os/**", ".github/workflows/proos-os.yml"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      HAOS_REF: "19.0.rc1"
+      BOARD: ${{ github.event.inputs.board || 'rpi5_64' }}
+    steps:
+      - name: Room to build
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo mkdir -p /mnt/output /mnt/cache && sudo chown -R "$(id -u):$(id -g)" /mnt/output /mnt/cache
+          df -h / /mnt
+      - uses: actions/checkout@v4
+        with:
+          path: proos
+      - uses: actions/checkout@v4
+        with:
+          repository: home-assistant/operating-system
+          ref: ${{ env.HAOS_REF }}
+          path: haos
+          submodules: true
+          persist-credentials: false
+      - name: Apply ProOS
+        run: python3 proos/os/apply.py haos
+      - name: Builder
+        run: docker build -t proos-builder haos
+      - name: Configure
+        run: |
+          docker run --rm --privileged -e BUILDER_UID="$(id -u)" -e BUILDER_GID="$(id -g)" \
+            -v "$GITHUB_WORKSPACE/haos:/build" -v /mnt/cache:/cache -v /mnt/output:/build/output \
+            proos-builder make ${BOARD}_defconfig
+          grep -n "HASSIO\|HOSTNAME" /mnt/output/.config | head -20
+      - name: Build
+        run: |
+          docker run --rm --privileged -e BUILDER_UID="$(id -u)" -e BUILDER_GID="$(id -g)" \
+            -v "$GITHUB_WORKSPACE/haos:/build" -v /mnt/cache:/cache -v /mnt/output:/build/output \
+            proos-builder make
+      - name: Name it ProOS
+        id: out
+        run: |
+          ls -la /mnt/output/images/ | head -40
+          f=$(ls /mnt/output/images/haos_*.img.xz | head -1)
+          n=$(basename "$f" | sed 's/^haos_/ProOS_/')
+          mv "$f" "/mnt/output/images/$n"
+          echo "file=/mnt/output/images/$n" >> "$GITHUB_OUTPUT"
+          echo "name=$n" >> "$GITHUB_OUTPUT"
+          sha256sum "/mnt/output/images/$n"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="os-${BOARD}-$(date -u +%Y%m%d-%H%M)"
+          gh release create "$tag" "${{ steps.out.outputs.file }}" --repo "$GITHUB_REPOSITORY" \
+            --title "ProOS system image ${BOARD} ($tag)" --notes "ProOS's own system build — register 2149." --prerelease

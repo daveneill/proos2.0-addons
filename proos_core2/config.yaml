@@ -1,6 +1,9 @@
 name: ProOS Core 2.0
 version: "2.0.38"
 slug: proos_core2
+# 2149: ProOS Core is published as an image (built in this repository) — a box installs it without building it, and
+# ProOS's own system build carries it preloaded.
+image: "ghcr.io/daveneill/{arch}-proos-core2"
 description: >-
   The operational layer above Home Assistant — state-based room control,
   monitoring that reads the platform, and Pro Assist. The dashboard talks to this.
