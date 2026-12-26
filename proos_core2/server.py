@@ -14716,7 +14716,7 @@ ENGINE_2 = True
 #          ProOS voice engine, room-speaker replies (each its own step).
 #   unifi  (register 2108): the console's local user from the ProOS integration's Configure window; the port map read
 #          with it (which switch port each device is on — the platform's UniFi integration does not give it).
-ENGINE_2_ON = ("door", "rooms", "activities", "drivers", "roomstate", "health", "devices", "connect", "assist", "unifi",
+ENGINE_2_ON = ("firstboot", "door", "rooms", "activities", "drivers", "roomstate", "health", "devices", "connect", "assist", "unifi",
                "assist_handoff",   # 2111: Fix hands the fault to Assist, as 1.0 (register 450)
                "watch",            # 2115: 1.0's device watch (W1)
                "assist_bg",        # 2117: 1.0's Assist/Health background work (W2)
@@ -14974,6 +14974,49 @@ def _nest_start():
 def _engine2_main(cfg):
     port = int(cfg.get("port", 8770))
     print(f"  CORE 2.0 · engine only · on: {', '.join(ENGINE_2_ON) or 'nothing'} · 1.0's start-up does not run")
+    _fb_restart = []          # 2131: what the platform's next start must load (screens, theme, door, drivers)
+    if "firstboot" in ENGINE_2_ON:
+        # 2131: a new box sets itself up — 1.0's provisioning unchanged (272-273, 449, 942), then 2.0's own screens.
+        if provision:
+            try:
+                _pv = provision.ensure_provisioned(ws_call=_ws_call)
+                print(f"  provision · site={_pv.get('site_id','n/a')} host={_pv.get('hostname','')}")
+                _ob = provision.auto_onboard(ws_call=_ws_call)
+                if _ob.get("owner_created"):
+                    print(f"  first run · new box -> developer + installer via {_ob.get('base')} ({_ob})")
+                elif _ob.get("already"):
+                    print("  first run · the platform is already set up (nothing to do)")
+                else:
+                    print(f"  first run · NOT DONE: {_ob}")
+                _sa = provision.ensure_services_area(ws_call=_ws_call)
+                if _sa.get("created"):
+                    print(f"  first run · the home's network gear area made ({_sa.get('area_id')})")
+            except Exception as _pe:                             # noqa: BLE001
+                print(f"  first run · skipped: {_pe}")
+        try:
+            from proos import firstboot2 as _fb2
+            _fe = _fb2.install_frontend()
+            if _fe.get("installed"):
+                print(f"  screens · Pro 2.0 build {_fe['shipped']} installed (was {_fe.get('installed_before') or 'none'})")
+                _fb_restart.append("screens")
+            elif _fe.get("current"):
+                print(f"  screens · Pro 2.0 build {_fe['shipped']} already in place")
+            else:
+                print(f"  screens · {_fe.get('why')}")
+            _th = _fb2.install_theme()
+            if _th.get("installed"):
+                _fb_restart.append("theme")
+                print("  screens · ProOS theme installed")
+            if not _fb2.config_has_frontend_line():
+                print("  screens · configuration.yaml does not name /config/proos_frontend — the platform shows its "
+                      "own screens until the ProOS image's line is there")
+
+            def _theme_later():
+                time.sleep(90)
+                print(f"  screens · ProOS theme set as the default: {_fb2.set_theme(_ws_call)}", flush=True)
+            threading.Thread(target=_theme_later, name="theme-2", daemon=True).start()
+        except Exception as _fbe:                                # noqa: BLE001
+            print(f"  screens · skipped: {_fbe}")
     if "door" in ENGINE_2_ON:
         try:
             _di = _door.install()
@@ -14984,6 +15027,8 @@ def _engine2_main(cfg):
             if _di.get("errors"):
                 print(f"  door · install errors: {_di['errors']}")
             _door_installed.update(_di)
+            if _di.get("installed"):
+                _fb_restart.append("door")
 
             def _door_loop():
                 # a pass a minute until the door is open, then every half hour (converge, don't clobber)
@@ -15008,6 +15053,7 @@ def _engine2_main(cfg):
             for _hb in _dv.get("held_back") or []:
                 print(f"  drivers · {_hb['domain']} held back: built on {_hb['built_on']}, platform is {_hb['platform']}")
             if _dv.get("installed"):
+                _fb_restart.append("drivers")
                 print(f"  drivers · installed {', '.join(_dv['installed'])} -> {_dv['dest']} (loads at the platform's next start)")
             else:
                 print(f"  drivers · {', '.join(_dv.get('current') or []) or 'none'} already current")
@@ -15015,6 +15061,13 @@ def _engine2_main(cfg):
                 print(f"  drivers · install errors: {_dv['errors'][:5]}")
         except Exception as _dve:                                # noqa: BLE001
             print(f"  drivers · skipped: {_dve}")
+    if _fb_restart and "firstboot" in ENGINE_2_ON:
+        # 2131: one restart of the platform so it loads what was just put in place (never on a box where nothing changed)
+        try:
+            provision._sup("POST", "/core/restart")
+            print(f"  first run · the platform restarts once to load: {', '.join(_fb_restart)}", flush=True)
+        except Exception as _re:                                 # noqa: BLE001
+            print(f"  first run · restart not asked ({_re}) — restart the platform to load: {', '.join(_fb_restart)}")
     if "watch" in ENGINE_2_ON:
         # W1 (register 2115): 1.0's device watch, started as 1.0's main() starts it — discover_watches, the Watcher with
         # 1.0's recovery executor, its reachability signals (448) and its witness evidence (147). Nothing rebuilt.

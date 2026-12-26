@@ -52,6 +52,8 @@ COPY appart /app/appart
 # with the Core update. Ship copies of deploy/, pinned byte-identical by
 # app_routes_bench.py.
 COPY apps /app/apps
+# 2131: the Pro 2.0 screens and theme, put in place by Core 2.0 on a new box (proos/firstboot2.py)
+COPY frontend2 /app/frontend2
 COPY drivers /app/drivers
 # The Savant profile rides INSIDE the image too (register 634): Core serves it
 # at /savant/profile so the profile and the feed can never disagree. 797 shipped

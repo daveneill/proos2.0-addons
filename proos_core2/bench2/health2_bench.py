@@ -185,5 +185,35 @@ _d, _w = uc.access_call(_NoCreds(), None, "GET", "/api/v1/developer/doors",
                         http=lambda m, u, b, hd: (_calls.append((u, hd)) or (200, {}, b'{"code":"SUCCESS","data":[]}')))
 check(_calls and _calls[0][0] == "https://10.0.0.5:12445/api/v1/developer/doors" and _calls[0][1]["Authorization"] == "Bearer TOK",
       "Access is called at the platform entry's host with its token: %s" % (_calls[:1],))
+
+# 2131: a new box — Core 2.0 puts the shipped Pro 2.0 screens and theme in place, once per build, and starts 1.0's
+# provisioning first
+import io as _io, tarfile as _tf, tempfile as _tmp
+_d = _tmp.mkdtemp()
+_src = os.path.join(_d, "src"); _cfg = os.path.join(_d, "cfg"); os.makedirs(_src); os.makedirs(_cfg)
+_buf = _io.BytesIO()
+with _tf.open(fileobj=_buf, mode="w:gz") as _t:
+    _data = b"<html>pro2</html>"
+    _ti = _tf.TarInfo("proos_frontend/hass_frontend/index.html"); _ti.size = len(_data); _t.addfile(_ti, _io.BytesIO(_data))
+_b = _buf.getvalue()
+open(os.path.join(_src, "pro2_frontend.tgz.part00"), "wb").write(_b[:10])
+open(os.path.join(_src, "pro2_frontend.tgz.part01"), "wb").write(_b[10:])
+open(os.path.join(_src, "BUILD"), "w").write("t1\n")
+open(os.path.join(_src, "proos.yaml"), "w").write("ProOS:\n  primary-color: '#2139F0'\n")
+from proos import firstboot2 as _fb
+_fb.SRC = _src; _fb.HA_CONFIG = _cfg; _fb.DEST = os.path.join(_cfg, "proos_frontend")
+_r1 = _fb.install_frontend()
+check(_r1.get("installed") and open(os.path.join(_cfg, "proos_frontend/hass_frontend/index.html")).read() == "<html>pro2</html>",
+      "the shipped screens (in parts) are put in place on a new box: %s" % {k: _r1.get(k) for k in ("installed", "why")})
+_r2 = _fb.install_frontend()
+check(_r2.get("current") and not _r2.get("installed"), "the same build is left alone on the next start")
+open(os.path.join(_src, "BUILD"), "w").write("t2\n")
+_r3 = _fb.install_frontend()
+check(_r3.get("installed") and os.path.isdir(os.path.join(_cfg, "proos_frontend.prev")), "a new build replaces it and keeps the old one beside it")
+check(_fb.install_theme().get("installed") and _fb.install_theme().get("current"), "the theme is installed once, then left alone")
+_e2s = open("server.py", encoding="utf-8").read().split("\ndef main():")[0]
+check('"firstboot"' in _e2s.split("ENGINE_2_ON = (")[1].split(")")[0] and "provision.auto_onboard(ws_call=_ws_call)" in _e2s
+      and "_fb2.install_frontend()" in _e2s and '"/core/restart"' in _e2s,
+      "Core 2.0 starts with 1.0's provisioning, then the screens, and restarts the platform once when something was put in place")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

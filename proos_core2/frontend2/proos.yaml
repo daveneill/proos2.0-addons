@@ -1,0 +1,62 @@
+# ProOS look for the platform's own screens — proof of concept, 17 Dec 2026; glass added 19 Dec 2026 (register 2035).
+# Black and ProOS blue (#2139F0 / #4D63FF), the system's own font first.
+# Copied from the test box /config/themes/proos.yaml on 19 Dec before the box was wiped.
+ProOS:
+  ha-font-family-body: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", Roboto, "Helvetica Neue", sans-serif'
+  primary-font-family: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", Roboto, "Helvetica Neue", sans-serif'
+  modes:
+    dark:
+      primary-color: "#4D63FF"
+      accent-color: "#4D63FF"
+      primary-background-color: "#0B0C10"
+      secondary-background-color: "#121318"
+      card-background-color: "#16171D"
+      # PRO 2.0 GLASS (register 2035): the backdrop is painted once behind every page through the platform's own
+      # --ha-panel-background hook; cards are frosted glass over it. card-background-color stays SOLID on purpose:
+      # popups, menus and sticky bars use it and must not show the page through.
+      # No colour in the backdrop (Dave, 19 Dec 20:52: "the mock had no blue background") — dark and neutral, as the mock.
+      ha-panel-background: "linear-gradient(180deg, #111217 0%, #0a0b0e 55%, #07080a 100%)"
+      ha-card-background: "rgba(255,255,255,0.07)"
+      ha-card-backdrop-filter: "blur(24px) saturate(1.3)"
+      ha-card-border-color: "rgba(255,255,255,0.10)"
+      ha-card-border-radius: "20px"
+      ha-card-box-shadow: "0 10px 40px rgba(0,0,0,0.28)"
+      sidebar-background-color: "rgba(8,9,14,0.55)"
+      # Popups as in the mock: the page behind goes dark and frosted, the popup is frosted glass (names from ha-dialog.ts).
+      ha-dialog-scrim-backdrop-filter: "blur(10px)"
+      # Section heads as the agreed mock (register 2047): 17px bold
+      ha-heading-card-title-font-size: "17px"
+      ha-view-sections-row-gap: "14px"
+      ha-heading-card-title-font-weight: "700"
+      mdc-dialog-scrim-color: "rgba(0,0,0,0.62)"
+      ha-dialog-surface-background: "rgba(28,29,36,0.90)"
+      ha-dialog-surface-backdrop-filter: "blur(30px)"
+      sidebar-selected-icon-color: "#4D63FF"
+      sidebar-selected-text-color: "#FFFFFF"
+      app-header-background-color: "transparent"
+      app-header-text-color: "#FFFFFF"
+      divider-color: "rgba(255,255,255,0.08)"
+      state-icon-active-color: "#4D63FF"
+      # EVERY BLUE IS PROOS BLUE (Dave, 19 Dec 18:36): #2139F0 for fills, #4D63FF where it is text or an icon on dark.
+      state-icon-color: "#4D63FF"
+      info-color: "#4D63FF"
+      blue-color: "#2139F0"
+      light-blue-color: "#4D63FF"
+      indigo-color: "#2139F0"
+      state-media_player-active-color: "#4D63FF"
+      ha-color-fill-primary-loud-resting: "#2139F0"
+      ha-color-fill-primary-loud-hover: "#4D63FF"
+      ha-color-fill-primary-loud-active: "#2139F0"
+      ha-color-fill-primary-normal-resting: "rgba(33,57,240,0.28)"
+      ha-color-fill-primary-normal-hover: "rgba(33,57,240,0.40)"
+      ha-color-fill-primary-normal-active: "rgba(33,57,240,0.50)"
+      ha-color-fill-primary-quiet-hover: "rgba(33,57,240,0.20)"
+      ha-color-fill-primary-quiet-active: "rgba(33,57,240,0.30)"
+      ha-color-on-primary-normal: "#FFFFFF"
+      ha-color-on-primary-quiet: "#4D63FF"
+      ha-color-text-link: "#4D63FF"
+    light:
+      primary-color: "#2139F0"
+      accent-color: "#2139F0"
+      sidebar-selected-icon-color: "#2139F0"
+      state-icon-active-color: "#2139F0"
