@@ -232,5 +232,10 @@ check('"core.uuid"' in _e2t and '"core.config"' in _e2t, "a factory reset clears
 from proos import door as _dr
 check("presence" in _dr.DOOR_ON and "presence.py" in _dr.files(None), "the door announces the box as ProOS and quiets the platform's own announcement")
 
+# 2146: a new box keeps trying to set itself up until it is set up, and shows its progress without a sign-in
+_e2b = open("server.py", encoding="utf-8").read().split("def _engine2_main")[1].split("\ndef main():")[0]
+check("_setup_loop" in _e2b and "time.sleep(30)" in _e2b and "proos_firstboot.json" in _e2b and "password" not in _e2b.split("def _setup_once")[1].split("return rec")[0].lower(),
+      "a new box retries its set-up until done and writes its progress (never a password) to /local/proos_firstboot.json")
+
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

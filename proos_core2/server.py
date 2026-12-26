@@ -15035,21 +15035,57 @@ def _engine2_main(cfg):
     if "firstboot" in ENGINE_2_ON:
         # 2131: a new box sets itself up — 1.0's provisioning unchanged (272-273, 449, 942), then 2.0's own screens.
         if provision:
-            try:
-                _pv = provision.ensure_provisioned(ws_call=_ws_call)
-                print(f"  provision · site={_pv.get('site_id','n/a')} host={_pv.get('hostname','')}")
-                _ob = provision.auto_onboard(ws_call=_ws_call)
-                if _ob.get("owner_created"):
-                    print(f"  first run · new box -> developer + installer via {_ob.get('base')} ({_ob})")
-                elif _ob.get("already"):
-                    print("  first run · the platform is already set up (nothing to do)")
-                else:
-                    print(f"  first run · NOT DONE: {_ob}")
-                _sa = provision.ensure_services_area(ws_call=_ws_call)
-                if _sa.get("created"):
-                    print(f"  first run · the home's network gear area made ({_sa.get('area_id')})")
-            except Exception as _pe:                             # noqa: BLE001
-                print(f"  first run · skipped: {_pe}")
+            # 2146 (Dave's re-image, 27 Dec): one attempt at start-up was not enough — on a fresh flash the platform is
+            # still moving itself to the approved version, the attempt failed and the box was never set up. Keep trying
+            # until the box is set up, and write each attempt where it can be read from the network without a sign-in
+            # (the platform's /local/proos_firstboot.json — results only, never a password).
+            def _fb_status(rec):
+                try:
+                    _www = os.path.join("/homeassistant" if os.path.isdir("/homeassistant") else "/config", "www")
+                    os.makedirs(_www, exist_ok=True)
+                    _tmp = os.path.join(_www, ".proos_firstboot.json")
+                    with open(_tmp, "w", encoding="utf-8") as _fh:
+                        json.dump(rec, _fh)
+                    os.replace(_tmp, os.path.join(_www, "proos_firstboot.json"))
+                except Exception:                                # noqa: BLE001
+                    pass
+
+            def _setup_once(attempt):
+                rec = {"core": CORE_VERSION, "attempt": attempt, "at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                       "done": False}
+                try:
+                    _pv = provision.ensure_provisioned(ws_call=_ws_call)
+                    rec["provision"] = {"site": _pv.get("site_id"), "error": _pv.get("error")}
+                    _ob = provision.auto_onboard(ws_call=_ws_call)
+                    rec["setup"] = {k: _ob.get(k) for k in ("owner_created", "already", "installer_created", "base", "error")
+                                    if k in _ob}
+                    if _ob.get("owner_created") or _ob.get("already"):
+                        _sa = provision.ensure_services_area(ws_call=_ws_call)
+                        rec["services_area"] = bool(_sa.get("created") or _sa.get("exists") or _sa.get("area_id"))
+                        rec["done"] = True
+                except Exception as _pe:                         # noqa: BLE001
+                    rec["error"] = str(_pe)[:300]
+                print(f"  first run · attempt {attempt}: {rec}", flush=True)
+                _fb_status(rec)
+                return rec["done"]
+
+            if not _setup_once(1):
+                def _setup_loop():
+                    n = 1
+                    while True:
+                        time.sleep(30)
+                        n += 1
+                        try:
+                            if _setup_once(n):
+                                # the box is set up now: the platform starts again so everything Core put in loads
+                                try:
+                                    provision._sup("POST", "/core/restart")
+                                except Exception as _rx:         # noqa: BLE001
+                                    print(f"  first run · the platform is restarting ({_rx})", flush=True)
+                                return
+                        except Exception as _lx:                 # noqa: BLE001
+                            print(f"  first run · attempt {n} failed: {_lx}", flush=True)
+                threading.Thread(target=_setup_loop, name="first-run-2", daemon=True).start()
         try:
             from proos import firstboot2 as _fb2
             _fe = _fb2.install_frontend()
