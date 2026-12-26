@@ -1,0 +1,25 @@
+# ProOS 2.0 — written by ProOS's own system build (registers 2131, 2149). The ProOS screens are built into ProOS's
+# own platform image, so there is no developer-mode screens folder. What the platform writes on a fresh box (so its own
+# automation, script and scene editors keep working), plus ProOS's screens, theme and first boot.
+default_config:
+
+frontend:
+  themes: !include_dir_merge_named themes
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+# >>> proos-http (register 945, carried to 2.0 by 2136) — the platform kept inside the box; ProOS's front door answers
+# the box's own address. The platform tries this on its first start and keeps it only when ProOS's first boot
+# confirms it answers (its own 5-minute guard puts the old setting back otherwise). The first boot then removes these
+# lines.
+http:
+  server_port: 8123
+  server_host:
+    - 127.0.0.1
+    - 172.30.32.1
+# <<< proos-http
+
+# Installs ProOS Core 2.0 from the ProOS 2.0 store on the first boot, then never runs again.
+proos_bootstrap:

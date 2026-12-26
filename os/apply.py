@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""ProOS's own system build (register 2149, ledger W18 step 3): applied to a checkout of the platform's open-source
+operating-system build. Every change asserts it found what it changes — a new upstream release that moved something
+stops the build instead of building something else."""
+import os
+import re
+import shutil
+import sys
+
+HAOS = sys.argv[1]
+HERE = os.path.dirname(os.path.abspath(__file__))
+VERSION_URL = "https://raw.githubusercontent.com/daveneill/proos2.0-addons/main/os/{channel}.json"
+
+
+def edit(rel, pairs):
+    p = os.path.join(HAOS, rel)
+    s = open(p, encoding="utf-8").read()
+    for old, new in pairs:
+        assert s.count(old) == 1, "%s: expected one %r" % (rel, old)
+        s = s.replace(old, new)
+    open(p, "w", encoding="utf-8").write(s)
+
+
+# 1. The name: ProOS (the OS id stays "haos" — the Supervisor reads it to know what it runs on)
+edit("buildroot-external/meta", [('HAOS_NAME="Home Assistant OS"', 'HAOS_NAME="ProOS"')])
+
+# 2. Each board: ProOS's hostname, greeting, version file and the preloaded ProOS Core
+for board in ("rpi5_64", "generic_x86_64"):
+    rel = "buildroot-external/configs/%s_defconfig" % board
+    p = os.path.join(HAOS, rel)
+    s = open(p, encoding="utf-8").read()
+    s = re.sub(r'^BR2_TARGET_GENERIC_HOSTNAME=.*$', 'BR2_TARGET_GENERIC_HOSTNAME="proos"', s, count=1, flags=re.M)
+    s = re.sub(r'^BR2_TARGET_GENERIC_ISSUE=.*$', 'BR2_TARGET_GENERIC_ISSUE="ProOS"', s, count=1, flags=re.M)
+    assert 'BR2_TARGET_GENERIC_HOSTNAME="proos"' in s and "BR2_PACKAGE_HASSIO=y" in s, rel
+    s = s.rstrip("\n") + '\nBR2_PACKAGE_HASSIO_VERSION_URL="%s"\nBR2_PACKAGE_HASSIO_EXTRA_IMAGES="proos_core"\n' % VERSION_URL
+    open(p, "w", encoding="utf-8").write(s)
+
+# 3. The data partition carries ProOS's own platform (not the platform's "landing page"), ProOS Core 2.0, and the
+#    first start's configuration — so the box never shows a platform page and downloads nothing to get going.
+edit("buildroot-external/package/hassio/hassio.mk", [
+    ("""jq '.core = "landingpage"'""",
+     """jq --arg m '$(call qstrip,$(BR2_PACKAGE_HASSIO_MACHINE))' '.core = .homeassistant[$$m]'"""),
+])
+edit("buildroot-external/package/hassio/create-data-partition.sh", [
+    ('truncate --size="1280M" "${data_img}"', 'truncate --size="6144M" "${data_img}"'),
+    ("""# Tear down docker and unmount the data partition before shrinking""",
+     """# ProOS (register 2149): the platform's configuration for the first start — ProOS's first boot, theme and settings
+sudo mkdir -p "${data_dir}/supervisor/homeassistant"
+sudo cp -a /build/proos_seed/homeassistant/. "${data_dir}/supervisor/homeassistant/"
+sudo chown -R 0:0 "${data_dir}/supervisor/homeassistant"
+
+# Tear down docker and unmount the data partition before shrinking"""),
+])
+dst = os.path.join(HAOS, "proos_seed")
+shutil.rmtree(dst, ignore_errors=True)
+shutil.copytree(os.path.join(HERE, "seed"), dst)
+print("ProOS applied to", HAOS)

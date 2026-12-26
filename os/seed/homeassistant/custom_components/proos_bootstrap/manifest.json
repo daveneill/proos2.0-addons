@@ -1,0 +1,10 @@
+{
+  "domain": "proos_bootstrap",
+  "name": "ProOS First Boot",
+  "version": "2.0.0",
+  "documentation": "https://github.com/daveneill/proos2.0-addons",
+  "codeowners": [],
+  "requirements": [],
+  "dependencies": [],
+  "iot_class": "local_push"
+}
