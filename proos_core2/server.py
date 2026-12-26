@@ -4682,6 +4682,9 @@ _FACTORY_WIPE = [
     # 2134 (Dave, 26 Dec 15:10: "if it was factory reset why is it discovering as Vinery Place"): the home's name,
     # place, time zone and units go too — a reset box is found as a new box, set up again by the installer.
     "core.config",
+    # 2136: the platform's own instance id goes too, so every unit flashed from one ProOS image makes its own on its
+    # first start (the apps find and tell boxes apart by it).
+    "core.uuid",
     "core.config_entries", "core.config_entries.proosbak",
     "core.device_registry", "core.entity_registry",
     "core.restore_state", "lovelace", "lovelace.map",
@@ -15013,6 +15016,15 @@ def _engine2_main(cfg):
             if not _fb2.config_has_frontend_line():
                 print("  screens · configuration.yaml does not name /config/proos_frontend — the platform shows its "
                       "own screens until the ProOS image's line is there")
+
+            # 2136: 1.0's register 1263 — every box is ProOS-only from its first start (the door announces the box as
+            # ProOS and withdraws the platform's own announcement), unless a tech turned it off.
+            try:
+                from proos import door as _dr_q, frontdoor as _fd_q
+                print("  only ProOS · %s" % _fd_q.ensure_default(_dr_q.HA_CONFIG, _dr_q.QUIET_FILE,
+                                                                 os.environ.get("PROOS_DATA_DIR", "/data")), flush=True)
+            except Exception as _oqe:                            # noqa: BLE001
+                print(f"  only ProOS · not set: {_oqe}", flush=True)
 
             def _theme_later():
                 time.sleep(90)
