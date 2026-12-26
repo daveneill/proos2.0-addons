@@ -4679,6 +4679,9 @@ _HA_CONFIG_DIR = "/homeassistant" if os.path.isdir("/homeassistant") else "/conf
 # and HA's own Lovelace. Everything else HA rebuilds fresh on boot.
 _FACTORY_WIPE = [
     "onboarding", "auth", "auth_provider.homeassistant", "http.auth",
+    # 2134 (Dave, 26 Dec 15:10: "if it was factory reset why is it discovering as Vinery Place"): the home's name,
+    # place, time zone and units go too — a reset box is found as a new box, set up again by the installer.
+    "core.config",
     "core.config_entries", "core.config_entries.proosbak",
     "core.device_registry", "core.entity_registry",
     "core.restore_state", "lovelace", "lovelace.map",
@@ -15067,7 +15070,10 @@ def _engine2_main(cfg):
             provision._sup("POST", "/core/restart")
             print(f"  first run · the platform restarts once to load: {', '.join(_fb_restart)}", flush=True)
         except Exception as _re:                                 # noqa: BLE001
-            print(f"  first run · restart not asked ({_re}) — restart the platform to load: {', '.join(_fb_restart)}")
+            if "timed out" in str(_re).lower():                  # 2134: the Supervisor answers after the restart
+                print(f"  first run · the platform is restarting to load: {', '.join(_fb_restart)}", flush=True)
+            else:
+                print(f"  first run · restart not asked ({_re}) — restart the platform to load: {', '.join(_fb_restart)}")
     if "watch" in ENGINE_2_ON:
         # W1 (register 2115): 1.0's device watch, started as 1.0's main() starts it — discover_watches, the Watcher with
         # 1.0's recovery executor, its reachability signals (448) and its witness evidence (147). Nothing rebuilt.
