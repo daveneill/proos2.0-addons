@@ -15088,7 +15088,18 @@ def _engine2_main(cfg):
                 threading.Thread(target=_setup_loop, name="first-run-2", daemon=True).start()
         try:
             from proos import firstboot2 as _fb2
-            _fe = _fb2.install_frontend()
+            # 2149: on ProOS's own system the platform runs ProOS's own image, its screens built in — nothing to put in
+            # a developer-mode folder. Only a box still on the platform's stock image gets the folder (image c, test box).
+            _own_platform = False
+            try:
+                _ci = provision._sup("GET", "/core/info") if provision else {}
+                _own_platform = str(((_ci or {}).get("data") or _ci or {}).get("image", "")).endswith("-proos")
+            except Exception:                                    # noqa: BLE001
+                _own_platform = False
+            _fe = ({"shipped": _fb2.shipped_build(), "current": True, "own_platform": True} if _own_platform
+                   else _fb2.install_frontend())
+            if _own_platform:
+                print("  screens · ProOS's own platform image — its screens are built in", flush=True)
             if _fe.get("installed"):
                 print(f"  screens · Pro 2.0 build {_fe['shipped']} installed (was {_fe.get('installed_before') or 'none'})")
                 _fb_restart.append("screens")

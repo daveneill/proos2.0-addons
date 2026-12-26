@@ -237,5 +237,9 @@ _e2b = open("server.py", encoding="utf-8").read().split("def _engine2_main")[1].
 check("_setup_loop" in _e2b and "time.sleep(30)" in _e2b and "proos_firstboot.json" in _e2b and "password" not in _e2b.split("def _setup_once")[1].split("return rec")[0].lower(),
       "a new box retries its set-up until done and writes its progress (never a password) to /local/proos_firstboot.json")
 
+# 2149: on ProOS's own system (the platform runs ProOS's own image) no developer-mode screens folder is made
+_e2c = open("server.py", encoding="utf-8").read().split("def _engine2_main")[1]
+check('endswith("-proos")' in _e2c and "_own_platform" in _e2c, "Core leaves the screens to ProOS's own platform image when the box runs it")
+
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
