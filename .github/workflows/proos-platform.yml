@@ -1,0 +1,50 @@
+name: ProOS platform image
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["platform/**", "proos_core2/frontend2/**", ".github/workflows/proos-platform.yml"]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - machine: raspberrypi5-64
+            platform: linux/arm64
+          - machine: generic-x86-64
+            platform: linux/amd64
+    steps:
+      - uses: actions/checkout@v4
+      - name: The ProOS screens (the build Core 2.0 ships)
+        run: |
+          mkdir -p platform/ctx
+          cat proos_core2/frontend2/pro2_frontend.tgz.part* | tar xzf - -C platform/ctx
+          echo "screens build: $(cat proos_core2/frontend2/BUILD)"
+          test -f platform/ctx/proos_frontend/hass_frontend/index.html
+      - name: Approved platform version
+        id: v
+        run: |
+          echo "version=$(tr -d '[:space:]' < platform/VERSION)" >> "$GITHUB_OUTPUT"
+          echo "screens=$(tr -d '[:space:]' < proos_core2/frontend2/BUILD)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: platform
+          platforms: ${{ matrix.platform }}
+          build-args: BASE=ghcr.io/home-assistant/${{ matrix.machine }}-homeassistant:${{ steps.v.outputs.version }}
+          push: true
+          labels: io.proos.screens=${{ steps.v.outputs.screens }}
+          tags: |
+            ghcr.io/daveneill/${{ matrix.machine }}-proos:${{ steps.v.outputs.version }}
+            ghcr.io/daveneill/${{ matrix.machine }}-proos:${{ steps.v.outputs.version }}-${{ steps.v.outputs.screens }}
