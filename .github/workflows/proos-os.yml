@@ -16,9 +16,13 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        board: ${{ fromJSON(github.event.inputs.board && format('["{0}"]', github.event.inputs.board) || '["rpi5_64","generic_x86_64"]') }}
     env:
       HAOS_REF: "19.0.rc1"
-      BOARD: ${{ github.event.inputs.board || 'rpi5_64' }}
+      BOARD: ${{ matrix.board }}
     steps:
       - name: Room to build
         run: |
