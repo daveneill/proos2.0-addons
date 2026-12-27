@@ -125,7 +125,10 @@ def client_of(method, path, body, ctype):
     if q.get("client_id"):
         return q["client_id"][0]
     raw = body or b""
-    if "json" in str(ctype or "").lower():
+    # 2166 (Dave 27 Dec 17:56, Pro 2 "Error: Something went wrong"): the platform's own sign-in page sends its JSON with
+    # no Content-Type (frontend src/data/auth.ts createLoginFlow/submitLoginFlow: fetch(..., {body: JSON.stringify(..)})
+    # → text/plain), so a JSON body is read as JSON whatever it is labelled.
+    if "json" in str(ctype or "").lower() or raw.lstrip()[:1] == b"{":
         try:
             d = _json.loads(raw.decode("utf-8") or "{}")
             return d.get("client_id") if isinstance(d, dict) else None

@@ -246,5 +246,13 @@ _s2165 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "se
 _i2165 = _s2165.index('if _kind == "closed":')
 check("Referer" not in _s2165[_i2165:_i2165 + 900] and "passthrough" in _s2165[_i2165:_i2165 + 900],
       "2165 · the sign-in page's providers question passes the door for ProOS's apps with no Referer test")
+# 2166 (Dave 27 Dec 17:56): the platform's sign-in page sends unlabelled JSON; the door still reads its client name
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from proos import frontdoor as _fd2166
+_b2166 = b'{"client_id":"https://protechsystems.com.au/proos","handler":["homeassistant",null]}'
+check(_fd2166.client_of("POST", "/auth/login_flow", _b2166, "text/plain;charset=UTF-8") == "https://protechsystems.com.au/proos"
+      and _fd2166.client_allowed(_fd2166.client_of("POST", "/auth/login_flow", _b2166, None), {"Host": "192.168.8.240"})
+      and not _fd2166.client_allowed(_fd2166.client_of("POST", "/auth/login_flow", b'{"client_id":"https://home-assistant.io/iOS"}', "text/plain"), {"Host": "192.168.8.240"}),
+      "2166 · the sign-in page's unlabelled JSON is read: ProOS's name passes, another app's is still refused")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
