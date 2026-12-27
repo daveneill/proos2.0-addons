@@ -1,4 +1,5 @@
 #!/bin/bash
+# Register 2176: restrict=on — the test machine has NO internet, so a test box can never join ProOS Connect (seven did on 27 Dec).
 # Register 2169/2171/2172 — start a ProOS G-Flip image (raw .img path in $1) on the test machine from cold. Pass = ProOS's
 # page on the box's own address (port 80), ProOS's first start done, and the box's monitor read back (enlarged) with no
 # "Home Assistant"/"HAOS"/"Preparing" on it at any point. Pictures of the monitor go to /mnt/output/screens.
@@ -9,7 +10,7 @@ qemu-system-x86_64 -accel kvm -cpu host -m 6144 -smp 4 -display none -vga std \
   -monitor unix:$O/mon.sock,server,nowait -serial file:$O/serial.log \
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd -drive if=pflash,format=raw,file=$O/vars.fd \
   -drive file=$IMG,format=raw,if=virtio \
-  -netdev user,id=n0,hostfwd=tcp::18080-:80,hostfwd=tcp::18123-:8123,hostfwd=tcp::18770-:8770 -device virtio-net-pci,netdev=n0 \
+  -netdev user,id=n0,restrict=on,hostfwd=tcp::18080-:80,hostfwd=tcp::18123-:8123,hostfwd=tcp::18770-:8770 -device virtio-net-pci,netdev=n0 \
   -daemonize -pidfile $O/qemu.pid || { echo "BOOT TEST FAILED: the test machine did not start"; exit 1; }
 mon() { echo "$1" | socat - UNIX-CONNECT:$O/mon.sock >/dev/null 2>&1; }
 shot() {   # picture of the monitor; prints the text read off it (enlarged 3x so the console font reads)
