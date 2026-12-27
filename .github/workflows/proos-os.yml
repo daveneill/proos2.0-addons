@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        board: ${{ fromJSON(github.event.inputs.board && format('["{0}"]', github.event.inputs.board) || '["rpi5_64","generic_x86_64"]') }}
+        board: ${{ fromJSON(github.event.inputs.board && format('["{0}"]', github.event.inputs.board) || '["generic_x86_64"]') }}
     env:
       HAOS_REF: "19.0.rc1"
       BOARD: ${{ matrix.board }}
@@ -32,6 +32,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: proos
+      - name: Saved build parts (downloads and compiler cache from the last build)
+        uses: actions/cache@v4
+        with:
+          path: /mnt/cache
+          key: proos-os-${{ matrix.board }}-19.0.rc1-${{ github.sha }}
+          restore-keys: proos-os-${{ matrix.board }}-19.0.rc1-
       - uses: actions/checkout@v4
         with:
           repository: home-assistant/operating-system
