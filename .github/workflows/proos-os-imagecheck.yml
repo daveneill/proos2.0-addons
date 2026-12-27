@@ -1,0 +1,53 @@
+name: ProOS image check (an image already built)
+# Register 2173: start a G-Flip image that a system build already made (its download, image-generic_x86_64) and run the
+# same start-up check and sign-in pictures as the build does — minutes, not a rebuild. Pictures to branch image-screens.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["test/imagecheck.txt"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Which build
+        id: w
+        run: echo "run=$(head -1 test/imagecheck.txt | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Room
+        run: sudo mkdir -p /mnt/output && sudo chown -R "$(id -u):$(id -g)" /mnt/output
+      - uses: actions/download-artifact@v4
+        with:
+          name: image-generic_x86_64
+          run-id: ${{ steps.w.outputs.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /mnt/output/dl
+      - name: Boot test
+        timeout-minutes: 60
+        shell: bash {0}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 ovmf qemu-utils socat netpbm tesseract-ocr >/dev/null
+          ls -la /mnt/output/dl
+          xz -dc /mnt/output/dl/*.img.xz > /mnt/output/boot.img && qemu-img resize -f raw /mnt/output/boot.img 32G
+          bash test/boot_check.sh /mnt/output/boot.img
+      - name: Sign in and photograph the screens
+        if: always()
+        shell: bash {0}
+        run: |
+          pip install -q playwright==1.49.1 && python -m playwright install --with-deps chromium >/dev/null
+          mkdir -p /mnt/output/screens && python test/shots.py
+      - name: Keep the pictures where they can be opened (branch image-screens)
+        if: always()
+        shell: bash {0}
+        run: |
+          cd /mnt/output/screens 2>/dev/null || exit 0
+          git init -q . && git checkout -q -b image-screens
+          git -c user.name=proos-ci -c user.email=ci@proos.com.au add -A
+          git -c user.name=proos-ci -c user.email=ci@proos.com.au commit -qm "image check ${GITHUB_RUN_ID}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" image-screens

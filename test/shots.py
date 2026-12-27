@@ -1,0 +1,55 @@
+"""Register 2158/2173 — sign in on the box's own address as the factory installer account and photograph each page at
+iPad and phone size. Every sign-in request and the box's answer is printed, and the screen after pressing Sign In is
+kept, so a sign-in that does not complete says why."""
+import asyncio
+from playwright.async_api import async_playwright
+
+B = "http://127.0.0.1:18080"
+PAGES = [("1_home", "/"), ("2_settings", "/config/system"), ("3_connect", "/config/proos-connect"),
+         ("4_assist", "/config/proos-assist"), ("5_areas", "/config/areas/dashboard"),
+         ("6_devices", "/config/devices/dashboard"), ("7_updates", "/config/updates"),
+         ("8_health", "/config/repairs"), ("9_people", "/config/person"), ("10_dashboard", "/static/proos/dashboard.html")]
+OUT = "/mnt/output/screens"
+
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        for name, size in (("ipad", {"width": 1180, "height": 820}), ("phone", {"width": 390, "height": 844})):
+            ctx = await b.new_context(viewport=size, device_scale_factor=2)
+            pg = await ctx.new_page()
+
+            async def on_resp(r, name=name):
+                if "/auth/" in r.url:
+                    try:
+                        body = (await r.text())[:220]
+                    except Exception:  # noqa: BLE001
+                        body = "?"
+                    print(f"{name} | {r.request.method} {r.url.replace(B, '')} -> {r.status} {body}")
+            pg.on("response", on_resp)
+            pg.on("console", lambda m, name=name: print(f"{name} | console {m.type}: {m.text[:200]}") if m.type == "error" else None)
+            await pg.goto(B + "/", wait_until="networkidle")
+            await pg.wait_for_timeout(3000)
+            await pg.screenshot(path=f"{OUT}/{name}_0_signin.png")
+            try:
+                await pg.get_by_label("Username").fill("installer", timeout=10000)
+                await pg.get_by_label("Password").fill("proos-install", timeout=10000)
+                await pg.get_by_role("button", name="Sign In").click(timeout=10000)
+            except Exception as e:  # noqa: BLE001
+                print(name, "sign-in form:", str(e)[:300])
+            await pg.wait_for_timeout(10000)
+            await pg.screenshot(path=f"{OUT}/{name}_0b_after_signin.png")
+            print(name, "after sign-in at", pg.url.replace(B, ""))
+            for nm, path in PAGES:
+                try:
+                    await pg.goto(B + path, wait_until="networkidle", timeout=30000)
+                except Exception as e:  # noqa: BLE001
+                    print(name, nm, "load:", str(e)[:120])
+                await pg.wait_for_timeout(5000)
+                await pg.screenshot(path=f"{OUT}/{name}_{nm}.png")
+                txt = await pg.evaluate("document.body.innerText") or ""
+                print(name, nm, "| says 'Home Assistant':", "Home Assistant" in txt, "|", " ".join(txt.split())[:160])
+            await ctx.close()
+        await b.close()
+
+asyncio.run(main())

@@ -72,6 +72,15 @@ assert "ha repl" in open(cli, encoding="utf-8").read(), "haos-cli moved"
 shutil.copyfile(os.path.join(HERE, "console", "proos-console"), cli)
 os.chmod(cli, 0o755)
 
+# 5. Register 2172 (seen on the test machine 27 Dec 21:00, picture console_001): while the box starts, the monitor
+#    scrolled the system's start-up messages ("Mounted HAOS overlay partition" …) and the boot menu showed for a second.
+#    ProOS's box starts quietly: the kernel and the service manager keep their messages off the screen (the standard
+#    quiet / loglevel / systemd.show_status settings, in the board's own cmdline.txt that the boot menu reads), and the
+#    boot menu stays hidden unless a key is held. The messages are still kept in the system's log.
+edit("buildroot-external/board/pc/generic-x86-64/cmdline.txt",
+     [("console=tty0", "console=tty0 quiet loglevel=3 systemd.show_status=false rd.udev.log_level=3 vt.global_cursor_default=0")])
+edit("buildroot-external/board/pc/grub.cfg", [("set timeout=1\n", "set timeout=1\nset timeout_style=hidden\n")])
+
 dst = os.path.join(HAOS, "proos_seed")
 shutil.rmtree(dst, ignore_errors=True)
 shutil.copytree(os.path.join(HERE, "seed"), dst)
