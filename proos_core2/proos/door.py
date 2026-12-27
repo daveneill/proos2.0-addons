@@ -44,13 +44,13 @@ import time
 
 # Bumped ONLY when the integration's own code below changes — a Core
 # update that leaves the door alone must not ask for a restart.
-DOOR_BUILD = "2.0.12"
+DOOR_BUILD = "2.0.13"
 # CORE 2.0 (register 2087): the integration Core 2.0 writes is the door alone. Each part the 1.0 door also carried comes
 # back with its own feature, by adding its name here, with Dave's yes:
 #   "sensor" rooms' states as entities (rooms/activities) · "conversation" + "llm_tools" ProOS Assist (Assist) ·
 #   "presence" the box announced on the network as ProOS · "repairs" Health's faults on the platform's Repairs list
 #   (Health) · "matterhub" Google and Alexa.
-DOOR_ON = ("sensor", "repairs", "conversation", "presence")   # 2096 sensors · 2099 Repairs · 2106 ProOS Assist · 2144 found as ProOS (Dave 2136 "go")
+DOOR_ON = ("sensor", "repairs", "conversation", "presence", "weather")   # 2096 sensors · 2099 Repairs · 2106 ProOS Assist · 2144 found as ProOS (Dave 2136 "go") · 2185 weather
 DOMAIN = "proos"
 # REGISTER 928 (door build 3): conversation.py — "ProOS Assist", the platform's
 # own way of plugging an assistant into its voice pipeline, so a room's own
@@ -177,6 +177,37 @@ async def async_setup_entry(hass, entry):
         from . import matterhub
         matterhub.async_register(hass, entry)
     except Exception:  # noqa: BLE001 — never stop the door over Google and Alexa
+        pass
+    # Door build 2.0.13 (register 2185, Dave 28 Dec 10:24 "go weather but … part of the commissioning … anywhere in the
+    # world"): the platform's own forecast for the home, made exactly as its first setup makes it (core 2026.12.2
+    # onboarding/views.py: flow.async_init("met", source "onboarding") → met's async_step_onboarding: an entry that
+    # FOLLOWS THE HOME'S LOCATION (track_home) and refuses while no location is set). Tried at start and whenever the
+    # home's settings change — so it appears the moment the installer sets the location — and made once only: an
+    # installer who removes it is never overruled (marker file).
+    try:
+        if "weather" not in ON:
+            raise RuntimeError("off")
+        import os as _os
+        from homeassistant.const import EVENT_CORE_CONFIG_UPDATE
+        _mark = hass.config.path(".proos_weather_made")
+
+        async def _weather(_event=None):
+            try:
+                if await hass.async_add_executor_job(_os.path.exists, _mark):
+                    return
+                if hass.config_entries.async_entries("met"):
+                    await hass.async_add_executor_job(lambda: open(_mark, "w").write("present"))
+                    return
+                if not (hass.config.latitude or hass.config.longitude):
+                    return
+                res = await hass.config_entries.flow.async_init("met", context={"source": "onboarding"})
+                if (res or {}).get("type") == "create_entry":
+                    await hass.async_add_executor_job(lambda: open(_mark, "w").write("made"))
+            except Exception:  # noqa: BLE001
+                pass
+        hass.async_create_task(_weather())
+        entry.async_on_unload(hass.bus.async_listen(EVENT_CORE_CONFIG_UPDATE, _weather))
+    except Exception:  # noqa: BLE001 — never stop the door over the forecast
         pass
     # Door build 9 (register 1325): ProOS's read-only knowledge as the platform's own AI tools.
     try:

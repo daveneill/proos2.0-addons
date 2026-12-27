@@ -325,5 +325,11 @@ _bad2183 = [f.name for f in _ast2183.walk(_t2183) if isinstance(f, (_ast2183.Fun
             and any(isinstance(n, _ast2183.Name) and n.id == "_cfg" and isinstance(n.ctx, _ast2183.Store) for n in _ast2183.walk(f))
             and not any(isinstance(n, _ast2183.Global) and "_cfg" in n.names for n in _ast2183.walk(f))]
 check(not _bad2183, "2183 · Core's connection settings are never shadowed inside a request handler %s" % (_bad2183 or ""))
+# 2185: the platform's own forecast, made as its first setup makes it (follows the home's location), once only
+from proos import door as _d2185
+_i2185 = _d2185.files("http://core:8770")["__init__.py"].decode()
+check("weather" in _d2185.DOOR_ON and 'flow.async_init("met", context={"source": "onboarding"})' in _i2185
+      and "EVENT_CORE_CONFIG_UPDATE" in _i2185 and ".proos_weather_made" in _i2185,
+      "2185 · weather: the platform's first-setup forecast (follows the home's location), retried when the location is set, made once")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
