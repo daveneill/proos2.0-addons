@@ -32,9 +32,10 @@ async def main():
             await pg.wait_for_timeout(3000)
             await pg.screenshot(path=f"{OUT}/{name}_0_signin.png")
             try:
-                await pg.get_by_label("Username").fill("installer", timeout=10000)
-                await pg.get_by_label("Password").fill("proos-install", timeout=10000)
-                await pg.get_by_role("button", name="Sign In").click(timeout=10000)
+                # 2173: "Password" also names the show-password eye button — fill the boxes themselves
+                await pg.locator("input[name=username], input[autocomplete=username]").first.fill("installer", timeout=10000)
+                await pg.locator("input[type=password]").first.fill("proos-install", timeout=10000)
+                await pg.get_by_role("button", name="Sign In", exact=True).click(timeout=10000)
             except Exception as e:  # noqa: BLE001
                 print(name, "sign-in form:", str(e)[:300])
             await pg.wait_for_timeout(10000)
