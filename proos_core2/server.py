@@ -13856,8 +13856,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(503, {"error": "assist module not loaded"})
                 u = getattr(self, "_user", None)
                 from proos import realtime as _rt
-                _cfg = _assist.load_config()
-                _ok, _why = _rt.available_for(_cfg, u or {})
+                _acfg = _assist.load_config()   # 2183: was _cfg, which made Core's own _cfg local to this whole handler (transcribe failed)
+                _ok, _why = _rt.available_for(_acfg, u or {})
                 if not (u and _ok):                              # register 1153: everyone, unless switched off
                     return self._send(403, {"error": _why or "sign in first"})
                 b = self._body() or {}
@@ -13886,7 +13886,7 @@ class Handler(BaseHTTPRequestHandler):
                         except Exception:                        # noqa: BLE001
                             _hints = []
                         _hints += [d.get("name") for d in (where.get("contents") or []) if isinstance(d, dict)]
-                        return self._send(200, _rt.new_session(_assist, _cfg, rnr, uinfo,
+                        return self._send(200, _rt.new_session(_assist, _acfg, rnr, uinfo,
                                                                globals().get("_ASSIST_HOME_NAME") or "", where,
                                                                voice=(b.get("voice") or "ryan"), hints=_hints))
                     except Exception as e:                       # noqa: BLE001

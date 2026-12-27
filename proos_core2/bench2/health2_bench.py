@@ -318,5 +318,12 @@ check(_added == [("core_whisper", {"language": "en"})] and _posted == ["/api/con
 _srv = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py"), encoding="utf-8").read()
 check('"proos_voice")' in _srv and "_cvm2.serve()" in _srv and "_v2.ensure_speaking(_cvm3" in _srv,
       "2181 · Core 2.0 serves the ProOS Voice and gives it to the ProOS pipeline once Connect has approved the box")
+# 2183: no handler in server.py makes Core's own _cfg a local (it broke /assist/transcribe on every 2.0 box)
+import ast as _ast2183
+_t2183 = _ast2183.parse(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py"), encoding="utf-8").read())
+_bad2183 = [f.name for f in _ast2183.walk(_t2183) if isinstance(f, (_ast2183.FunctionDef, _ast2183.AsyncFunctionDef))
+            and any(isinstance(n, _ast2183.Name) and n.id == "_cfg" and isinstance(n.ctx, _ast2183.Store) for n in _ast2183.walk(f))
+            and not any(isinstance(n, _ast2183.Global) and "_cfg" in n.names for n in _ast2183.walk(f))]
+check(not _bad2183, "2183 · Core's connection settings are never shadowed inside a request handler %s" % (_bad2183 or ""))
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
