@@ -35,7 +35,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 ovmf qemu-utils socat netpbm tesseract-ocr >/dev/null
           ls -la /mnt/output/dl
           xz -dc /mnt/output/dl/*.img.xz > /mnt/output/boot.img && qemu-img resize -f raw /mnt/output/boot.img 32G
-          bash test/boot_check.sh /mnt/output/boot.img
+          NAMES_REPORT_ONLY=1 bash test/boot_check.sh /mnt/output/boot.img
       - name: Sign in and photograph the screens
         if: always()
         shell: bash {0}

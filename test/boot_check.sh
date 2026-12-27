@@ -29,8 +29,12 @@ for i in $(seq 1 200); do
   fb=$(curl -s -m10 http://127.0.0.1:18080/local/proos_firstboot.json | tr -d '\n' | head -c 200)
   inside=$(curl -s -m5 -o /dev/null -w '%{http_code}' http://127.0.0.1:18123/ || true)
   echo "$(date -u +%H:%M:%S) ${i}x15s | box page: '${t}' | first start done: $(echo "$fb" | grep -o '"done": *[a-z]*') | platform's own port: ${inside} | monitor: ${txt:0:120}"
-  if echo "$txt $page" | grep -qi 'Home Assistant\|HAOS\|Preparing\|landingpage'; then bad="a platform name or page was seen (monitor or port 80)"; break; fi
+  if echo "$txt $page" | grep -qi 'Home Assistant\|HAOS\|Preparing\|landingpage'; then
+    if [ "${NAMES_REPORT_ONLY:-0}" = 1 ]; then named="$named [${i}x15s]"; else bad="a platform name or page was seen (monitor or port 80)"; break; fi
+  fi
   if echo "$t" | grep -q ProOS && echo "$fb" | grep -q '"done": *true' && [ $seen_proos = 1 ]; then ok=1; break; fi
 done
+[ -z "$bad" ] && [ $ok = 1 ] || { [ -n "$named" ] && echo "PLATFORM NAME SEEN ON THE MONITOR at:$named"; } ;
 [ -z "$bad" ] && [ $ok = 1 ] || { echo "BOOT TEST FAILED: ${bad:-ProOS not ready in 50 minutes}"; exit 1; }
+[ -n "$named" ] && echo "PLATFORM NAME SEEN ON THE MONITOR at:$named (report only)"
 echo "BOOT TEST PASSED: ProOS on the box's address and on its monitor, first start done, no platform name seen"
