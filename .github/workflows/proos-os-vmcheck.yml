@@ -1,0 +1,60 @@
+name: ProOS test machine — see its screen
+# Register 2169 (Dave 27 Dec 19:08 "everything has to be planned out and tested by you"). The test-of-the-test (2161)
+# started the stock G-Flip image on the build machine and nothing ever answered for 60 minutes, with no way to see why
+# (the G-Flip build prints only to the screen: cmdline console=tty0). This run takes a picture of the virtual screen
+# every two minutes, lists the firmware files it was given, and asks the virtual network who took an address — so the
+# reason is SEEN, not guessed. Stock image only; nothing of ProOS's is changed by it.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["test/vmcheck.txt"]
+permissions:
+  contents: read
+jobs:
+  vm:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: The stock image and the test machine's parts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sudo mkdir -p /mnt/output && sudo chown -R "$(id -u):$(id -g)" /mnt/output
+          gh release download 19.0.rc1 --repo home-assistant/operating-system --pattern 'haos_generic-x86-64-19.0.rc1.img.xz' --dir /mnt/output
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 ovmf qemu-utils socat netpbm >/dev/null
+          echo "== firmware files"; ls -la /usr/share/OVMF/
+          echo "== kvm"; ls -la /dev/kvm
+          xz -dc /mnt/output/haos_generic-x86-64-19.0.rc1.img.xz > /mnt/output/boot.img
+          qemu-img resize -f raw /mnt/output/boot.img 32G
+      - name: Start it and photograph the screen
+        timeout-minutes: 30
+        run: |
+          O=/mnt/output; mkdir -p $O/screens
+          CODE=/usr/share/OVMF/OVMF_CODE.fd; VARS=/usr/share/OVMF/OVMF_VARS.fd
+          [ -f $CODE ] || { CODE=/usr/share/OVMF/OVMF_CODE_4M.fd; VARS=/usr/share/OVMF/OVMF_VARS_4M.fd; }
+          echo "firmware: $CODE"; cp $VARS $O/vars.fd
+          qemu-system-x86_64 -accel kvm -cpu host -m 4096 -smp 4 -display none -vga std \
+            -monitor unix:$O/mon.sock,server,nowait -serial file:$O/serial.log \
+            -drive if=pflash,format=raw,readonly=on,file=$CODE -drive if=pflash,format=raw,file=$O/vars.fd \
+            -drive file=$O/boot.img,format=raw,if=virtio \
+            -netdev user,id=n0,hostfwd=tcp::18123-:8123,hostfwd=tcp::18080-:80 -device virtio-net-pci,netdev=n0 \
+            -daemonize -pidfile $O/qemu.pid
+          mon() { echo "$1" | socat - UNIX-CONNECT:$O/mon.sock | tr -d '\r' | grep -v '^(qemu)' | grep -v QEMU; }
+          for i in $(seq 1 13); do
+            sleep 120
+            mon "screendump $O/screens/s$(printf %02d $i).ppm"
+            pnmtopng $O/screens/s$(printf %02d $i).ppm > $O/screens/s$(printf %02d $i).png 2>/dev/null && rm -f $O/screens/s$(printf %02d $i).ppm
+            echo "== $(date -u +%H:%M) minute $((i*2)): status $(mon 'info status' | tail -1)"
+            mon "info usernet" | tail -6
+            echo "   8123: $(curl -s -m8 -o /dev/null -w '%{http_code}' http://127.0.0.1:18123/)   80: $(curl -s -m8 -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/)"
+          done
+          echo "== serial"; tail -30 $O/serial.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-machine-screens
+          path: /mnt/output/screens
+          retention-days: 7
