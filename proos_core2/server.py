@@ -15340,6 +15340,28 @@ def _engine2_main(cfg):
             print(f"  nest · pass not started: {_nse}")
     if "connect" in ENGINE_2_ON:
         threading.Thread(target=_connect2_loop, name="connect-2", daemon=True).start()
+    if "assist" in ENGINE_2_ON:
+        # 2168: the box's voice assistant is ProOS Assist by itself (was set by hand on 25 Dec, register 2106)
+        def _assistpipe_loop():
+            from proos import assistpipe as _ap
+            last = None
+
+            def _agent():
+                try:
+                    return bool((_client._req("GET", "/api/states/" + _ap.AGENT) or {}).get("state"))
+                except Exception:                                # noqa: BLE001
+                    return False
+            time.sleep(45)
+            while True:
+                try:
+                    w = _ap.ensure(_ws_call, _agent)
+                except Exception as _ape:                        # noqa: BLE001
+                    w = "check failed: %s" % str(_ape)[:160]
+                if w != last:
+                    print("  assist · voice assistant: %s" % w, flush=True)
+                    last = w
+                time.sleep(300)
+        threading.Thread(target=_assistpipe_loop, name="assist-pipeline-2", daemon=True).start()
     if "frontdoor" in ENGINE_2_ON and port != 80:
         # 2136: the box's own address (port 80) — answered only where the ProOS image moved the platform inside the box
         # and gave Core the box's port 80 (register 945); elsewhere the add-on's 80/tcp stays off and this is unused.

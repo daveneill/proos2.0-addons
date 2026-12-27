@@ -254,5 +254,18 @@ check(_fd2166.client_of("POST", "/auth/login_flow", _b2166, "text/plain;charset=
       and _fd2166.client_allowed(_fd2166.client_of("POST", "/auth/login_flow", _b2166, None), {"Host": "192.168.8.240"})
       and not _fd2166.client_allowed(_fd2166.client_of("POST", "/auth/login_flow", b'{"client_id":"https://home-assistant.io/iOS"}', "text/plain"), {"Host": "192.168.8.240"}),
       "2166 · the sign-in page's unlabelled JSON is read: ProOS's name passes, another app's is still refused")
+# 2168: a new box's voice assistant becomes ProOS Assist by itself (only the agent changes; nothing before it exists)
+from proos import assistpipe as _ap2168
+_c2168 = []
+_p2168 = {"id": "p1", "name": "ProOS", "conversation_engine": "conversation.home_assistant", "conversation_language": "en",
+          "language": "en", "stt_engine": None, "stt_language": None, "tts_engine": "tts.a", "tts_language": "en",
+          "tts_voice": None, "wake_word_entity": None, "wake_word_id": None}
+_w2168 = lambda t, **f: (_c2168.append((t, f)) or dict(_p2168)) if t.endswith("/get") else _c2168.append((t, f))
+check(_ap2168.ensure(_w2168, lambda: False) == "waiting for ProOS Assist" and not _c2168
+      and _ap2168.ensure(_w2168, lambda: True).startswith("set to ProOS Assist")
+      and _c2168[-1][0] == "assist_pipeline/pipeline/update" and _c2168[-1][1]["conversation_engine"] == "conversation.proos_assist"
+      and _c2168[-1][1]["tts_engine"] == "tts.a" and _c2168[-1][1]["pipeline_id"] == "p1"
+      and "_assistpipe_loop" in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py"), encoding="utf-8").read(),
+      "2168 · the box's voice assistant is set to ProOS Assist by Core, the platform's own way, nothing else changed")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
