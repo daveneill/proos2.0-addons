@@ -10,7 +10,7 @@ on:
     branches: [main]
     paths: ["test/vmcheck.txt"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   vm:
     runs-on: ubuntu-22.04
@@ -52,9 +52,11 @@ jobs:
             echo "   8123: $(curl -s -m8 -o /dev/null -w '%{http_code}' http://127.0.0.1:18123/)   80: $(curl -s -m8 -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/)"
           done
           echo "== serial"; tail -30 $O/serial.log || true
-      - uses: actions/upload-artifact@v4
+      - name: Keep the pictures where they can be opened (branch vmcheck-screens)
         if: always()
-        with:
-          name: test-machine-screens
-          path: /mnt/output/screens
-          retention-days: 7
+        run: |
+          cd /mnt/output/screens && ls -la
+          git init -q . && git checkout -q -b vmcheck-screens
+          git -c user.name=proos-ci -c user.email=ci@proos.com.au add -A
+          git -c user.name=proos-ci -c user.email=ci@proos.com.au commit -qm "test machine screens ${GITHUB_RUN_ID}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" vmcheck-screens
