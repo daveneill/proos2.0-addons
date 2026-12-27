@@ -1954,6 +1954,8 @@ def _connect2_loop():
             ln = _ctm.keep(tun)
             now = {"enroll": e.get("status"), "status": st.get("status"), "why": st.get("why"),
                    "box_id": st.get("box_id"), "url": st.get("url"), "name": name, "at": int(time.time()),
+                   # 2168: the plan and trial end, when Connect sends them (Settings › ProOS Connect shows them)
+                   "plan": st.get("plan"), "trial_ends": st.get("trial_ends"),
                    "remote": {"line": ln.get("line"), "app_url": (tun or {}).get("app_url"),
                               "to": "%s:%s" % _ctm.TARGET}}
             _CONNECT2["last"] = now
