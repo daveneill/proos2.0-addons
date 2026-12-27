@@ -41,12 +41,20 @@ async def main():
             await pg.wait_for_timeout(10000)
             await pg.screenshot(path=f"{OUT}/{name}_0b_after_signin.png")
             print(name, "after sign-in at", pg.url.replace(B, ""))
+            if name == "ipad":   # 2175: what raised each repair, read the platform pages' own way
+                for label, msg in (("system manager issues", {"type": "supervisor/api", "endpoint": "/resolution/info", "method": "get"}),
+                                   ("platform repairs", {"type": "repairs/list_issues"})):
+                    try:
+                        r = await pg.evaluate("m => document.querySelector('home-assistant').hass.callWS(m)", msg)
+                        print("DIAG", label, str(r)[:1500])
+                    except Exception as e:  # noqa: BLE001
+                        print("DIAG", label, "failed:", str(e)[:200])
             for nm, path in PAGES:
                 try:
                     await pg.goto(B + path, wait_until="networkidle", timeout=30000)
                 except Exception as e:  # noqa: BLE001
                     print(name, nm, "load:", str(e)[:120])
-                await pg.wait_for_timeout(5000)
+                await pg.wait_for_timeout(30000 if nm == "3_connect" else 5000)
                 await pg.screenshot(path=f"{OUT}/{name}_{nm}.png")
                 txt = await pg.evaluate("document.body.innerText") or ""
                 print(name, nm, "| says 'Home Assistant':", "Home Assistant" in txt, "|", " ".join(txt.split())[:160])
