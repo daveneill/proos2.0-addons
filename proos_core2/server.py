@@ -14730,7 +14730,8 @@ ENGINE_2_ON = ("firstboot", "frontdoor", "door", "rooms", "activities", "drivers
                "assist_bg",        # 2117: 1.0's Assist/Health background work (W2)
                "voice",            # 2119: 1.0's voice sentences and event stream (W3)
                "music",            # 2120: 1.0's music and speakers (W4)
-               "proos_voice")      # 2181: 1.0's listening (Whisper) and ProOS Voice from Connect
+               "proos_voice",      # 2181: 1.0's listening (Whisper) and ProOS Voice from Connect
+               "assist_tools")     # 2187: 1.0's platform-tools keeper (register 1253) — Dave 28 Dec 10:51 "yes tools"
 DRIVERS_2_ON = ("samsungtv_smart",
                 # W6 (register 2122): 1.0's own drivers. Not here, each for its reason: global_cache (IR / RS-232 parked
                 # out of the beta, 1461); apple_tv (ProOS's copy carries the platform's own name and would REPLACE the
@@ -15268,6 +15269,33 @@ def _engine2_main(cfg):
             except Exception as _vbe:                            # noqa: BLE001
                 print(f"  voice · sentences skipped: {_vbe}")
         threading.Thread(target=_voice_boot, name="voice-2", daemon=True).start()
+    if "assist_tools" in ENGINE_2_ON:
+        # 2187 (Dave 28 Dec 10:38: "after a new setup box … even before adding any rooms … assist should still have all
+        # basic requests … like 1.0"): 1.0's register 1253, unchanged — Core keeps the platform's tool server (the
+        # Home Assistant MCP Server add-on) on every box, so Assist has the platform road for anything not yet in a
+        # ProOS room. Read on the Pi 10:41: Assist refused "Pause the music in Ryans Room" ("not saved in any room")
+        # and said it "couldn't get to the platform's own tools" — 2.0 never started this keeper.
+        try:
+            from proos import assisttools as _assisttools
+
+            def _mirror_keeper():
+                global _ha_mcp_at
+                while True:
+                    try:
+                        _mk = _assisttools.ensure(_sv)
+                        _ha_mcp_state["keeper"] = dict(_mk, at=time.time())
+                        print(f"  assist · platform tools add-on: {_mk}", flush=True)
+                        if _mk.get("done") and _ha_mcp is None:
+                            _ha_mcp_at = 0.0
+                            _mcp_client()
+                        time.sleep(1800 if _mk.get("done") else 60)
+                    except Exception as _mke:  # noqa: BLE001
+                        _ha_mcp_state["keeper"] = {"done": False, "error": str(_mke)[:200], "at": time.time()}
+                        print(f"  assist · platform tools add-on pass failed: {_mke}", flush=True)
+                        time.sleep(60)
+            threading.Thread(target=_mirror_keeper, name="assist-tools-2", daemon=True).start()
+        except Exception as _mke0:  # noqa: BLE001
+            print(f"  assist · platform tools keeper not started: {_mke0}")
     if "proos_voice" in ENGINE_2_ON:
         # 2181 (Dave 28 Dec 08:01: "go voice … the way 1.0 worked … all through ProConnect"): 1.0's listening (Whisper,
         # installed by Core, register 940) and 1.0's ProOS Voice from Connect (register 969u), both on the ProOS pipeline.

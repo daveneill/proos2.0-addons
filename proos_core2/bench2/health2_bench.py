@@ -158,7 +158,7 @@ _e2 = srv.split("def _engine2_main")[1].split("\ndef main():")[0]
 for _nm in ("_sweep_loop", "_platform_faults_loop", "_outcome_loop", "_health_assist_loop", "_habits_loop",
             "_watch_rediscover_loop", "_proactive_mod.Proactive("):
     check(_nm in _e2, "Core 2.0 starts 1.0's %s" % _nm)
-check("(_reconnect_loop," not in _e2 and "target=_reconnect_loop" not in _e2 and "target=_mirror_keeper" not in _e2, "not started: 1.0's rooms tidy, the app-installing tools keeper")
+check("(_reconnect_loop," not in _e2 and "target=_reconnect_loop" not in _e2 and '"assist_tools")' in srv, "not started: 1.0's rooms tidy; the platform-tools keeper ON (2187, Dave 10:51 \"yes tools\")")
 # 2119 (W3): 1.0's voice sentences and event stream in 2.0 — one writer, one handler, shared with 1.0
 check(srv.count("def _voice_sentences_write") == 1 and srv.count("def _voice_event(") == 1, "one voice writer and one voice handler")
 check("_voice_sentences_write()" in srv.split("def main():")[1], "1.0's main() still writes the sentences")
@@ -316,7 +316,7 @@ check(_added == [("core_whisper", {"language": "en"})] and _posted == ["/api/con
       and _up[0]["pipeline_id"] == "p1",
       "2181 · Whisper installed as 1.0 does it, only Whisper's discovery confirmed, ProOS Assist listens with it")
 _srv = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py"), encoding="utf-8").read()
-check('"proos_voice")' in _srv and "_cvm2.serve()" in _srv and "_v2.ensure_speaking(_cvm3" in _srv,
+check('"proos_voice"' in _srv and "_cvm2.serve()" in _srv and "_v2.ensure_speaking(_cvm3" in _srv,
       "2181 · Core 2.0 serves the ProOS Voice and gives it to the ProOS pipeline once Connect has approved the box")
 # 2183: no handler in server.py makes Core's own _cfg a local (it broke /assist/transcribe on every 2.0 box)
 import ast as _ast2183
@@ -331,5 +331,9 @@ _i2185 = _d2185.files("http://core:8770")["__init__.py"].decode()
 check("weather" in _d2185.DOOR_ON and 'flow.async_init("met", context={"source": "onboarding"})' in _i2185
       and "EVENT_CORE_CONFIG_UPDATE" in _i2185 and ".proos_weather_made" in _i2185,
       "2185 · weather: the platform's first-setup forecast (follows the home's location), retried when the location is set, made once")
+# 2187: 1.0's platform-tools keeper (register 1253) runs on 2.0
+_s2187 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py"), encoding="utf-8").read()
+check("_assisttools.ensure(_sv)" in _s2187.split("def _engine2_main")[1],
+      "2187 · Core 2.0 carries 1.0's platform-tools keeper (switched on by \"assist_tools\" on Dave's yes)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
