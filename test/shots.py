@@ -58,6 +58,18 @@ async def main():
                 await pg.screenshot(path=f"{OUT}/{name}_{nm}.png")
                 txt = await pg.evaluate("document.body.innerText") or ""
                 print(name, nm, "| says 'Home Assistant':", "Home Assistant" in txt, "|", " ".join(txt.split())[:160])
+            # 2177: with the home's picture on this device (as a commissioned home has), Home, All Areas and a room
+            # show it behind the page instead of black
+            await pg.evaluate("u => localStorage.setItem('proos_std_bg', u)",
+                              "https://images.unsplash.com/photo-1600210492493-0946911123ea?w=1400&q=80")
+            for nm, path in (("11_home_with_picture", "/"), ("12_areas_with_picture", "/config/areas/dashboard"),
+                             ("13_room_with_picture", "/config/areas/area/living_room")):
+                try:
+                    await pg.goto(B + path, wait_until="networkidle", timeout=30000)
+                except Exception as e:  # noqa: BLE001
+                    print(name, nm, "load:", str(e)[:120])
+                await pg.wait_for_timeout(6000)
+                await pg.screenshot(path=f"{OUT}/{name}_{nm}.png")
             await ctx.close()
         await b.close()
 
