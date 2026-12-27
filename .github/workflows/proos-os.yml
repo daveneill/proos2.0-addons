@@ -86,47 +86,57 @@ jobs:
           compression-level: 0
       - name: Boot test (G-Flip image started cold on the build machine; must never show a platform page)
         if: env.BOARD == 'generic_x86_64'
-        timeout-minutes: 75
+        timeout-minutes: 60
+        shell: bash {0}
         run: |
+          # Register 2169/2171: the test machine was proven on the stock image (it starts in under 2 minutes). On a
+          # ProOS box the platform answers inside only; people reach the box on its own address (port 80, ProOS's
+          # door). Pass = ProOS's page on port 80, ProOS's first start done, and the box's own monitor screen read back
+          # with ProOS on it and "Home Assistant" nowhere.
+          O=/mnt/output; mkdir -p $O/screens
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
-          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 ovmf qemu-utils >/dev/null
-          xz -dc "${{ steps.out.outputs.file }}" > /mnt/output/boot.img
-          qemu-img resize -f raw /mnt/output/boot.img 32G
-          cp /usr/share/OVMF/OVMF_VARS.fd /mnt/output/vars.fd
-          ACC=tcg; [ -w /dev/kvm ] && ACC=kvm; echo "accelerator: $ACC"
-          qemu-system-x86_64 -accel $ACC -m 4096 -smp 4 -display none -serial file:/mnt/output/serial.log \
-            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd -drive if=pflash,format=raw,file=/mnt/output/vars.fd \
-            -drive file=/mnt/output/boot.img,format=raw,if=virtio -netdev user,id=n0,hostfwd=tcp::18123-:8123,hostfwd=tcp::18770-:8770 \
-            -device virtio-net-pci,netdev=n0 -daemonize -pidfile /mnt/output/qemu.pid
-          bad=0; ok=0
-          for i in $(seq 1 120); do
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 ovmf qemu-utils socat netpbm tesseract-ocr >/dev/null
+          xz -dc "${{ steps.out.outputs.file }}" > $O/boot.img
+          qemu-img resize -f raw $O/boot.img 32G
+          cp /usr/share/OVMF/OVMF_VARS.fd $O/vars.fd
+          qemu-system-x86_64 -accel kvm -cpu host -m 6144 -smp 4 -display none -vga std \
+            -monitor unix:$O/mon.sock,server,nowait -serial file:$O/serial.log \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd -drive if=pflash,format=raw,file=$O/vars.fd \
+            -drive file=$O/boot.img,format=raw,if=virtio \
+            -netdev user,id=n0,hostfwd=tcp::18080-:80,hostfwd=tcp::18123-:8123,hostfwd=tcp::18770-:8770 -device virtio-net-pci,netdev=n0 \
+            -daemonize -pidfile $O/qemu.pid || { echo "BOOT TEST FAILED: the test machine did not start"; exit 1; }
+          mon() { echo "$1" | socat - UNIX-CONNECT:$O/mon.sock >/dev/null 2>&1; }
+          shot() { mon "screendump $O/screens/$1.ppm"; sleep 1; pnmtopng $O/screens/$1.ppm > $O/screens/$1.png 2>/dev/null; rm -f $O/screens/$1.ppm; tesseract $O/screens/$1.png - 2>/dev/null | tr '\n' ' '; }
+          bad=""; ok=0
+          for i in $(seq 1 100); do
             sleep 30
-            page=$(curl -s -m10 -L http://127.0.0.1:18123/ || true)
-            ob=$(curl -s -m10 http://127.0.0.1:18123/onboarding.html | grep -o '<title>[^<]*' || true)
-            core=$(curl -s -m5 -o /dev/null -w '%{http_code}' http://127.0.0.1:18770/ || true)
+            n=$(printf %03d $i)
+            txt=$(shot console_$n)
+            page=$(curl -s -m10 http://127.0.0.1:18080/ || true)
             t=$(echo "$page" | grep -o '<title>[^<]*' | head -1)
-            echo "$(date -u +%H:%M:%S) page='${t}' onboarding='${ob}' core=${core}"
-            if echo "$page" | grep -qi 'Preparing Home Assistant\|landingpage\|being downloaded'; then echo "FAIL: platform Preparing page"; bad=1; break; fi
-            if echo "$ob" | grep -q 'ProOS' && [ "$core" = 200 ]; then ok=1; break; fi
+            fb=$(curl -s -m10 http://127.0.0.1:18080/local/proos_firstboot.json | tr -d '\n' | head -c 300)
+            inside=$(curl -s -m5 -o /dev/null -w '%{http_code}' http://127.0.0.1:18123/ || true)
+            echo "$(date -u +%H:%M:%S) minute $((i/2)) | box page: '${t}' | first start: ${fb:-none} | platform's own port: ${inside} | monitor: ${txt:0:140}"
+            if echo "$txt $page" | grep -qi 'Home Assistant\|Preparing\|landingpage'; then bad="a platform screen or page was seen (monitor or port 80)"; break; fi
+            if echo "$t" | grep -q ProOS && echo "$fb" | grep -q '"done": *true' && echo "$txt" | grep -q ProOS; then ok=1; break; fi
           done
-          echo "== serial (last 60 lines)"; tail -60 /mnt/output/serial.log || true
-          [ $bad = 0 ] && [ $ok = 1 ] || { echo "BOOT TEST FAILED"; kill "$(cat /mnt/output/qemu.pid)" || true; exit 1; }
-          echo "BOOT TEST PASSED: ProOS onboarding page and ProOS Core answering, no platform page seen"
+          [ -z "$bad" ] && [ $ok = 1 ] || { echo "BOOT TEST FAILED: ${bad:-ProOS not ready in 50 minutes}"; exit 1; }
+          echo "BOOT TEST PASSED: ProOS on the box's address and on its monitor, first start done, no platform screen seen"
       - name: Sign in and photograph the screens (register 2158)
-        if: env.BOARD == 'generic_x86_64'
+        if: always() && env.BOARD == 'generic_x86_64'
+        shell: bash {0}
         run: |
           pip install -q playwright==1.49.1 && python -m playwright install --with-deps chromium >/dev/null
-          for i in $(seq 1 40); do ob=$(curl -s -m5 http://127.0.0.1:18123/api/onboarding || true); echo "$ob" | grep -q '"done":false' || break; sleep 15; done
-          echo "onboarding: $ob"
-          mkdir -p /mnt/output/shots
-          python - <<'PY'
+          mkdir -p /mnt/output/screens
+          python - <<'PY2'
           import asyncio
           from playwright.async_api import async_playwright
-          B = "http://127.0.0.1:18123"
-          PAGES = [("1_home", "/"), ("2_settings", "/config/dashboard"), ("3_areas", "/config/areas/dashboard"),
-                   ("4_devices", "/config/devices/dashboard"), ("5_updates", "/config/updates"),
-                   ("6_people", "/config/person"), ("7_system", "/config/system")]
+          B = "http://127.0.0.1:18080"
+          PAGES = [("1_home", "/"), ("2_settings", "/config/system"), ("3_connect", "/config/proos-connect"),
+                   ("4_assist", "/config/proos-assist"), ("5_areas", "/config/areas/dashboard"),
+                   ("6_devices", "/config/devices/dashboard"), ("7_updates", "/config/updates"),
+                   ("8_health", "/config/repairs"), ("9_people", "/config/person"), ("10_dashboard", "/static/proos/dashboard.html")]
           async def main():
               async with async_playwright() as p:
                   b = await p.chromium.launch()
@@ -134,7 +144,7 @@ jobs:
                       pg = await b.new_page(viewport=size, device_scale_factor=2)
                       await pg.goto(B + "/", wait_until="networkidle")
                       await pg.wait_for_timeout(3000)
-                      await pg.screenshot(path=f"/mnt/output/shots/{name}_0_signin.png")
+                      await pg.screenshot(path=f"/mnt/output/screens/{name}_0_signin.png")
                       try:
                           await pg.fill("input[name=username], input[autocomplete=username]", "installer", timeout=10000)
                           await pg.fill("input[name=password], input[type=password]", "proos-install", timeout=10000)
@@ -142,18 +152,29 @@ jobs:
                       except Exception as e:
                           print("sign-in form not filled:", str(e)[:200])
                       await pg.wait_for_timeout(8000)
-                      await pg.screenshot(path=f"/mnt/output/shots/{name}_0b_after_signin.png")
                       for nm, path in PAGES:
-                          await pg.goto(B + path, wait_until="networkidle")
-                          await pg.wait_for_timeout(4000)
-                          await pg.screenshot(path=f"/mnt/output/shots/{name}_{nm}.png")
+                          try:
+                              await pg.goto(B + path, wait_until="networkidle", timeout=30000)
+                          except Exception as e:
+                              print(name, nm, "load:", str(e)[:120])
+                          await pg.wait_for_timeout(5000)
+                          await pg.screenshot(path=f"/mnt/output/screens/{name}_{nm}.png")
                           txt = await pg.evaluate("document.body.innerText") or ""
-                          print(name, nm, "| says 'Home Assistant':", "Home Assistant" in txt)
+                          print(name, nm, "| says 'Home Assistant':", "Home Assistant" in txt, "|", " ".join(txt.split())[:160])
                   await b.close()
           asyncio.run(main())
-          PY
-          kill "$(cat /mnt/output/qemu.pid)" || true
-          cd /mnt/output/shots && zip -q ../screens.zip *.png && ls -la /mnt/output/screens.zip
+          PY2
+          kill "$(cat /mnt/output/qemu.pid)" 2>/dev/null || true
+          cd /mnt/output/screens && zip -q ../screens.zip *.png && ls -la /mnt/output/screens.zip
+      - name: Keep the pictures where they can be opened (branch image-screens)
+        if: always() && env.BOARD == 'generic_x86_64'
+        shell: bash {0}
+        run: |
+          cd /mnt/output/screens 2>/dev/null || exit 0
+          git init -q . && git checkout -q -b image-screens
+          git -c user.name=proos-ci -c user.email=ci@proos.com.au add -A
+          git -c user.name=proos-ci -c user.email=ci@proos.com.au commit -qm "image screens ${GITHUB_RUN_ID}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" image-screens
       - name: Publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

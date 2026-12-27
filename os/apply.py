@@ -53,7 +53,7 @@ sudo chown -R 0:0 "${data_dir}/supervisor/homeassistant"
 # image to keep (override_image, as 'ha core options --image' sets). Confirmed in Supervisor 2026.12.4's source: it
 # ignores the custom version file (that support is only in its unreleased next version), so without this it
 # treats the box as empty, shows its own 'Preparing' page and downloads the stock platform.
-proos_ref=$(docker exec "${container}" docker images --format '{{.Repository}}:{{.Tag}}' | grep -- '-proos:' | grep -v -- '-10g$' | head -1)
+proos_ref=$(docker exec "${container}" docker images --format '{{.Repository}}:{{.Tag}}' | grep -- '-proos:' | grep -vE -- '-[0-9]+[a-z]+$' | head -1)
 [ -n "${proos_ref}" ] || { echo "ProOS platform image not preloaded"; exit 1; }
 jq -n --arg img "${proos_ref%:*}" --arg ver "${proos_ref##*:}" '{version: $ver, image: $img, override_image: true}' > "${build_dir}/proos_homeassistant.json"
 cat "${build_dir}/proos_homeassistant.json"
@@ -61,6 +61,17 @@ sudo cp "${build_dir}/proos_homeassistant.json" "${data_dir}/supervisor/homeassi
 
 # Tear down docker and unmount the data partition before shrinking"""),
 ])
+# 4. Register 2171 (Dave 27 Dec 19:08, and 13:40 "platform screens must never exist"): the box's own screen. A G-Flip
+#    with a monitor showed the platform's command-line tool — its name and logo ASCII-art, "Welcome to the Home
+#    Assistant command line interface" (seen on the test machine, 2169). That screen is package/ha-cli/haos-cli
+#    (run by ha-cli@.service on the console) ending in "ha repl". ProOS's box shows ProOS's own screen instead: the
+#    name, the box's address, what to do next. No command line on the console (installers never use a terminal —
+#    Dave 26 Dec 21:53); the tool itself stays installed for the system's own use.
+cli = os.path.join(HAOS, "buildroot-external/package/ha-cli/haos-cli")
+assert "ha repl" in open(cli, encoding="utf-8").read(), "haos-cli moved"
+shutil.copyfile(os.path.join(HERE, "console", "proos-console"), cli)
+os.chmod(cli, 0o755)
+
 dst = os.path.join(HAOS, "proos_seed")
 shutil.rmtree(dst, ignore_errors=True)
 shutil.copytree(os.path.join(HERE, "seed"), dst)
