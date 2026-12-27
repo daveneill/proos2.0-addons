@@ -285,5 +285,37 @@ _f2180 = _h2180.split("function dashSignOut(){")[1].split("\n}\n")[0]
 check("mh.revokeExternalAuth.postMessage({callback:" in _f2180 and _f2180.index("revokeExternalAuth") < _f2180.index("removeItem('ha_token')")
       and "removeItem('hassTokens')" in _f2180 and "return;" in _f2180,
       "2180 · Sign Out inside Home 2 asks the app to sign out (its own handler); in a browser both sign-in copies go")
+# 2181: 1.0's voice on a 2.0 box — Whisper installed by Core, the platform's Whisper discovery confirmed (only that),
+# the ProOS pipeline listening with it; the ProOS Voice from Connect once approved with the voice ready
+import importlib as _il2181
+_v2181 = _il2181.import_module("proos.voice2")
+_pl = {"id": "p1", "name": "ProOS", "conversation_engine": "conversation.proos_assist", "conversation_language": "en",
+       "language": "en", "stt_engine": None, "stt_language": None, "tts_engine": None, "tts_language": None,
+       "tts_voice": None, "wake_word_entity": None, "wake_word_id": None}
+_ents = []
+_calls = []
+def _ws2181(t, **f):
+    _calls.append((t, f))
+    if t == "assist_pipeline/pipeline/list": return {"pipelines": [dict(_pl)]}
+    if t == "config/entity_registry/list": return list(_ents)
+    if t == "config_entries/flow/progress":
+        return [{"handler": "wyoming", "flow_id": "fw", "context": {"title_placeholders": {"name": "Whisper"}}},
+                {"handler": "esphome", "flow_id": "fe", "context": {}},
+                {"handler": "wyoming", "flow_id": "fo", "context": {"title_placeholders": {"name": "openWakeWord"}}}]
+    return None
+_posted = []
+def _req2181(m, path, body=None):
+    _posted.append(path); _ents.append({"entity_id": "stt.faster_whisper", "platform": "wyoming"}); return {"type": "create_entry"}
+_added = []
+_r2181 = _v2181.ensure_listening(None, _ws2181, _req2181, lambda sup, slug, opt: _added.append((slug, opt)) or {"slug": slug})
+_up = [f for t, f in _calls if t == "assist_pipeline/pipeline/update"]
+check(_added == [("core_whisper", {"language": "en"})] and _posted == ["/api/config/config_entries/flow/fw"]
+      and _r2181["engine"] == "stt.faster_whisper" and _up and _up[0]["stt_engine"] == "stt.faster_whisper"
+      and _up[0]["stt_language"] == "en" and _up[0]["conversation_engine"] == "conversation.proos_assist"
+      and _up[0]["pipeline_id"] == "p1",
+      "2181 · Whisper installed as 1.0 does it, only Whisper's discovery confirmed, ProOS Assist listens with it")
+_srv = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py"), encoding="utf-8").read()
+check('"proos_voice")' in _srv and "_cvm2.serve()" in _srv and "_v2.ensure_speaking(_cvm3" in _srv,
+      "2181 · Core 2.0 serves the ProOS Voice and gives it to the ProOS pipeline once Connect has approved the box")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

@@ -14729,7 +14729,8 @@ ENGINE_2_ON = ("firstboot", "frontdoor", "door", "rooms", "activities", "drivers
                "watch",            # 2115: 1.0's device watch (W1)
                "assist_bg",        # 2117: 1.0's Assist/Health background work (W2)
                "voice",            # 2119: 1.0's voice sentences and event stream (W3)
-               "music")            # 2120: 1.0's music and speakers (W4)
+               "music",            # 2120: 1.0's music and speakers (W4)
+               "proos_voice")      # 2181: 1.0's listening (Whisper) and ProOS Voice from Connect
 DRIVERS_2_ON = ("samsungtv_smart",
                 # W6 (register 2122): 1.0's own drivers. Not here, each for its reason: global_cache (IR / RS-232 parked
                 # out of the beta, 1461); apple_tv (ProOS's copy carries the platform's own name and would REPLACE the
@@ -15267,6 +15268,35 @@ def _engine2_main(cfg):
             except Exception as _vbe:                            # noqa: BLE001
                 print(f"  voice · sentences skipped: {_vbe}")
         threading.Thread(target=_voice_boot, name="voice-2", daemon=True).start()
+    if "proos_voice" in ENGINE_2_ON:
+        # 2181 (Dave 28 Dec 08:01: "go voice … the way 1.0 worked … all through ProConnect"): 1.0's listening (Whisper,
+        # installed by Core, register 940) and 1.0's ProOS Voice from Connect (register 969u), both on the ProOS pipeline.
+        try:
+            from proos import connectvoice as _cvm2
+            _cvm2.serve()
+            print("  voice · ProOS Voice answering the platform on port %d" % _cvm2.PORT, flush=True)
+        except Exception as _cse:                                # noqa: BLE001
+            print(f"  voice · ProOS Voice not served: {_cse}", flush=True)
+
+        def _proos_voice_loop():
+            from proos import voice2 as _v2, panelsetup as _ps, connectvoice as _cvm3
+            time.sleep(60)
+            last = None
+            while True:
+                try:
+                    li = _v2.ensure_listening(_sv, _ws_call, _client._req, _ps.ensure_addon)
+                except Exception as _le:                         # noqa: BLE001
+                    li = {"error": str(_le)[:200]}
+                try:
+                    sp = _v2.ensure_speaking(_cvm3, _sv, _ws_call, _client._req)
+                except Exception as _se:                         # noqa: BLE001
+                    sp = {"error": str(_se)[:200]}
+                now = {"listening": li, "speaking": sp}
+                if repr(now) != last:
+                    print("  voice · %s" % json.dumps(now, default=str)[:600], flush=True)
+                    last = repr(now)
+                time.sleep(600 if _v2.done(li, sp) else 60)
+        threading.Thread(target=_proos_voice_loop, name="proos-voice-2", daemon=True).start()
     if "assist_bg" in ENGINE_2_ON:
         # W2 (register 2117): 1.0's Assist and Health background work, started as 1.0's main() starts it — the daily
         # sweep (663), the platform's own faults and log read into Health (1014/1027), failed requests to the asker's
