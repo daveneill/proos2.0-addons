@@ -15288,7 +15288,7 @@ def _engine2_main(cfg):
                         if _mk.get("done") and _ha_mcp is None:
                             _ha_mcp_at = 0.0
                             _mcp_client()
-                        time.sleep(1800 if _mk.get("done") else 60)
+                        time.sleep(1800 if (_mk.get("done") and _ha_mcp is not None) else 60)   # 2187b: until connected, not just installed
                     except Exception as _mke:  # noqa: BLE001
                         _ha_mcp_state["keeper"] = {"done": False, "error": str(_mke)[:200], "at": time.time()}
                         print(f"  assist · platform tools add-on pass failed: {_mke}", flush=True)
