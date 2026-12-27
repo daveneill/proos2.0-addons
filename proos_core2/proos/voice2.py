@@ -27,8 +27,14 @@ FIELDS = ("conversation_engine", "conversation_language", "language", "name", "s
 
 
 def _pipeline(ws):
-    lst = ws("assist_pipeline/pipeline/list") or {}
-    return next((p for p in (lst.get("pipelines") or []) if p.get("name") == PIPELINE), None)
+    """The box's PREFERRED voice line — the one Core sets to ProOS Assist (2168, assistpipe). Read 28 Dec 08:33 on the
+    Pi: looked up by the name "ProOS" (1.0's way) it was not found, though the screens show "ProOS" (the 2.0 screens
+    reword the platform's stored name), so it is found by being the preferred one, and only while its agent is ProOS
+    Assist."""
+    p = ws("assist_pipeline/pipeline/get")
+    if isinstance(p, dict) and p.get("id") and p.get("conversation_engine") == "conversation.proos_assist":
+        return p
+    return None
 
 
 def _whisper_flows(ws):
@@ -100,7 +106,9 @@ def ensure_speaking(cvm, sup, ws, req):
         out["engine"] = cvm.ensure_engine(sup, ws, req)
         eng = (out["engine"] or {}).get("engine")
         if eng:
-            out["pipeline"] = cvm.ensure_pipeline_voice(ws, eng)
+            pl = _pipeline(ws)
+            out["pipeline"] = (cvm.ensure_pipeline_voice(ws, eng, pipeline_name=pl.get("name")) if pl
+                               else {"pipeline": None})
     with cvm._lock:
         cvm._engine["ready"] = bool(ready and cvm._engine.get("entity"))
         cvm._engine["last"] = {"at": int(time.time()), "status": st.get("status"), "voice_ready": st.get("voice_ready"),

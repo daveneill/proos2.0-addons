@@ -296,7 +296,8 @@ _ents = []
 _calls = []
 def _ws2181(t, **f):
     _calls.append((t, f))
-    if t == "assist_pipeline/pipeline/list": return {"pipelines": [dict(_pl)]}
+    if t == "assist_pipeline/pipeline/list": return {"pipelines": [dict(_pl, name="Home Assistant")]}
+    if t == "assist_pipeline/pipeline/get": return dict(_pl, name="Home Assistant")
     if t == "config/entity_registry/list": return list(_ents)
     if t == "config_entries/flow/progress":
         return [{"handler": "wyoming", "flow_id": "fw", "context": {"title_placeholders": {"name": "Whisper"}}},
