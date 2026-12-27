@@ -31,6 +31,7 @@ jobs:
           qemu-img resize -f raw /mnt/output/boot.img 32G
       - name: Start it and photograph the screen
         timeout-minutes: 30
+        shell: bash {0}
         run: |
           O=/mnt/output; mkdir -p $O/screens
           CODE=/usr/share/OVMF/OVMF_CODE.fd; VARS=/usr/share/OVMF/OVMF_VARS.fd
