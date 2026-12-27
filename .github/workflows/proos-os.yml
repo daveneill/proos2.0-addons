@@ -64,6 +64,36 @@ jobs:
           echo "file=/mnt/output/images/$n" >> "$GITHUB_OUTPUT"
           echo "name=$n" >> "$GITHUB_OUTPUT"
           sha256sum "/mnt/output/images/$n"
+      - name: Boot test (G-Flip image started cold on the build machine; must never show a platform page)
+        if: env.BOARD == 'generic_x86_64'
+        timeout-minutes: 75
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 ovmf qemu-utils >/dev/null
+          xz -dc "${{ steps.out.outputs.file }}" > /mnt/boot.img
+          qemu-img resize -f raw /mnt/boot.img 32G
+          cp /usr/share/OVMF/OVMF_VARS.fd /mnt/vars.fd
+          ACC=tcg; [ -w /dev/kvm ] && ACC=kvm; echo "accelerator: $ACC"
+          qemu-system-x86_64 -accel $ACC -m 4096 -smp 4 -display none -serial file:/mnt/serial.log \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd -drive if=pflash,format=raw,file=/mnt/vars.fd \
+            -drive file=/mnt/boot.img,format=raw,if=virtio -netdev user,id=n0,hostfwd=tcp::18123-:8123,hostfwd=tcp::18770-:8770 \
+            -device virtio-net-pci,netdev=n0 -daemonize -pidfile /mnt/qemu.pid
+          bad=0; ok=0
+          for i in $(seq 1 120); do
+            sleep 30
+            page=$(curl -s -m10 -L http://127.0.0.1:18123/ || true)
+            ob=$(curl -s -m10 http://127.0.0.1:18123/onboarding.html | grep -o '<title>[^<]*' || true)
+            core=$(curl -s -m5 -o /dev/null -w '%{http_code}' http://127.0.0.1:18770/ || true)
+            t=$(echo "$page" | grep -o '<title>[^<]*' | head -1)
+            echo "$(date -u +%H:%M:%S) page='${t}' onboarding='${ob}' core=${core}"
+            if echo "$page" | grep -qi 'Preparing Home Assistant\|landingpage\|being downloaded'; then echo "FAIL: platform Preparing page"; bad=1; break; fi
+            if echo "$ob" | grep -q 'ProOS' && [ "$core" = 200 ]; then ok=1; break; fi
+          done
+          echo "== serial (last 60 lines)"; tail -60 /mnt/serial.log || true
+          kill "$(cat /mnt/qemu.pid)" || true
+          [ $bad = 0 ] && [ $ok = 1 ] || { echo "BOOT TEST FAILED"; exit 1; }
+          echo "BOOT TEST PASSED: ProOS onboarding page and ProOS Core answering, no platform page seen"
       - name: Publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
