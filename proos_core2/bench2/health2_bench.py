@@ -271,5 +271,13 @@ check(_ap2168.ensure(_w2168, lambda: False) == "waiting for ProOS Assist" and no
 _d2170 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos", "door.py"), encoding="utf-8").read()
 check('props.get(b"internal_url")' in _d2170 and "port=port, properties=props" in _d2170 and "% (" not in _d2170.split("2170")[1][:900],
       "2170 · the box announces ProOS on the port people reach it at (internal_url's), not the platform's 8123")
+# 2173: the platform page's token step is multipart FormData; the door reads its client name (and a revoke) from it
+_b2173 = (b'------b1\r\nContent-Disposition: form-data; name="grant_type"\r\n\r\nauthorization_code\r\n'
+          b'------b1\r\nContent-Disposition: form-data; name="client_id"\r\n\r\nhttp://192.168.8.240/\r\n------b1--\r\n')
+check(_fd2166.client_of("POST", "/auth/token", _b2173, "multipart/form-data; boundary=----b1") == "http://192.168.8.240/"
+      and _fd2166.client_allowed(_fd2166.client_of("POST", "/auth/token", _b2173, None), {"Host": "192.168.8.240"})
+      and _fd2166.client_of("POST", "/auth/token", b"grant_type=x&client_id=https://protechsystems.com.au/proos",
+                            "application/x-www-form-urlencoded") == "https://protechsystems.com.au/proos",
+      "2173 · the box's own sign-in page's token step (multipart) passes the door; the apps' plain form still does")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

@@ -134,18 +134,42 @@ def client_of(method, path, body, ctype):
             return d.get("client_id") if isinstance(d, dict) else None
         except Exception:                                        # noqa: BLE001
             return None
-    try:
-        f = parse_qs(raw.decode("utf-8"))
-    except Exception:                                            # noqa: BLE001
-        return None
-    return (f.get("client_id") or [None])[0]
+    return form_fields(raw, ctype).get("client_id")
 
 
-def is_revoke(body):
-    """A sign-in being ENDED (the token address with action=revoke) names no client — it only ever takes access away."""
+def form_fields(raw, ctype=None):
+    """A form's fields, either way a form is sent. 2173 (seen on the test machine 27 Dec 23:20: the box's own sign-in
+    page's last step, /auth/token, refused): the platform's page sends its token step as FormData — multipart/form-data
+    (home-assistant-js-websocket lib/auth.ts fetchToken: new FormData()) — while the apps send a plain form."""
     from urllib.parse import parse_qs
+    raw = raw or b""
+    ct = str(ctype or "")
+    if "multipart/form-data" in ct.lower() or raw.lstrip()[:2] == b"--":
+        try:
+            from email.parser import BytesParser
+            from email.policy import HTTP
+            if "boundary=" not in ct:
+                first = raw.lstrip().split(b"\r\n", 1)[0].split(b"\n", 1)[0]
+                ct = "multipart/form-data; boundary=" + first[2:].decode("latin-1").strip()
+            msg = BytesParser(policy=HTTP).parsebytes(b"Content-Type: " + ct.encode("latin-1") + b"\r\n\r\n" + raw)
+            out = {}
+            for part in msg.iter_parts():
+                name = part.get_param("name", header="content-disposition")
+                if name and name not in out:
+                    out[name] = (part.get_payload(decode=True) or b"").decode("utf-8", "replace")
+            return out
+        except Exception:                                        # noqa: BLE001
+            return {}
     try:
-        return (parse_qs((body or b"").decode("utf-8")).get("action") or [""])[0] == "revoke"
+        return {k: v[0] for k, v in parse_qs(raw.decode("utf-8")).items() if v}
+    except Exception:                                            # noqa: BLE001
+        return {}
+
+
+def is_revoke(body, ctype=None):
+    """A sign-in being ENDED (the token address with action=revoke) names no client — it only ever takes access away."""
+    try:
+        return form_fields(body, ctype).get("action") == "revoke"
     except Exception:                                            # noqa: BLE001
         return False
 
