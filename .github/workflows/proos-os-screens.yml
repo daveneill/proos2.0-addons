@@ -24,18 +24,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          sudo mkdir -p /mnt/t && sudo chown "$(id -u):$(id -g)" /mnt/t
           tag=$(head -1 test/screens.txt | tr -d '[:space:]'); echo "release: $tag"
-          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.img.xz' --dir /mnt
-          ls -la /mnt/*.img.xz
-          xz -dc /mnt/*.img.xz > /mnt/boot.img && qemu-img resize -f raw /mnt/boot.img 32G
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.img.xz' --dir /mnt/t
+          ls -la /mnt/t/*.img.xz
+          xz -dc /mnt/t/*.img.xz > /mnt/t/boot.img && qemu-img resize -f raw /mnt/t/boot.img 32G
       - name: Start it cold and wait for ProOS
         run: |
-          cp /usr/share/OVMF/OVMF_VARS.fd /mnt/vars.fd
+          cp /usr/share/OVMF/OVMF_VARS.fd /mnt/t/vars.fd
           ACC=tcg; [ -w /dev/kvm ] && ACC=kvm; echo "accelerator: $ACC"
-          qemu-system-x86_64 -accel $ACC -m 4096 -smp 4 -display none -serial file:/mnt/serial.log \
-            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd -drive if=pflash,format=raw,file=/mnt/vars.fd \
-            -drive file=/mnt/boot.img,format=raw,if=virtio -netdev user,id=n0,hostfwd=tcp::18123-:8123,hostfwd=tcp::18770-:8770 \
-            -device virtio-net-pci,netdev=n0 -daemonize -pidfile /mnt/qemu.pid
+          qemu-system-x86_64 -accel $ACC -m 4096 -smp 4 -display none -serial file:/mnt/t/serial.log \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd -drive if=pflash,format=raw,file=/mnt/t/vars.fd \
+            -drive file=/mnt/t/boot.img,format=raw,if=virtio -netdev user,id=n0,hostfwd=tcp::18123-:8123,hostfwd=tcp::18770-:8770 \
+            -device virtio-net-pci,netdev=n0 -daemonize -pidfile /mnt/t/qemu.pid
           start=$(date +%s); ok=0
           for i in $(seq 1 120); do
             sleep 30
@@ -47,7 +48,7 @@ jobs:
             if [ "$core" = 200 ] && echo "$ob" | grep -q '"done":true' && ! echo "$ob" | grep -q '"done":false'; then ok=1; break; fi
           done
           echo "ready after $(( $(date +%s) - start ))s"
-          [ $ok = 1 ] || { tail -80 /mnt/serial.log; exit 1; }
+          [ $ok = 1 ] || { tail -80 /mnt/t/serial.log; exit 1; }
       - name: Sign in and photograph the screens
         run: |
           mkdir -p shots
@@ -80,7 +81,7 @@ jobs:
                   await b.close()
           asyncio.run(main())
           PY
-          kill "$(cat /mnt/qemu.pid)" || true
+          kill "$(cat /mnt/t/qemu.pid)" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -33,7 +33,7 @@ jobs:
         with:
           path: proos
       - name: Saved build parts (downloads and compiler cache from the last build)
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: /mnt/cache
           key: proos-os-${{ matrix.board }}-19.0.rc1-${{ github.sha }}
@@ -70,6 +70,20 @@ jobs:
           echo "file=/mnt/output/images/$n" >> "$GITHUB_OUTPUT"
           echo "name=$n" >> "$GITHUB_OUTPUT"
           sha256sum "/mnt/output/images/$n"
+      - name: Keep the built parts for the next build (even if a later step fails)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /mnt/cache
+          key: proos-os-${{ matrix.board }}-19.0.rc1-${{ github.sha }}
+      - name: Keep the built image as a download (30 days; GitHub releases take at most 2 GB a file)
+        if: always() && steps.out.outputs.file != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-${{ matrix.board }}
+          path: ${{ steps.out.outputs.file }}
+          retention-days: 30
+          compression-level: 0
       - name: Boot test (G-Flip image started cold on the build machine; must never show a platform page)
         if: env.BOARD == 'generic_x86_64'
         timeout-minutes: 75
@@ -77,14 +91,14 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
           sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 ovmf qemu-utils >/dev/null
-          xz -dc "${{ steps.out.outputs.file }}" > /mnt/boot.img
-          qemu-img resize -f raw /mnt/boot.img 32G
-          cp /usr/share/OVMF/OVMF_VARS.fd /mnt/vars.fd
+          xz -dc "${{ steps.out.outputs.file }}" > /mnt/output/boot.img
+          qemu-img resize -f raw /mnt/output/boot.img 32G
+          cp /usr/share/OVMF/OVMF_VARS.fd /mnt/output/vars.fd
           ACC=tcg; [ -w /dev/kvm ] && ACC=kvm; echo "accelerator: $ACC"
-          qemu-system-x86_64 -accel $ACC -m 4096 -smp 4 -display none -serial file:/mnt/serial.log \
-            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd -drive if=pflash,format=raw,file=/mnt/vars.fd \
-            -drive file=/mnt/boot.img,format=raw,if=virtio -netdev user,id=n0,hostfwd=tcp::18123-:8123,hostfwd=tcp::18770-:8770 \
-            -device virtio-net-pci,netdev=n0 -daemonize -pidfile /mnt/qemu.pid
+          qemu-system-x86_64 -accel $ACC -m 4096 -smp 4 -display none -serial file:/mnt/output/serial.log \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd -drive if=pflash,format=raw,file=/mnt/output/vars.fd \
+            -drive file=/mnt/output/boot.img,format=raw,if=virtio -netdev user,id=n0,hostfwd=tcp::18123-:8123,hostfwd=tcp::18770-:8770 \
+            -device virtio-net-pci,netdev=n0 -daemonize -pidfile /mnt/output/qemu.pid
           bad=0; ok=0
           for i in $(seq 1 120); do
             sleep 30
@@ -96,14 +110,58 @@ jobs:
             if echo "$page" | grep -qi 'Preparing Home Assistant\|landingpage\|being downloaded'; then echo "FAIL: platform Preparing page"; bad=1; break; fi
             if echo "$ob" | grep -q 'ProOS' && [ "$core" = 200 ]; then ok=1; break; fi
           done
-          echo "== serial (last 60 lines)"; tail -60 /mnt/serial.log || true
-          kill "$(cat /mnt/qemu.pid)" || true
-          [ $bad = 0 ] && [ $ok = 1 ] || { echo "BOOT TEST FAILED"; exit 1; }
+          echo "== serial (last 60 lines)"; tail -60 /mnt/output/serial.log || true
+          [ $bad = 0 ] && [ $ok = 1 ] || { echo "BOOT TEST FAILED"; kill "$(cat /mnt/output/qemu.pid)" || true; exit 1; }
           echo "BOOT TEST PASSED: ProOS onboarding page and ProOS Core answering, no platform page seen"
+      - name: Sign in and photograph the screens (register 2158)
+        if: env.BOARD == 'generic_x86_64'
+        run: |
+          pip install -q playwright==1.49.1 && python -m playwright install --with-deps chromium >/dev/null
+          for i in $(seq 1 40); do ob=$(curl -s -m5 http://127.0.0.1:18123/api/onboarding || true); echo "$ob" | grep -q '"done":false' || break; sleep 15; done
+          echo "onboarding: $ob"
+          mkdir -p /mnt/output/shots
+          python - <<'PY'
+          import asyncio
+          from playwright.async_api import async_playwright
+          B = "http://127.0.0.1:18123"
+          PAGES = [("1_home", "/"), ("2_settings", "/config/dashboard"), ("3_areas", "/config/areas/dashboard"),
+                   ("4_devices", "/config/devices/dashboard"), ("5_updates", "/config/updates"),
+                   ("6_people", "/config/person"), ("7_system", "/config/system")]
+          async def main():
+              async with async_playwright() as p:
+                  b = await p.chromium.launch()
+                  for name, size in (("ipad", {"width": 1180, "height": 820}), ("phone", {"width": 390, "height": 844})):
+                      pg = await b.new_page(viewport=size, device_scale_factor=2)
+                      await pg.goto(B + "/", wait_until="networkidle")
+                      await pg.wait_for_timeout(3000)
+                      await pg.screenshot(path=f"/mnt/output/shots/{name}_0_signin.png")
+                      try:
+                          await pg.fill("input[name=username], input[autocomplete=username]", "installer", timeout=10000)
+                          await pg.fill("input[name=password], input[type=password]", "proos-install", timeout=10000)
+                          await pg.keyboard.press("Enter")
+                      except Exception as e:
+                          print("sign-in form not filled:", str(e)[:200])
+                      await pg.wait_for_timeout(8000)
+                      await pg.screenshot(path=f"/mnt/output/shots/{name}_0b_after_signin.png")
+                      for nm, path in PAGES:
+                          await pg.goto(B + path, wait_until="networkidle")
+                          await pg.wait_for_timeout(4000)
+                          await pg.screenshot(path=f"/mnt/output/shots/{name}_{nm}.png")
+                          txt = await pg.evaluate("document.body.innerText") or ""
+                          print(name, nm, "| says 'Home Assistant':", "Home Assistant" in txt)
+                  await b.close()
+          asyncio.run(main())
+          PY
+          kill "$(cat /mnt/output/qemu.pid)" || true
+          cd /mnt/output/shots && zip -q ../screens.zip *.png && ls -la /mnt/output/screens.zip
       - name: Publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tag="os-${BOARD}-$(date -u +%Y%m%d-%H%M)"
-          gh release create "$tag" "${{ steps.out.outputs.file }}" --repo "$GITHUB_REPOSITORY" \
-            --title "ProOS system image ${BOARD} ($tag)" --notes "ProOS's own system build — register 2149." --prerelease
+          f="${{ steps.out.outputs.file }}"; size=$(stat -c %s "$f")
+          run="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          notes="ProOS's own system build (registers 2149-2159). sha256 $(sha256sum "$f" | cut -c1-64)."
+          files=""; [ -f /mnt/output/screens.zip ] && files="/mnt/output/screens.zip"
+          if [ "$size" -lt 2000000000 ]; then files="$f $files"; else notes="$notes Over GitHub's 2 GB release limit: download it as image-${BOARD} under Artifacts at $run"; fi
+          gh release create "$tag" $files --repo "$GITHUB_REPOSITORY" --title "ProOS system image ${BOARD} ($tag)" --notes "$notes" --prerelease
