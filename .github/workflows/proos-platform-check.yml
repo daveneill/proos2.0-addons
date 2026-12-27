@@ -1,0 +1,48 @@
+name: ProOS platform start check
+# Register 2163 (Dave 27 Dec 17:23 — the Pi flashed with os-rpi5_64-20261227-0538 runs Core but its platform never
+# answers): start ProOS's own platform image by itself, exactly as published, and record what it prints and whether it
+# serves its sign-in page. G-Flip natively, the Pi image under the build machine's arm64 emulator.
+on:
+  push:
+    branches: [main]
+    paths: ["test/platform.txt"]
+permissions:
+  contents: read
+jobs:
+  start:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: ghcr.io/daveneill/generic-x86-64-proos:2026.12.2
+            platform: linux/amd64
+            wait: 240
+          - image: ghcr.io/daveneill/raspberrypi5-64-proos:2026.12.2
+            platform: linux/arm64
+            wait: 900
+    steps:
+      - uses: docker/setup-qemu-action@v3
+      - name: What the image is
+        run: |
+          docker pull --platform ${{ matrix.platform }} ${{ matrix.image }}
+          docker image inspect ${{ matrix.image }} --format 'arch={{.Architecture}} entry={{json .Config.Entrypoint}} cmd={{json .Config.Cmd}} labels={{json .Config.Labels}}'
+          docker run --rm --platform ${{ matrix.platform }} --entrypoint sh ${{ matrix.image }} -c 'python3 -c "import homeassistant.const as c, hass_frontend, os; print(\"platform\", c.__version__); print(\"frontend\", os.path.dirname(hass_frontend.__file__))"; ls -la $(python3 -c "import hass_frontend,os;print(os.path.dirname(hass_frontend.__file__))") | head -20'
+      - name: Start it and read what it prints
+        run: |
+          mkdir -p /tmp/cfg && sudo chmod 777 /tmp/cfg
+          docker run -d --name hass --platform ${{ matrix.platform }} -p 8123:8123 -v /tmp/cfg:/config ${{ matrix.image }}
+          start=$(date +%s); code=000
+          while [ $(( $(date +%s) - start )) -lt ${{ matrix.wait }} ]; do
+            sleep 15
+            code=$(curl -s -m5 -o /dev/null -w '%{http_code}' http://127.0.0.1:8123/ || true)
+            state=$(docker inspect -f '{{.State.Status}} restarts={{.RestartCount}} exit={{.State.ExitCode}}' hass)
+            echo "$(( $(date +%s) - start ))s  web=$code  container=$state"
+            [ "$code" != 000 ] && break
+            docker inspect -f '{{.State.Running}}' hass | grep -q true || break
+          done
+          echo "== onboarding page title: $(curl -s -m5 http://127.0.0.1:8123/onboarding.html | grep -o '<title>[^<]*')"
+          echo "== what the platform printed (last 150 lines)"
+          docker logs hass 2>&1 | tail -150
+          echo "== RESULT web=$code"
