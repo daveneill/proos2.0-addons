@@ -31,21 +31,10 @@ async def async_setup(hass, config):
         _LOG.warning("ProOS first boot: no Supervisor on this box — nothing to do")
         return True
     session = async_get_clientsession(hass)
-    headers = {"Authorization": "Bearer " + token}
-    # register 2175 (seen on the test machine 28 Dec: the system manager's repair "Deprecated use of the Supervisor API
-    # token", raised for /core/info — this helper's first call): talk to the Supervisor the platform's own way
-    # (homeassistant/components/hassio/handler.py get_supervisor_connection) — its private socket where the box has one,
-    # where the Supervisor knows the caller and no token is sent. The old address only where that helper is missing.
-    try:
-        from homeassistant.components.hassio.handler import get_supervisor_connection
-        _conn = get_supervisor_connection(hass)
-        session, base, headers = _conn.session, str(_conn.base_url).rstrip("/"), dict(_conn.auth_headers)
-    except Exception as e:  # noqa: BLE001
-        _LOG.debug("ProOS first boot: the platform's Supervisor connection is not available (%s); using its address", e)
 
     async def sup(method, path, payload=None, timeout=60):
         async with session.request(method, base + path, json=payload,
-                                   headers=headers,
+                                   headers={"Authorization": "Bearer " + token},
                                    timeout=timeout) as r:
             body = await r.json(content_type=None)
             if r.status >= 400 or (isinstance(body, dict) and body.get("result") == "error"):
