@@ -279,5 +279,11 @@ check(_fd2166.client_of("POST", "/auth/token", _b2173, "multipart/form-data; bou
       and _fd2166.client_of("POST", "/auth/token", b"grant_type=x&client_id=https://protechsystems.com.au/proos",
                             "application/x-www-form-urlencoded") == "https://protechsystems.com.au/proos",
       "2173 · the box's own sign-in page's token step (multipart) passes the door; the apps' plain form still does")
+# 2180: Home 2's Sign Out uses the app's own sign-out (revokeExternalAuth), else clears both browser copies
+_h2180 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "apps", "dashboard.html"), encoding="utf-8").read()
+_f2180 = _h2180.split("function dashSignOut(){")[1].split("\n}\n")[0]
+check("mh.revokeExternalAuth.postMessage({callback:" in _f2180 and _f2180.index("revokeExternalAuth") < _f2180.index("removeItem('ha_token')")
+      and "removeItem('hassTokens')" in _f2180 and "return;" in _f2180,
+      "2180 · Sign Out inside Home 2 asks the app to sign out (its own handler); in a browser both sign-in copies go")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

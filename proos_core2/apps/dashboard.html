@@ -16149,7 +16149,16 @@ function _homeNetName(){ const p=_platformUrls(); if(p.internal){ try{ const h=n
 function _connHost(){ return _hostOf(HA||_localUrl()||location.origin); }
 function dashSignOut(){
   dashConfirm('Sign out?','You\'ll need to sign in again on this device.', function(){
-    try{ localStorage.removeItem('ha_token'); }catch(e){}
+    // 2180 (Dave 28 Dec 07:13: Home 2's Sign Out came straight back signed in). Inside ProOS Home 2 the sign-in is the
+    // APP's, handed to this page at every load, so clearing it here changed nothing. The app's own sign-out is its
+    // revokeExternalAuth handler (WebViewScriptMessageHandler.handleRevokeExternalAuth): it cancels the sign-in on the
+    // box, calls back, then shows the app's sign-in screen. That is what the platform's own pages send.
+    var mh=window.webkit&&window.webkit.messageHandlers;
+    if(mh&&mh.revokeExternalAuth){
+      window._proosSignedOut=function(){};
+      try{ mh.revokeExternalAuth.postMessage({callback:'_proosSignedOut'}); return; }catch(e){}
+    }
+    try{ localStorage.removeItem('ha_token'); localStorage.removeItem('hassTokens'); }catch(e){}
     location.reload();
   });
 }
