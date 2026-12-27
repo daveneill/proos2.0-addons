@@ -14989,14 +14989,10 @@ class _Door2Handler(Handler):
         _kind = _fd.sign_in_path(self.path)
         if _kind and _fd.only_proos_on(_dr.HA_CONFIG, _dr.QUIET_FILE):
             if _kind == "closed":
-                # 2.0's own sign-in page (the platform's, in ProOS's look) asks /auth/providers; it is let through only
-                # for the box's own page — the page it was asked from must itself be a ProOS sign-in (its client id).
-                from urllib.parse import urlsplit as _us, parse_qs as _pq
-                _ref = self.headers.get("Referer") or ""
-                _rq = _pq(_us(_ref).query)
-                if not (_us(_ref).path.strip("/") == "auth/authorize"
-                        and _fd.client_allowed((_rq.get("client_id") or [""])[0], self.headers)):
-                    return _fd.refuse(self)
+                # 2165 (Dave 27 Dec 17:41, ProOS Pro 2 on the Mac: "Unable to fetch auth providers"): 2.0's own sign-in
+                # page asks /auth/providers, and an app's page does not always say where it came from (no Referer), so
+                # the Referer test refused ProOS's own app. The answer is only which ways the box signs people in —
+                # nothing private; the sign-in itself (login flow, token) still passes for ProOS's apps and pages only.
                 return _fd.passthrough(self, _fd.platform_address(_sa._info))
             n = int(self.headers.get("Content-Length") or 0)
             _body = self.rfile.read(n) if n > 0 else b""

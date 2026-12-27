@@ -241,5 +241,10 @@ check("_setup_loop" in _e2b and "time.sleep(30)" in _e2b and "proos_firstboot.js
 _e2c = open("server.py", encoding="utf-8").read().split("def _engine2_main")[1]
 check('endswith("-proos")' in _e2c and "_own_platform" in _e2c, "Core leaves the screens to ProOS's own platform image when the box runs it")
 
+# 2165 (Dave 27 Dec 17:41): the box's own sign-in page's providers question passes the door without a Referer
+_s2165 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py"), encoding="utf-8").read()
+_i2165 = _s2165.index('if _kind == "closed":')
+check("Referer" not in _s2165[_i2165:_i2165 + 900] and "passthrough" in _s2165[_i2165:_i2165 + 900],
+      "2165 · the sign-in page's providers question passes the door for ProOS's apps with no Referer test")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
