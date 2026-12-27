@@ -267,5 +267,9 @@ check(_ap2168.ensure(_w2168, lambda: False) == "waiting for ProOS Assist" and no
       and _c2168[-1][1]["tts_engine"] == "tts.a" and _c2168[-1][1]["pipeline_id"] == "p1"
       and "_assistpipe_loop" in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py"), encoding="utf-8").read(),
       "2168 · the box's voice assistant is set to ProOS Assist by Core, the platform's own way, nothing else changed")
+# 2170: ProOS's network announcement gives the box's own address's port (80), not the platform's inside port
+_d2170 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos", "door.py"), encoding="utf-8").read()
+check('props.get(b"internal_url")' in _d2170 and "port=port, properties=props" in _d2170 and "% (" not in _d2170.split("2170")[1][:900],
+      "2170 · the box announces ProOS on the port people reach it at (internal_url's), not the platform's 8123")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

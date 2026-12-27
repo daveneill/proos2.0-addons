@@ -44,7 +44,7 @@ import time
 
 # Bumped ONLY when the integration's own code below changes — a Core
 # update that leaves the door alone must not ask for a restart.
-DOOR_BUILD = "2.0.11"
+DOOR_BUILD = "2.0.12"
 # CORE 2.0 (register 2087): the integration Core 2.0 writes is the door alone. Each part the 1.0 door also carried comes
 # back with its own feature, by adding its name here, with Dave's yes:
 #   "sensor" rooms' states as entities (rooms/activities) · "conversation" + "llm_tools" ProOS Assist (Assist) ·
@@ -459,8 +459,19 @@ async def _apply(hass, *_):
     if st["proos"] is None:
         props = dict(base.properties or {})
         props[b"proos"] = b"1"
+        # 2170: on a ProOS box the platform listens inside the box only; people reach it at the box's own address
+        # (ProOS's front door, port 80), which the platform's announcement already carries as internal_url. ProOS's
+        # announcement gives THAT port, not the platform's inside one (read on the test box 27 Dec: 8123, closed).
+        port = base.port
+        try:
+            from urllib.parse import urlparse
+            u = urlparse((props.get(b"internal_url") or b"").decode())
+            if u.scheme in ("http", "https") and u.hostname:
+                port = u.port or (443 if u.scheme == "https" else 80)
+        except Exception:  # noqa: BLE001
+            port = base.port
         info = AsyncServiceInfo(PROOS_TYPE, name=base.name.replace(PLATFORM_TYPE, PROOS_TYPE), server=base.server,
-                                addresses=list(base.addresses), port=base.port, properties=props)
+                                addresses=list(base.addresses), port=port, properties=props)
         await aio.async_register_service(info, allow_name_change=True)
         st["proos"] = info
     quiet = os.path.exists(hass.config.path(QUIET_FILE))
