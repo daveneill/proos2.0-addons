@@ -49,6 +49,16 @@ sudo mkdir -p "${data_dir}/supervisor/homeassistant"
 sudo cp -a /build/proos_seed/homeassistant/. "${data_dir}/supervisor/homeassistant/"
 sudo chown -R 0:0 "${data_dir}/supervisor/homeassistant"
 
+# ProOS (register 2152): tell the platform's Supervisor that ProOS's own platform is ALREADY INSTALLED and is the
+# image to keep (override_image, as 'ha core options --image' sets). Confirmed in Supervisor 2026.12.4's source: it
+# ignores the custom version file (that support is only in its unreleased next version), so without this it
+# treats the box as empty, shows its own 'Preparing' page and downloads the stock platform.
+proos_ref=$(docker exec "${container}" docker images --format '{{.Repository}}:{{.Tag}}' | grep -- '-proos:' | grep -v -- '-10g$' | head -1)
+[ -n "${proos_ref}" ] || { echo "ProOS platform image not preloaded"; exit 1; }
+jq -n --arg img "${proos_ref%:*}" --arg ver "${proos_ref##*:}" '{version: $ver, image: $img, override_image: true}' > "${build_dir}/proos_homeassistant.json"
+cat "${build_dir}/proos_homeassistant.json"
+sudo cp "${build_dir}/proos_homeassistant.json" "${data_dir}/supervisor/homeassistant.json"
+
 # Tear down docker and unmount the data partition before shrinking"""),
 ])
 dst = os.path.join(HAOS, "proos_seed")
