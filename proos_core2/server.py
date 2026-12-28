@@ -15112,6 +15112,29 @@ def _engine2_main(cfg):
                             return
                         time.sleep(300)
                 threading.Thread(target=_swap_loop, name="screens-swap", daemon=True).start()
+
+            # 2194: Core looks for a newer Core every 15 minutes and has the platform install it, while ProOS's update
+            # list allows it — published fixes reach a box without anyone pressing Update.
+            def _coreupd_loop():
+                from proos import coreupdate as _cu, healthmon as _hm, sysadmin as _sa
+                time.sleep(180)
+                while True:
+                    try:
+                        _fe = lambda: _hm.find_self_update(_client.device_registry() or [], _client.entity_registry() or [],
+                                                           (_sa.self_info() or {}).get("slug"))
+                        def _inst(eid):
+                            _rq = urllib.request.Request(_cfg["base_url"] + "/api/services/update/install",
+                                                         data=json.dumps({"entity_id": eid}).encode(), method="POST")
+                            _rq.add_header("Authorization", "Bearer " + _cfg["token"])
+                            _rq.add_header("Content-Type", "application/json")
+                            urllib.request.urlopen(_rq, timeout=900).read()
+                        _r = _cu.check(find_entity=_fe, install=_inst)
+                        if _r.get("updated") or _r.get("error"):
+                            print(f"  core update · {_r}", flush=True)
+                    except Exception as _cue:                    # noqa: BLE001
+                        print(f"  core update · pass failed: {_cue}", flush=True)
+                    time.sleep(900)
+            threading.Thread(target=_coreupd_loop, name="core-update", daemon=True).start()
             if _fe.get("installed"):
                 print(f"  screens · Pro 2.0 build {_fe['shipped']} installed (was {_fe.get('installed_before') or 'none'})")
                 _fb_restart.append("screens")

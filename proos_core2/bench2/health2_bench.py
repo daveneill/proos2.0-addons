@@ -380,5 +380,19 @@ _calls.clear(); r = _ss.ensure(_fake({"image": "ghcr.io/daveneill/raspberrypi5-6
 check(r.get("done") and not any(c[0] == "POST" for c in _calls), "2193 · already on this Core's screens: nothing is done")
 _calls.clear(); r = _ss.ensure(_fake({"image": "ghcr.io/home-assistant/raspberrypi5-64-homeassistant", "version": "2026.12.2"}))
 check(r.get("done") and not any(c[0] == "POST" for c in _calls), "2193 · the platform's stock image is never moved")
+# 2194: Core has the platform install a newer Core — only while ProOS's update list allows it, never by itself
+import proos.coreupdate as _cu
+_cc = []
+def _sup94(info):
+    def f(m, p, payload=None, timeout=30):
+        _cc.append((m, p)); return info if p == "/addons/self/info" else {}
+    return f
+_inst = []
+r = _cu.check(sup=_sup94({"update_available": True, "version": "2.0.60", "version_latest": "2.0.61"}), read_list=lambda: {"proos_core_auto": True}, find_entity=lambda: "update.proos_core_update", install=_inst.append)
+check(r.get("updated") and _inst == ["update.proos_core_update"] and not any(p.endswith("/update") for m, p in _cc), "2194 · a newer Core is installed through the platform (the Supervisor refuses an app updating itself)")
+_inst.clear(); r = _cu.check(sup=_sup94({"update_available": True}), read_list=lambda: {"proos_core_auto": False}, find_entity=lambda: "update.x", install=_inst.append)
+check(not r.get("updated") and not _inst, "2194 · nothing is installed while the update list does not allow it")
+_inst.clear(); r = _cu.check(sup=_sup94({"update_available": False}), read_list=lambda: {"proos_core_auto": True}, find_entity=lambda: "update.x", install=_inst.append)
+check(not r.get("updated") and not _inst, "2194 · nothing is installed when Core is current")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
