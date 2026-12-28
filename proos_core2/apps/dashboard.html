@@ -7260,7 +7260,13 @@ function _gateSay(text){
 // devices…"), passed as "load:<words>". So there is ONE loading screen from launch to Home: no black
 // frame, no second logo a few points lower. In a browser the page's own loading screen fades the same way.
 let _handoff=false;
-function _tellApp(word){ try{ if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.proos) window.webkit.messageHandlers.proos.postMessage(word); }catch(e){} }
+function _tellApp(word){ if(word==='load:done') _tellPlatformApp(); try{ if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.proos) window.webkit.messageHandlers.proos.postMessage(word); }catch(e){} }
+/* 2191 (Dave 28 Dec 17:31: Home 2 "nearly 15 secs … 1.0 used to take 1-2 secs"). READ in the 2.0 app (pinned 671ca0f,
+   HomeAssistantViewModel.swift): the app keeps its waiting screen over a page until that page reports, on the app's own
+   message line, "connected" and then "loaded" — the platform's pages do; this page never did, so the app waited for its
+   10 s watchdog every time. Both reports go the moment this page has drawn (the same moment 1.0's app was told). */
+function _tellPlatformApp(){ try{ const b=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.externalBus; if(!b) return;
+  b.postMessage({type:'connection-status',payload:{event:'connected'}}); b.postMessage({type:'frontend/loaded'}); }catch(e){} }
 (function(){ try{ const el=document.getElementById('load-name'); if(!el||!window.MutationObserver) return;
   const say=()=>{ if(!_handoff) _tellApp('load:'+(el.textContent||'')); };
   new MutationObserver(say).observe(el,{childList:true,characterData:true,subtree:true}); say(); }catch(e){} })();
