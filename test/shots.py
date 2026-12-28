@@ -82,6 +82,22 @@ async def main():
                     print(name, nm, "load:", str(e)[:120])
                 await pg.wait_for_timeout(6000)
                 await pg.screenshot(path=f"{OUT}/{name}_{nm}.png")
+                try:   # 2189c: why no picture — what is stored, whether the picture layer exists and loads, what sits on top
+                    d = await pg.evaluate("""async () => {
+                      const u = localStorage.getItem('proos_std_bg');
+                      const m = document.querySelector('home-assistant')?.shadowRoot?.querySelector('home-assistant-main');
+                      const bg = m?.shadowRoot?.querySelector('.proos-bg');
+                      const loads = u ? await new Promise(r => { const i = new Image(); i.onload = () => r('loads ' + i.naturalWidth); i.onerror = () => r('FAILS'); i.src = u; setTimeout(() => r('timeout'), 8000); }) : '-';
+                      const stack = []; let el = document.elementFromPoint(innerWidth * 0.7, innerHeight * 0.85);
+                      const seen = new Set();
+                      const walk = (e) => { while (e && !seen.has(e)) { seen.add(e); const c = getComputedStyle(e);
+                          if (c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.backgroundImage !== 'none') stack.push(e.tagName.toLowerCase() + '.' + (e.className || '') + ' bg=' + c.backgroundColor + ' img=' + c.backgroundImage.slice(0, 40) + ' z=' + c.zIndex);
+                          e = e.parentElement || e.getRootNode()?.host; } };
+                      walk(el);
+                      return {stored: u, layer: !!bg, layerImg: bg ? getComputedStyle(bg).backgroundImage.slice(0, 160) : null, hostAttr: m?.hasAttribute('proos-bg'), loads, top: el?.tagName, painted: stack.slice(0, 12)}; }""")
+                    print(name, nm, "PICTURE DIAG", d)
+                except Exception as e:  # noqa: BLE001
+                    print(name, nm, "picture diag:", str(e)[:160])
             await ctx.close()
         await b.close()
 
