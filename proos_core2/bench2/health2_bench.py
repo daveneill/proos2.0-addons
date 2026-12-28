@@ -421,7 +421,7 @@ for n, t in (("proos-pages.js", "x"), ("dashboard.html", "<html></html>"), ("ver
 r1 = _uf.install(config_dir=_ud, src=_us); r2 = _uf.install(config_dir=_ud, src=_us)
 check(r1["written"][-1] == "version.txt" and len(r1["written"]) == 3 and not r2["written"] and len(r2["current"]) == 3, "2200 · pages copied once, version last; a second start writes nothing")
 import proos.door as _dr2200
-check("/proos_ui" in _dr2200.files("http://x")["__init__.py"].decode() and _dr2200.DOOR_BUILD == "2.0.14", "2200 · the door serves /proos_ui (door 2.0.14)")
+check("/proos_ui" in _dr2200.files("http://x")["__init__.py"].decode() and _dr2200.DOOR_BUILD >= "2.0.14", "2200 · the door serves /proos_ui (door 2.0.14 on)")
 check(all(os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos_ui", n)) for n in ("proos-pages.js", "dashboard.html", "version.txt")), "2200 · this Core carries its pages, dashboard and version")
 # 2202: Pro 2's menu list comes from Core — Dave's keep/hide/remove list (29 Dec), Storage/Hardware/Tools to Developer and Tech only
 import json as _j2202
@@ -470,5 +470,47 @@ _srv2204 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 _e2 = _srv2204[_srv2204.index("def _engine2_main("):]
 _e2 = _e2[:_e2.index("\ndef ", 10)]
 check("users.keep_an_installer(" in _e2 and "proos_installer_check.json" in _e2, "2204b · the installer check runs in 2.0's own start-up and writes its result where it can be read")
+# 2203: Home › Dashboard shows the homeowner dashboard inside Pro 2 (the platform's page in a frame), as 1.0 did
+_di = _dr2200.files("http://x")["__init__.py"].decode()
+check('frontend_url_path="proos-dashboard"' in _di and '"iframe"' in _di and "require_admin=True" in _di and "show_in_sidebar=False" in _di and _dr2200.DOOR_BUILD == "2.0.15", "2203 · the door shows the dashboard as a page inside Pro, installers only, off the platform's menu (door 2.0.15)")
+_dsub = [x for sec in _mj["sections"] for x in sec["subs"] if x["label"] == "Dashboard"]
+check(len(_dsub) == 1 and _dsub[0]["href"] == "/proos-dashboard" and _dsub[0].get("panel") == "proos-dashboard" and not _dsub[0].get("action"), "2203 · Pro 2's Home › Dashboard opens that page inside Pro")
+_dh = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos_ui", "dashboard.html")).read()
+check("window.parent.document.querySelector('home-assistant')" in _dh and "refreshAccessToken" in _dh, "2203 · inside Pro the dashboard takes Pro's own sign-in (not a bounce to the Overview)")
+# 2204: a box always keeps an installer; nobody changes their own role; the last installer is never made a Homeowner
+import proos.users as _u2204
+_u2204._set_tech = lambda *a, **k: None
+def _mkws(ul):
+    calls = []
+    def ws(t, **k):
+        calls.append((t, k))
+        if t == "config/auth/list": return ul
+        if t == "config/auth/update":
+            for x in ul:
+                if x["id"] == k["user_id"]: x["group_ids"] = k["group_ids"]
+        return {}
+    return ws, calls
+_ul = [{"id": "dev", "is_owner": True, "group_ids": ["system-admin"], "is_active": True},
+       {"id": "inst", "group_ids": ["system-users"], "is_active": True},
+       {"id": "sys", "system_generated": True, "group_ids": ["system-admin"], "is_active": True},
+       {"id": "home", "group_ids": ["system-users"], "is_active": True}]
+_ws, _c = _mkws(_ul)
+_r = _u2204.keep_an_installer(_ws, "inst")
+check(_r.get("restored") == "inst" and _ul[1]["group_ids"] == ["system-admin"], "2204 · with no installer left, the box's Installer account is Installer again (the Developer and system accounts don't count)")
+_ws, _c = _mkws(_ul); _u2204.keep_an_installer(_ws, "inst")
+check(not [1 for t, k in _c if t == "config/auth/update"], "2204 · with an installer present, nothing is changed")
+try:
+    _u2204.set_role(_ws, "inst", "homeowner", caller_id="inst"); _own = False
+except PermissionError:
+    _own = True
+check(_own and _ul[1]["group_ids"] == ["system-admin"], "2204 · nobody can change their own role")
+try:
+    _u2204.set_role(_ws, "inst", "homeowner", caller_id="dev"); _last = False
+except PermissionError:
+    _last = True
+check(_last and _ul[1]["group_ids"] == ["system-admin"], "2204 · the last installer can't be made a Homeowner")
+_ul.append({"id": "inst2", "group_ids": ["system-admin"], "is_active": True})
+_ws, _c = _mkws(_ul); _r = _u2204.set_role(_ws, "inst", "homeowner", caller_id="inst2")
+check(_r.get("admin") is False and _ul[1]["group_ids"] == ["system-users"], "2204 · with another installer, an installer can still be made a Homeowner")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

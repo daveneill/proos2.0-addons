@@ -44,7 +44,7 @@ import time
 
 # Bumped ONLY when the integration's own code below changes — a Core
 # update that leaves the door alone must not ask for a restart.
-DOOR_BUILD = "2.0.14"
+DOOR_BUILD = "2.0.15"
 # CORE 2.0 (register 2087): the integration Core 2.0 writes is the door alone. Each part the 1.0 door also carried comes
 # back with its own feature, by adding its name here, with Dave's yes:
 #   "sensor" rooms' states as entities (rooms/activities) · "conversation" + "llm_tools" ProOS Assist (Assist) ·
@@ -160,6 +160,18 @@ async def async_setup_entry(hass, entry):
             await hass.async_add_executor_job(lambda: _os.makedirs(_ui, exist_ok=True))
             await hass.http.async_register_static_paths([StaticPathConfig("/proos_ui", _ui, False)])
         except Exception:  # noqa: BLE001 — never stop the door over the pages; the screens keep their own copy
+            pass
+        # Door build 2.0.15 (register 2203, Dave 29 Dec 07:27, 1.0's picture): Pro 2's Home › Dashboard shows the
+        # homeowner dashboard INSIDE Pro, its menu still down the side, as 1.0 did. The platform's own page-in-a-frame
+        # (frontend async_register_built_in_panel, component "iframe", config url — the screens' ha-panel-iframe),
+        # installers only, kept off the platform's own menu (ProOS's menu points at it).
+        try:
+            from homeassistant.components.frontend import async_register_built_in_panel
+            async_register_built_in_panel(hass, "iframe", "Dashboard", "mdi:view-dashboard",
+                                          frontend_url_path="proos-dashboard",
+                                          config={"url": "/static/proos/dashboard.html?in=pro"},
+                                          require_admin=True, show_in_sidebar=False)
+        except Exception:  # noqa: BLE001 — never stop the door over the dashboard page
             pass
     # Door build 3 (register 928): "ProOS Assist" — a room's own microphone
     # reaches Core's Assist through the platform's voice pipeline.

@@ -25,7 +25,19 @@ the platform's own sign-in first. */
     return true;
   }
   var t=rd();
-  if(!t||!t.refresh_token){ try{ localStorage.removeItem('ha_token'); }catch(e){} location.replace('/'); return; }
+  if(!t||!t.refresh_token){
+    /* register 2203 (Dave 29 Dec 07:27, 1.0's picture): shown inside Pro 2 (Home › Dashboard, the platform's page in a
+       frame on this same address), the page takes Pro's own sign-in. In the Pro 2 app that sign-in is held by the app
+       (the platform's external sign-in), never saved here — so it is read from Pro's page and refreshed through it. */
+    var pa=null; try{ if(window.parent!==window){ var pe=window.parent.document.querySelector('home-assistant');
+      pa=pe&&pe.hass&&pe.hass.auth; } }catch(e){ pa=null; }
+    if(pa&&pa.data&&pa.data.access_token){
+      var usePa=function(){ try{ put({access_token:pa.data.access_token}); }catch(e){} };
+      var freshen=function(){ try{ if(pa.expired&&pa.refreshAccessToken) pa.refreshAccessToken().then(usePa,function(){}); else usePa(); }catch(e){} };
+      usePa(); freshen(); setInterval(freshen, 60*1000);
+      return;
+    }
+    try{ localStorage.removeItem('ha_token'); }catch(e){} location.replace('/'); return; }
   if(t.access_token && t.expires && t.expires>Date.now()+120000) put(t); else refresh(true);
   setInterval(function(){ refresh(false); }, 20*60*1000);
 })();
@@ -7291,7 +7303,7 @@ function _tellApp(word){ if(word==='load:done') _tellPlatformApp(); try{ if(wind
    HomeAssistantViewModel.swift): the app keeps its waiting screen over a page until that page reports, on the app's own
    message line, "connected" and then "loaded" — the platform's pages do; this page never did, so the app waited for its
    10 s watchdog every time. Both reports go the moment this page has drawn (the same moment 1.0's app was told). */
-function _tellPlatformApp(){ try{ const b=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.externalBus; if(!b) return;
+function _tellPlatformApp(){ try{ if(window.parent!==window) return; /* 2203: inside Pro 2 the app has already been told */ const b=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.externalBus; if(!b) return;
   b.postMessage({type:'connection-status',payload:{event:'connected'}}); b.postMessage({type:'frontend/loaded'}); }catch(e){} }
 (function(){ try{ const el=document.getElementById('load-name'); if(!el||!window.MutationObserver) return;
   const say=()=>{ if(!_handoff) _tellApp('load:'+(el.textContent||'')); };
