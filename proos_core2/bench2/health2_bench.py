@@ -423,5 +423,13 @@ check(r1["written"][-1] == "version.txt" and len(r1["written"]) == 3 and not r2[
 import proos.door as _dr2200
 check("/proos_ui" in _dr2200.files("http://x")["__init__.py"].decode() and _dr2200.DOOR_BUILD == "2.0.14", "2200 · the door serves /proos_ui (door 2.0.14)")
 check(all(os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos_ui", n)) for n in ("proos-pages.js", "dashboard.html", "version.txt")), "2200 · this Core carries its pages, dashboard and version")
+# 2202: Pro 2's menu list comes from Core — Dave's keep/hide/remove list (29 Dec), Storage/Hardware/Tools to Developer and Tech only
+import json as _j2202
+_mj = _j2202.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos_ui", "menu.json")))
+_subs = {x["label"]: x for sec in _mj["sections"] for x in sec["subs"]}
+_hid = sorted(k for k, x in _subs.items() if x.get("hide"))
+check(_hid == sorted(["Media", "Map", "To-do Lists", "Labels", "Entities", "Helpers", "Blueprints", "Voice Assistants", "AI", "Apps"]), "2202 · the ten items Dave hid are hidden, and only those")
+check(all(_subs[k].get("tiers") == ["developer", "tech"] for k in ("Storage", "Hardware", "Tools")) and sum(1 for x in _subs.values() if x.get("tiers")) == 3, "2202 · Storage, Hardware and Tools show to Developer and Tech only")
+check(all(isinstance(sec.get(k), str) for sec in _mj["sections"] for k in ("key", "label", "icon")) and all(isinstance(x.get("href"), str) and isinstance(x.get("match"), list) for x in _subs.values()), "2202 · the menu list is in the shape the screens accept (else they keep their own)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
