@@ -1,5 +1,5 @@
 name: ProOS Core 2.0
-version: "2.0.77"
+version: "2.0.78"
 slug: proos_core2
 # 2149: ProOS Core is published as an image (built in this repository) — a box installs it without building it, and
 # ProOS's own system build carries it preloaded.
