@@ -394,5 +394,14 @@ _inst.clear(); r = _cu.check(sup=_sup94({"update_available": True}), read_list=l
 check(not r.get("updated") and not _inst, "2194 · nothing is installed while the update list does not allow it")
 _inst.clear(); r = _cu.check(sup=_sup94({"update_available": False}), read_list=lambda: {"proos_core_auto": True}, find_entity=lambda: "update.x", install=_inst.append)
 check(not r.get("updated") and not _inst, "2194 · nothing is installed when Core is current")
+# 2193b: the box's start-up helper is corrected first, so it never moves the platform back off the screens tag
+_cd = _tf2193.mkdtemp(); os.makedirs(os.path.join(_cd, "custom_components", "proos_bootstrap"))
+_hp = os.path.join(_cd, "custom_components", "proos_bootstrap", "steps.py")
+open(_hp, "w").write('    if PLATFORM_VERSION:\n' + _ss._OLD_CHECK + '\n            pass\n')
+_calls.clear(); r = _ss.ensure(_fake({"image": "ghcr.io/daveneill/raspberrypi5-64-proos", "version": "2026.12.2"}), config_dir=_cd)
+_hs = open(_hp).read()
+check(r.get("helper") == "helper corrected" and _ss._OLD_CHECK not in _hs and 'split("-", 1)[0] != PLATFORM_VERSION' in _hs, "2193b · the box's start-up helper compares the release only, before the move")
+_ns = {"PLATFORM_VERSION": "2026.12.2"}
+check(eval(compile('str({"version": "2026.12.2-10o"}.get("version") or "").split("-", 1)[0] != PLATFORM_VERSION', "x", "eval"), _ns) is False, "2193b · the helper leaves 2026.12.2-10o where it is")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

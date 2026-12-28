@@ -47,4 +47,18 @@ jobs:
           labels: io.proos.screens=${{ steps.v.outputs.screens }}
           tags: |
             ghcr.io/daveneill/${{ matrix.machine }}-proos:${{ steps.v.outputs.version }}
+      # 2193b (read in the Supervisor, homeassistant/core.py + docker/interface.py): after a pull the box takes the
+      # platform's version from the image's io.hass.version label, not from the tag it asked for. The base image says
+      # "2026.12.2", so a box moved to the "-<screens>" tag recorded 2026.12.2, started that older tag and deleted the
+      # new one (seen on the Pi 28 Dec 18:15). The screens tag carries its own version in that label.
+      - uses: docker/build-push-action@v6
+        with:
+          context: platform
+          platforms: ${{ matrix.platform }}
+          build-args: BASE=ghcr.io/home-assistant/${{ matrix.machine }}-homeassistant:${{ steps.v.outputs.version }}
+          push: true
+          labels: |
+            io.proos.screens=${{ steps.v.outputs.screens }}
+            io.hass.version=${{ steps.v.outputs.version }}-${{ steps.v.outputs.screens }}
+          tags: |
             ghcr.io/daveneill/${{ matrix.machine }}-proos:${{ steps.v.outputs.version }}-${{ steps.v.outputs.screens }}

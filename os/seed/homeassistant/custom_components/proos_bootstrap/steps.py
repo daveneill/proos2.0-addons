@@ -53,7 +53,8 @@ async def run(sup, log=lambda *a: None, secret=None, platform_inside=False):
 
     if PLATFORM_VERSION:
         core_info = await sup("GET", "/core/info")
-        if (core_info or {}).get("version") != PLATFORM_VERSION:
+        # 2193b: "2026.12.2-<screens>" is the same platform release with newer ProOS screens — never moved back
+        if str((core_info or {}).get("version") or "").split("-", 1)[0] != PLATFORM_VERSION:
             log("putting the platform on %s (was %s)" % (PLATFORM_VERSION, (core_info or {}).get("version")))
             await sup("POST", "/core/update", {"version": PLATFORM_VERSION}, timeout=1800)
             out["steps"].append("platform put on %s" % PLATFORM_VERSION)

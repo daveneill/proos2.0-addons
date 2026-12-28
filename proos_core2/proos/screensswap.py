@@ -65,7 +65,32 @@ def _save(d):
         pass
 
 
-def ensure(sup=_sup, now=None) -> dict:
+HA_CONFIG = "/homeassistant" if os.path.isdir("/homeassistant") else "/config"
+_OLD_CHECK = '        if (core_info or {}).get("version") != PLATFORM_VERSION:'
+_NEW_CHECK = ('        # 2193b: "2026.12.2-<screens>" is the same platform release with newer ProOS screens — never moved back\n'
+              '        if str((core_info or {}).get("version") or "").split("-", 1)[0] != PLATFORM_VERSION:')
+
+
+def fix_bootstrap(config_dir=None) -> str:
+    """2193b: the image's first-start helper (proos_bootstrap) put the platform back on exactly its release whenever it
+    ran, undoing a move to the screens tag. The box's own copy is corrected to compare the release only."""
+    p = os.path.join(config_dir or HA_CONFIG, "custom_components", "proos_bootstrap", "steps.py")
+    try:
+        s = open(p, encoding="utf-8").read()
+    except Exception:                                                     # noqa: BLE001
+        return "no helper on this box"
+    if _OLD_CHECK not in s:
+        return "helper already compares the release only"
+    try:
+        tmp = p + ".tmp"
+        open(tmp, "w", encoding="utf-8").write(s.replace(_OLD_CHECK, _NEW_CHECK))
+        os.replace(tmp, p)
+        return "helper corrected"
+    except Exception as e:                                                # noqa: BLE001
+        return "helper not corrected: %s" % str(e)[:120]
+
+
+def ensure(sup=_sup, now=None, config_dir=None) -> dict:
     now = time.time() if now is None else now
     out = {"done": False}
     try:
@@ -74,6 +99,10 @@ def ensure(sup=_sup, now=None) -> dict:
         out.update(image=image, current=cur)
         if not image.endswith("-proos"):
             out.update(done=True, why="the platform's stock image — Core puts its screens in the folder instead")
+            return out
+        out["helper"] = fix_bootstrap(config_dir)
+        if out["helper"].startswith("helper not corrected"):
+            out["why"] = "the start-up helper would move the platform back"
             return out
         want = wanted(cur, shipped_build())
         out["wanted"] = want
