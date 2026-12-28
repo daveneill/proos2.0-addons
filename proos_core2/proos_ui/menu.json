@@ -1,5 +1,5 @@
 {
- "note": "ProOS Pro 2 menu (register 2202). hide = off the menu, still on the box; tiers = shown only to these ProOS tiers. Dave's keep/hide/remove list, 29 Dec 2026.",
+ "note": "ProOS Pro 2 menu (registers 2202, 2205). layout tabs = sections only in the menu, a section's pages as tabs under the title (1.0's 1916). hide = off the menu, still on the box; tiers = shown only to these ProOS tiers.",
  "sections": [
   {
    "key": "home",
@@ -13,22 +13,6 @@
      "match": [
       "@default"
      ]
-    },
-    {
-     "label": "Dashboard",
-     "href": "/proos-dashboard",
-     "match": [
-      "/proos-dashboard"
-     ],
-     "panel": "proos-dashboard"
-    },
-    {
-     "label": "Energy",
-     "href": "/energy",
-     "match": [
-      "/energy"
-     ],
-     "panel": "energy"
     },
     {
      "label": "Media",
@@ -56,6 +40,38 @@
      ],
      "panel": "todo",
      "hide": true
+    }
+   ]
+  },
+  {
+   "key": "dashboard",
+   "label": "Dashboard",
+   "icon": "dashboard",
+   "admin": true,
+   "subs": [
+    {
+     "label": "Dashboard",
+     "href": "/proos-dashboard",
+     "match": [
+      "/proos-dashboard"
+     ],
+     "panel": "proos-dashboard"
+    }
+   ]
+  },
+  {
+   "key": "energy",
+   "label": "Energy",
+   "icon": "energy",
+   "admin": false,
+   "subs": [
+    {
+     "label": "Energy",
+     "href": "/energy",
+     "match": [
+      "/energy"
+     ],
+     "panel": "energy"
     }
    ]
   },
@@ -399,5 +415,6 @@
     }
    ]
   }
- ]
+ ],
+ "layout": "tabs"
 }

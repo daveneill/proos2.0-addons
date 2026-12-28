@@ -515,5 +515,11 @@ check(_last and _ul[1]["group_ids"] == ["system-admin"], "2204 · the last insta
 _ul.append({"id": "inst2", "group_ids": ["system-admin"], "is_active": True})
 _ws, _c = _mkws(_ul); _r = _u2204.set_role(_ws, "inst", "homeowner", caller_id="inst2")
 check(_r.get("admin") is False and _ul[1]["group_ids"] == ["system-users"], "2204 · with another installer, an installer can still be made a Homeowner")
+# 2205: 1.0's navigation (register 1916; Dave 29 Dec 10:18–10:27): eleven sections, a section's pages as tabs under the title
+check(_mj.get("layout") == "tabs", "2205 · Core's list turns on the tabs layout (sections only in the menu)")
+check([sec["key"] for sec in _mj["sections"]] == ["home", "dashboard", "energy", "areas", "devices", "automations", "health", "activity", "assist", "people", "settings"], "2205 · the eleven sections in order: Home, Dashboard, Energy, Areas, Devices, Automations, Health, Activity, Assist, People, Settings")
+_vis = {sec["key"]: [x["label"] for x in sec["subs"] if not x.get("hide")] for sec in _mj["sections"]}
+check(_vis["home"] == ["Overview"] and _vis["dashboard"] == ["Dashboard"] and _vis["energy"] == ["Energy"], "2205 · Home is its own (Overview for now); Dashboard and Energy are sections of their own")
+check(all(k in _vis for k in ("home", "areas", "devices", "automations")), "2205 · the phone bar's four (Home, Areas, Devices, Automations) are sections")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
