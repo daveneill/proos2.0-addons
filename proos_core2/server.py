@@ -15100,6 +15100,18 @@ def _engine2_main(cfg):
                    else _fb2.install_frontend())
             if _own_platform:
                 print("  screens · ProOS's own platform image — its screens are built in", flush=True)
+                # 2193: Core's newer screens reach the box as the matching tag of ProOS's platform image — minutes, no
+                # new system image (Dave 28 Dec 17:52).
+                def _swap_loop():
+                    from proos import screensswap as _ss
+                    time.sleep(60)
+                    while True:
+                        _r = _ss.ensure()
+                        print(f"  screens · platform tag: {_r}", flush=True)
+                        if _r.get("done"):
+                            return
+                        time.sleep(300)
+                threading.Thread(target=_swap_loop, name="screens-swap", daemon=True).start()
             if _fe.get("installed"):
                 print(f"  screens · Pro 2.0 build {_fe['shipped']} installed (was {_fe.get('installed_before') or 'none'})")
                 _fb_restart.append("screens")

@@ -360,5 +360,25 @@ check(_r2187.get("service_calls_ungated") and _opt2187 and _opt2187[0]["options"
 import yaml as _y2189
 _m2189 = _y2189.safe_load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "frontend2", "proos.yaml")))["ProOS"]["modes"]
 check(list(_m2189) == ["dark"], "2189b · ProOS's look is dark only, so every device shows it dark with the platform's dark text")
+# 2193: Core moves the box's platform to the tag carrying its own screens — tested against a pretend Supervisor
+import importlib, tempfile as _tf2193
+os.environ["PROOS_DATA_DIR"] = _tf2193.mkdtemp()
+_sd = _tf2193.mkdtemp(); open(os.path.join(_sd, "BUILD"), "w").write("10n"); os.environ["PROOS_FRONTEND2_SRC"] = _sd
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import proos.screensswap as _ss; importlib.reload(_ss)
+_calls = []
+def _fake(info):
+    def f(m, p, payload=None, timeout=20):
+        _calls.append((m, p, payload))
+        if p == "/core/info": return info
+        return {}
+    return f
+check(_ss.wanted("2026.12.2", "10n") == "2026.12.2-10n" and _ss.wanted("2026.12.2-10k", "10n") == "2026.12.2-10n", "2193 · the wanted tag is the platform version plus this Core's screens build")
+_calls.clear(); r = _ss.ensure(_fake({"image": "ghcr.io/daveneill/raspberrypi5-64-proos", "version": "2026.12.2"}))
+check(r.get("moved") and ("POST", "/core/update", {"version": "2026.12.2-10n", "backup": False}) in _calls, "2193 · a ProOS platform on older screens is moved to this Core's tag")
+_calls.clear(); r = _ss.ensure(_fake({"image": "ghcr.io/daveneill/raspberrypi5-64-proos", "version": "2026.12.2-10n"}))
+check(r.get("done") and not any(c[0] == "POST" for c in _calls), "2193 · already on this Core's screens: nothing is done")
+_calls.clear(); r = _ss.ensure(_fake({"image": "ghcr.io/home-assistant/raspberrypi5-64-homeassistant", "version": "2026.12.2"}))
+check(r.get("done") and not any(c[0] == "POST" for c in _calls), "2193 · the platform's stock image is never moved")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
