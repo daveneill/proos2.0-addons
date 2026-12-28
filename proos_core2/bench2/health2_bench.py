@@ -403,5 +403,16 @@ _hs = open(_hp).read()
 check(r.get("helper") == "helper corrected" and _ss._OLD_CHECK not in _hs and 'split("-", 1)[0] != PLATFORM_VERSION' in _hs, "2193b · the box's start-up helper compares the release only, before the move")
 _ns = {"PLATFORM_VERSION": "2026.12.2"}
 check(eval(compile('str({"version": "2026.12.2-10o"}.get("version") or "").split("-", 1)[0] != PLATFORM_VERSION', "x", "eval"), _ns) is False, "2193b · the helper leaves 2026.12.2-10o where it is")
+# 2196: on ProOS's own system the platform's own release and system update entries are switched off (ProOS moves them)
+import proos.platformupdates as _pu
+_reg = [{"entity_id": "update.home_assistant_core_update", "platform": "hassio", "unique_id": "home_assistant_core_version_latest", "disabled_by": None},
+        {"entity_id": "update.home_assistant_operating_system_update", "platform": "hassio", "unique_id": "home_assistant_os_version_latest", "disabled_by": None},
+        {"entity_id": "update.proos_core_2_0_update", "platform": "hassio", "unique_id": "ba3e110a_proos_core2_version_latest", "disabled_by": None}]
+_w = []
+def _ws96(t, **k):
+    _w.append((t, k)); return _reg if t == "config/entity_registry/list" else {}
+r = _pu.ensure(_ws96)
+_off = [k["entity_id"] for t, k in _w if t == "config/entity_registry/update"]
+check(sorted(_off) == ["update.home_assistant_core_update", "update.home_assistant_operating_system_update"], "2196 · the platform's release and system updates are switched off; ProOS Core 2.0's own update stays")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

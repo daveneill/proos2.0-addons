@@ -15105,6 +15105,11 @@ def _engine2_main(cfg):
                 def _swap_loop():
                     from proos import screensswap as _ss
                     time.sleep(60)
+                    try:
+                        from proos import platformupdates as _pu
+                        print(f"  updates · platform's own entries: {_pu.ensure(_ws_call)}", flush=True)   # 2196
+                    except Exception as _pue:            # noqa: BLE001
+                        print(f"  updates · not checked: {_pue}", flush=True)
                     while True:
                         _r = _ss.ensure()
                         print(f"  screens · platform tag: {_r}", flush=True)
