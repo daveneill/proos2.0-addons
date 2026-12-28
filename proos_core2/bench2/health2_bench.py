@@ -356,5 +356,9 @@ _opt2187 = [c[2] for c in _c2187 if c[0] == "POST" and c[1].endswith("/options")
 check(_r2187.get("service_calls_ungated") and _opt2187 and _opt2187[0]["options"]["strict_bps_ungated_tools"] == "ha_call_service"
       and _opt2187[0]["options"]["enable_strict_mandatory_bps"] is True,
       "2187c · strict best-practices stays on; service calls taken out of it, as 1.0's tool server had it")
+# 2189b: ProOS's look has a dark mode and no light mode — the platform then always shows it dark (themes-mixin.ts)
+import yaml as _y2189
+_m2189 = _y2189.safe_load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "frontend2", "proos.yaml")))["ProOS"]["modes"]
+check(list(_m2189) == ["dark"], "2189b · ProOS's look is dark only, so every device shows it dark with the platform's dark text")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

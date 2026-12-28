@@ -63,6 +63,11 @@ async def main():
             # 2189: the home's picture chosen ON THE BOX, the way Pro saves it (Core /scenes/photo, entity "home") — a page
             # load asks the box for it and clears a device's copy the box doesn't have, so setting only this browser's
             # copy (2177's first test) photographed black.
+            try:
+                await pg.goto(B + "/", wait_until="networkidle", timeout=30000)   # a ProOS screen page (the dashboard page has no platform app object)
+            except Exception as e:  # noqa: BLE001
+                print(name, "home page load:", str(e)[:120])
+            await pg.wait_for_timeout(4000)
             r = await pg.evaluate("""async u => { const h = document.querySelector('home-assistant').hass;
                 const r = await fetch('/api/proos/scenes/photo', {method: 'POST', headers: {'Authorization': 'Bearer ' + h.auth.data.access_token,
                   'Content-Type': 'application/json'}, body: JSON.stringify({entity_id: 'home', photo: u})});
