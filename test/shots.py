@@ -60,8 +60,15 @@ async def main():
                 print(name, nm, "| says 'Home Assistant':", "Home Assistant" in txt, "|", " ".join(txt.split())[:160])
             # 2177: with the home's picture on this device (as a commissioned home has), Home, All Areas and a room
             # show it behind the page instead of black
-            await pg.evaluate("u => localStorage.setItem('proos_std_bg', u)",
-                              "https://images.unsplash.com/photo-1600210492493-0946911123ea?w=1400&q=80")
+            # 2189: the home's picture chosen ON THE BOX, the way Pro saves it (Core /scenes/photo, entity "home") — a page
+            # load asks the box for it and clears a device's copy the box doesn't have, so setting only this browser's
+            # copy (2177's first test) photographed black.
+            r = await pg.evaluate("""async u => { const h = document.querySelector('home-assistant').hass;
+                const r = await fetch('/api/proos/scenes/photo', {method: 'POST', headers: {'Authorization': 'Bearer ' + h.auth.data.access_token,
+                  'Content-Type': 'application/json'}, body: JSON.stringify({entity_id: 'home', photo: u})});
+                return r.status + ' ' + (await r.text()).slice(0, 160); }""",
+                "https://images.unsplash.com/photo-1600210492493-0946911123ea?w=1400&q=80")
+            print(name, "home picture chosen on the box:", r)
             for nm, path in (("11_home_with_picture", "/"), ("12_areas_with_picture", "/config/areas/dashboard"),
                              ("13_room_with_picture", "/config/areas/area/living_room")):
                 try:
