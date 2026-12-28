@@ -261,10 +261,46 @@ def set_role(ws_call, user_id: str, role: str, caller_id: str | None = None) -> 
         raise ValueError("unknown role: %s" % role)
     if role.lower() == "tech" and not _caller_can_tech(ws_call, caller_id):
         raise PermissionError("only a Tech (or the Developer) can grant Tech")
+    # 2204 (Dave 29 Dec 07:37: changing his own Installer account to Homeowner locked the box out). Nobody changes
+    # their own role, and the last installer is never made a Homeowner.
+    if caller_id and caller_id == user_id:
+        raise PermissionError("You can't change your own role. Ask another installer.")
+    if group == GROUP_USER:
+        others = [x for x in _installers(ws_call) if x.get("id") != user_id]
+        if not others:
+            raise PermissionError("This is the box's last installer, so it can't be made a Homeowner.")
     ws_call("config/auth/update", user_id=user_id, group_ids=[group])
     _set_tech(user_id, role.lower() == "tech")
     return {"user_id": user_id, "role": role, "admin": group == GROUP_ADMIN,
             "tech": role.lower() == "tech"}
+
+
+def _installers(ws_call) -> list:
+    """The box's installers (Installer and Tech tiers): active, admin, not the Developer, not a system account."""
+    out = []
+    for x in (ws_call("config/auth/list") or []):
+        if x.get("system_generated") or x.get("is_owner") or not x.get("is_active", True):
+            continue
+        if GROUP_ADMIN in (x.get("group_ids") or []):
+            out.append(x)
+    return out
+
+
+def keep_an_installer(ws_call, installer_id) -> dict:
+    """2204: a box always keeps an installer. With none left, the box's own Installer account (the one Core made at
+    first start) is put back to Installer. Runs at Core's start; changes nothing when an installer exists."""
+    try:
+        if _installers(ws_call):
+            return {"ok": True}
+        if not installer_id:
+            return {"error": "no installer and no recorded Installer account"}
+        known = [x for x in (ws_call("config/auth/list") or []) if x.get("id") == installer_id]
+        if not known:
+            return {"error": "the recorded Installer account is gone"}
+        ws_call("config/auth/update", user_id=installer_id, group_ids=[GROUP_ADMIN])
+        return {"restored": installer_id}
+    except Exception as e:  # noqa: BLE001
+        return {"error": str(e)}
 
 
 def rename_user(ws_call, user_id: str, name: str) -> dict:

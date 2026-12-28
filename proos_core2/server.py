@@ -15685,6 +15685,16 @@ def main():
                     print(f"  auto-onboard \u00b7 FAILED: {_ob}")
             except Exception as _oe:
                 print(f"  auto-onboard skipped: {_oe}")
+            # 2204: a box always keeps an installer (Dave 29 Dec 07:43)
+            try:
+                if users:
+                    _ki = users.keep_an_installer(_ws_call, provision.installer_user_id())
+                    if _ki.get("restored"):
+                        print(f"  installer · none left: the box's Installer account is Installer again ({_ki['restored']})")
+                    elif _ki.get("error"):
+                        print(f"  installer · check failed: {_ki['error']}")
+            except Exception as _ke:
+                print(f"  installer check skipped: {_ke}")
             try:
                 provision.ensure_dashboard_helper(ws_call=_ws_call)
             except Exception:

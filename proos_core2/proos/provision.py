@@ -581,6 +581,15 @@ def _set_installer_must_change(user_id, on=True):
         pass
 
 
+def installer_user_id():
+    """2204: the Installer account Core made at first start (installer_state), or None."""
+    try:
+        with open(INSTALLER_STATE, encoding="utf-8") as fh:
+            return (json.load(fh) or {}).get("user_id")
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def installer_must_change(user_id) -> bool:
     try:
         with open(INSTALLER_STATE, encoding="utf-8") as fh:

@@ -431,5 +431,40 @@ _hid = sorted(k for k, x in _subs.items() if x.get("hide"))
 check(_hid == sorted(["Media", "Map", "To-do Lists", "Labels", "Entities", "Helpers", "Blueprints", "Voice Assistants", "AI", "Apps"]), "2202 · the ten items Dave hid are hidden, and only those")
 check(all(_subs[k].get("tiers") == ["developer", "tech"] for k in ("Storage", "Hardware", "Tools")) and sum(1 for x in _subs.values() if x.get("tiers")) == 3, "2202 · Storage, Hardware and Tools show to Developer and Tech only")
 check(all(isinstance(sec.get(k), str) for sec in _mj["sections"] for k in ("key", "label", "icon")) and all(isinstance(x.get("href"), str) and isinstance(x.get("match"), list) for x in _subs.values()), "2202 · the menu list is in the shape the screens accept (else they keep their own)")
+# 2204: a box always keeps an installer; nobody changes their own role; the last installer is never made a Homeowner
+import proos.users as _u2204
+_u2204._set_tech = lambda *a, **k: None
+def _mkws(ul):
+    calls = []
+    def ws(t, **k):
+        calls.append((t, k))
+        if t == "config/auth/list": return ul
+        if t == "config/auth/update":
+            for x in ul:
+                if x["id"] == k["user_id"]: x["group_ids"] = k["group_ids"]
+        return {}
+    return ws, calls
+_ul = [{"id": "dev", "is_owner": True, "group_ids": ["system-admin"], "is_active": True},
+       {"id": "inst", "group_ids": ["system-users"], "is_active": True},
+       {"id": "sys", "system_generated": True, "group_ids": ["system-admin"], "is_active": True},
+       {"id": "home", "group_ids": ["system-users"], "is_active": True}]
+_ws, _c = _mkws(_ul)
+_r = _u2204.keep_an_installer(_ws, "inst")
+check(_r.get("restored") == "inst" and _ul[1]["group_ids"] == ["system-admin"], "2204 · with no installer left, the box's Installer account is Installer again (the Developer and system accounts don't count)")
+_ws, _c = _mkws(_ul); _u2204.keep_an_installer(_ws, "inst")
+check(not [1 for t, k in _c if t == "config/auth/update"], "2204 · with an installer present, nothing is changed")
+try:
+    _u2204.set_role(_ws, "inst", "homeowner", caller_id="inst"); _own = False
+except PermissionError:
+    _own = True
+check(_own and _ul[1]["group_ids"] == ["system-admin"], "2204 · nobody can change their own role")
+try:
+    _u2204.set_role(_ws, "inst", "homeowner", caller_id="dev"); _last = False
+except PermissionError:
+    _last = True
+check(_last and _ul[1]["group_ids"] == ["system-admin"], "2204 · the last installer can't be made a Homeowner")
+_ul.append({"id": "inst2", "group_ids": ["system-admin"], "is_active": True})
+_ws, _c = _mkws(_ul); _r = _u2204.set_role(_ws, "inst", "homeowner", caller_id="inst2")
+check(_r.get("admin") is False and _ul[1]["group_ids"] == ["system-users"], "2204 · with another installer, an installer can still be made a Homeowner")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
