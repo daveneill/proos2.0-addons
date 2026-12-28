@@ -1,5 +1,16 @@
 #!/bin/bash
-# Register 2176: restrict=on — the test machine has NO internet, so a test box can never join ProOS Connect (seven did on 27 Dec).
+# Register 2176 / 2184b: a test box must never join ProOS Connect (seven did on 27 Dec), but a brand-new box needs the
+# internet to finish its first start (restrict=on stalled both 28 Dec images on "Setting up your ProOS box" for 50 min;
+# the image before, tested with internet, passed in ~70 s). So: internet on, ProOS Connect alone blocked on this build
+# machine — its name answers nowhere and its address is refused — before the box starts.
+for h in proos-connect-syd.australiaeast.cloudapp.azure.com connect.proos.com.au; do
+  grep -q " $h\$" /etc/hosts || echo "0.0.0.0 $h" | sudo tee -a /etc/hosts >/dev/null
+done
+sudo iptables -I OUTPUT -d 20.213.165.70 -j REJECT 2>/dev/null || true
+if curl -s -m 8 -o /dev/null --resolve proos-connect-syd.australiaeast.cloudapp.azure.com:443:20.213.165.70 https://proos-connect-syd.australiaeast.cloudapp.azure.com/connect/health; then
+  echo "BOOT TEST FAILED: ProOS Connect is still reachable from the build machine — a test box would join it"; exit 1
+fi
+echo "ProOS Connect blocked on the build machine; internet otherwise on"
 # Register 2169/2171/2172 — start a ProOS G-Flip image (raw .img path in $1) on the test machine from cold. Pass = ProOS's
 # page on the box's own address (port 80), ProOS's first start done, and the box's monitor read back (enlarged) with no
 # "Home Assistant"/"HAOS"/"Preparing" on it at any point. Pictures of the monitor go to /mnt/output/screens.
@@ -10,7 +21,7 @@ qemu-system-x86_64 -accel kvm -cpu host -m 6144 -smp 4 -display none -vga std \
   -monitor unix:$O/mon.sock,server,nowait -serial file:$O/serial.log \
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd -drive if=pflash,format=raw,file=$O/vars.fd \
   -drive file=$IMG,format=raw,if=virtio \
-  -netdev user,id=n0,restrict=on,hostfwd=tcp::18080-:80,hostfwd=tcp::18123-:8123,hostfwd=tcp::18770-:8770 -device virtio-net-pci,netdev=n0 \
+  -netdev user,id=n0,hostfwd=tcp::18080-:80,hostfwd=tcp::18123-:8123,hostfwd=tcp::18770-:8770 -device virtio-net-pci,netdev=n0 \
   -daemonize -pidfile $O/qemu.pid || { echo "BOOT TEST FAILED: the test machine did not start"; exit 1; }
 mon() { echo "$1" | socat - UNIX-CONNECT:$O/mon.sock >/dev/null 2>&1; }
 shot() {   # picture of the monitor; prints the text read off it (enlarged 3x so the console font reads)
