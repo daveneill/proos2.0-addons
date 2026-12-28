@@ -44,7 +44,7 @@ import time
 
 # Bumped ONLY when the integration's own code below changes — a Core
 # update that leaves the door alone must not ask for a restart.
-DOOR_BUILD = "2.0.15"
+DOOR_BUILD = "2.0.16"
 # CORE 2.0 (register 2087): the integration Core 2.0 writes is the door alone. Each part the 1.0 door also carried comes
 # back with its own feature, by adding its name here, with Dave's yes:
 #   "sensor" rooms' states as entities (rooms/activities) · "conversation" + "llm_tools" ProOS Assist (Assist) ·
@@ -161,16 +161,25 @@ async def async_setup_entry(hass, entry):
             await hass.http.async_register_static_paths([StaticPathConfig("/proos_ui", _ui, False)])
         except Exception:  # noqa: BLE001 — never stop the door over the pages; the screens keep their own copy
             pass
-        # Door build 2.0.15 (register 2203, Dave 29 Dec 07:27, 1.0's picture): Pro 2's Home › Dashboard shows the
-        # homeowner dashboard INSIDE Pro, its menu still down the side, as 1.0 did. The platform's own page-in-a-frame
-        # (frontend async_register_built_in_panel, component "iframe", config url — the screens' ha-panel-iframe),
-        # installers only, kept off the platform's own menu (ProOS's menu points at it).
+        # Door build 2.0.16 (register 2203b, Dave 29 Dec 09:14, 1.0's picture): Pro 2's Home › Dashboard shows the
+        # homeowner dashboard INSIDE Pro, its menu still down the side, in 1.0's Homeowner View frame — this screen's own
+        # shape scaled to fit, a box with rounded corners, a "‹ Home" pill, no title bar (2.0.15's framed page had one).
+        # The platform's own custom page (panel_custom: component "custom", config _panel_custom — read in core 2026.12),
+        # its element (proos-dashboard-view) delivered by Core in /proos_ui; installers only; off the platform's menu.
         try:
+            import os as _os2
             from homeassistant.components.frontend import async_register_built_in_panel
-            async_register_built_in_panel(hass, "iframe", "Dashboard", "mdi:view-dashboard",
-                                          frontend_url_path="proos-dashboard",
-                                          config={"url": "/static/proos/dashboard.html?in=pro"},
-                                          require_admin=True, show_in_sidebar=False)
+            _js = hass.config.path("proos_ui", "proos-dashboard-view.js")
+            try:
+                _v = int(await hass.async_add_executor_job(_os2.path.getmtime, _js))
+            except Exception:  # noqa: BLE001
+                _v = 0
+            async_register_built_in_panel(
+                hass, "custom", "Dashboard", "mdi:view-dashboard", frontend_url_path="proos-dashboard",
+                config={"_panel_custom": {"name": "proos-dashboard-view", "embed_iframe": False,
+                                          "trust_external": False, "handle_safe_area": False,
+                                          "module_url": "/proos_ui/proos-dashboard-view.js?v=" + str(_v)}},
+                require_admin=True, show_in_sidebar=False, update=True)
         except Exception:  # noqa: BLE001 — never stop the door over the dashboard page
             pass
     # Door build 3 (register 928): "ProOS Assist" — a room's own microphone

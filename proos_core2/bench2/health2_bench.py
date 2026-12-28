@@ -472,7 +472,9 @@ _e2 = _e2[:_e2.index("\ndef ", 10)]
 check("users.keep_an_installer(" in _e2 and "proos_installer_check.json" in _e2, "2204b · the installer check runs in 2.0's own start-up and writes its result where it can be read")
 # 2203: Home › Dashboard shows the homeowner dashboard inside Pro 2 (the platform's page in a frame), as 1.0 did
 _di = _dr2200.files("http://x")["__init__.py"].decode()
-check('frontend_url_path="proos-dashboard"' in _di and '"iframe"' in _di and "require_admin=True" in _di and "show_in_sidebar=False" in _di and _dr2200.DOOR_BUILD == "2.0.15", "2203 · the door shows the dashboard as a page inside Pro, installers only, off the platform's menu (door 2.0.15)")
+check('frontend_url_path="proos-dashboard"' in _di and '"custom"' in _di and '"proos-dashboard-view"' in _di and "require_admin=True" in _di and "show_in_sidebar=False" in _di and _dr2200.DOOR_BUILD == "2.0.16", "2203b · the door shows the dashboard as ProOS's own page inside Pro (the platform's custom page), installers only, off the platform's menu (door 2.0.16)")
+_dv = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos_ui", "proos-dashboard-view.js")).read()
+check('customElements.define("proos-dashboard-view"' in _dv and "pointer-events: none" in _dv and "border-radius: 18px" in _dv and "Math.min(1, avail / W, availH / H)" in _dv and ">Home</button>" in _dv, "2203b · 1.0's Homeowner View frame: this screen's shape scaled to fit, rounded box, a live picture, a Home back pill")
 _dsub = [x for sec in _mj["sections"] for x in sec["subs"] if x["label"] == "Dashboard"]
 check(len(_dsub) == 1 and _dsub[0]["href"] == "/proos-dashboard" and _dsub[0].get("panel") == "proos-dashboard" and not _dsub[0].get("action"), "2203 · Pro 2's Home › Dashboard opens that page inside Pro")
 _dh = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos_ui", "dashboard.html")).read()
