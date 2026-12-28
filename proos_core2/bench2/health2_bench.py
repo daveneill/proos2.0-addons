@@ -335,5 +335,26 @@ check("weather" in _d2185.DOOR_ON and 'flow.async_init("met", context={"source":
 _s2187 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py"), encoding="utf-8").read()
 check("_assisttools.ensure(_sv)" in _s2187.split("def _engine2_main")[1],
       "2187 · Core 2.0 carries 1.0's platform-tools keeper (switched on by \"assist_tools\" on Dave's yes)")
+# 2187c: the tool server keeps strict mode for config writes, but service calls are taken out (as 1.0's 9.1.1 had it)
+import importlib as _il2187
+_at2187 = _il2187.import_module("proos.assisttools")
+_c2187 = []
+_inf2187 = {"version": "10.0.0", "state": "started", "watchdog": True,
+            "options": {"strict_bps_ungated_tools": "", "enable_strict_mandatory_bps": True, "secret_path": "/p"}}
+def _sup2187(m, p, payload=None, timeout=60):
+    _c2187.append((m, p, payload))
+    return _inf2187 if p.endswith("/info") else {}
+_ps2187 = _il2187.import_module("proos.panelsetup")
+_o1, _o2 = _ps2187._repo_slug, _ps2187.ensure_addon
+_ps2187._repo_slug = lambda sup, repo: "81f33d0f"
+_ps2187.ensure_addon = lambda sup, a, o, start=True: {"installed": True}
+try:
+    _r2187 = _at2187.ensure(_sup2187)
+finally:
+    _ps2187._repo_slug, _ps2187.ensure_addon = _o1, _o2
+_opt2187 = [c[2] for c in _c2187 if c[0] == "POST" and c[1].endswith("/options")]
+check(_r2187.get("service_calls_ungated") and _opt2187 and _opt2187[0]["options"]["strict_bps_ungated_tools"] == "ha_call_service"
+      and _opt2187[0]["options"]["enable_strict_mandatory_bps"] is True,
+      "2187c · strict best-practices stays on; service calls taken out of it, as 1.0's tool server had it")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

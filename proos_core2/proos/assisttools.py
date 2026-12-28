@@ -41,6 +41,20 @@ def ensure(sup) -> dict:
         if info.get("watchdog") is False:
             sup("POST", "/addons/%s/options" % addon, {"watchdog": True})   # the platform restarts it if it falls over
             out["watchdog"] = True
+        # 2187c (read on the Pi 28 Dec 11:10, the app's own settings text in 10.0.0): strict best-practices mode now
+        # also covers "service calls and Assist management" — every everyday control from Assist came back
+        # BPS_ACKNOWLEDGMENT_REQUIRED. 1.0's tool server (9.1.1 on Dave's house) guarded only automations, scripts,
+        # scenes, helpers, dashboards and raw YAML. Kept as 1.0 had it: strict stays on for those; service calls are
+        # taken out (the app's own setting strict_bps_ungated_tools, its example "ha_call_service"). ProOS's own guards
+        # (port guard, consent, read-back) still stand in front of every service call Assist makes.
+        opts = dict(info.get("options") or {})
+        if "strict_bps_ungated_tools" in opts:
+            have = [t.strip() for t in str(opts.get("strict_bps_ungated_tools") or "").split(",") if t.strip()]
+            if "ha_call_service" not in have:
+                opts["strict_bps_ungated_tools"] = ",".join(have + ["ha_call_service"])
+                sup("POST", "/addons/%s/options" % addon, {"options": opts})
+                sup("POST", "/addons/%s/restart" % addon, None, timeout=180)
+                out["service_calls_ungated"] = True
         out["done"] = bool(info.get("version")) and (sup("GET", "/addons/%s/info" % addon) or {}).get("state") == "started"
     except Exception as e:                                       # noqa: BLE001
         out["error"] = str(e)[:200]
