@@ -414,5 +414,14 @@ def _ws96(t, **k):
 r = _pu.ensure(_ws96)
 _off = [k["entity_id"] for t, k in _w if t == "config/entity_registry/update"]
 check(sorted(_off) == ["update.home_assistant_core_update", "update.home_assistant_operating_system_update"], "2196 · the platform's release and system updates are switched off; ProOS Core 2.0's own update stays")
+# 2200: Core keeps its pages in the folder its door serves — writes only what differs, version last
+import proos.uifiles as _uf
+_us = _tf2193.mkdtemp(); _ud = _tf2193.mkdtemp()
+for n, t in (("proos-pages.js", "x"), ("dashboard.html", "<html></html>"), ("version.txt", "v1")): open(os.path.join(_us, n), "w").write(t)
+r1 = _uf.install(config_dir=_ud, src=_us); r2 = _uf.install(config_dir=_ud, src=_us)
+check(r1["written"][-1] == "version.txt" and len(r1["written"]) == 3 and not r2["written"] and len(r2["current"]) == 3, "2200 · pages copied once, version last; a second start writes nothing")
+import proos.door as _dr2200
+check("/proos_ui" in _dr2200.files("http://x")["__init__.py"].decode() and _dr2200.DOOR_BUILD == "2.0.14", "2200 · the door serves /proos_ui (door 2.0.14)")
+check(all(os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos_ui", n)) for n in ("proos-pages.js", "dashboard.html", "version.txt")), "2200 · this Core carries its pages, dashboard and version")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

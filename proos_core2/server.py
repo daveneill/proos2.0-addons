@@ -15190,6 +15190,14 @@ def _engine2_main(cfg):
             threading.Thread(target=_theme_later, name="theme-2", daemon=True).start()
         except Exception as _fbe:                                # noqa: BLE001
             print(f"  screens · skipped: {_fbe}")
+    # 2200: ProOS's own pages and the homeowner dashboard into the folder Core's door serves (/proos_ui/)
+    try:
+        from proos import uifiles as _uif
+        _uir = _uif.install()
+        print(f"  pages · {len(_uir['written'])} written, {len(_uir['current'])} current"
+              + (f", errors {_uir['errors']}" if _uir["errors"] else ""), flush=True)
+    except Exception as _uie:                                    # noqa: BLE001
+        print(f"  pages · skipped: {_uie}", flush=True)
     if "door" in ENGINE_2_ON:
         try:
             _di = _door.install()

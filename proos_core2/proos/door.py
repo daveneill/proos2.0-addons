@@ -44,7 +44,7 @@ import time
 
 # Bumped ONLY when the integration's own code below changes — a Core
 # update that leaves the door alone must not ask for a restart.
-DOOR_BUILD = "2.0.13"
+DOOR_BUILD = "2.0.14"
 # CORE 2.0 (register 2087): the integration Core 2.0 writes is the door alone. Each part the 1.0 door also carried comes
 # back with its own feature, by adding its name here, with Dave's yes:
 #   "sensor" rooms' states as entities (rooms/activities) · "conversation" + "llm_tools" ProOS Assist (Assist) ·
@@ -149,6 +149,18 @@ async def async_setup_entry(hass, entry):
     if not hass.data.get(DOMAIN):
         hass.http.register_view(ProOSDoor(hass))
         hass.data[DOMAIN] = True
+        # Door build 2.0.14 (register 2200, Dave 29 Dec 06:25): ProOS's own Pro pages and the homeowner dashboard, kept
+        # by Core in <config>/proos_ui, are served at /proos_ui/ — the platform's own way to serve a folder
+        # (http server.py async_register_static_paths; the folder must exist when it is registered). No long caching:
+        # the pages are asked for by version, the dashboard fresh.
+        try:
+            import os as _os
+            from homeassistant.components.http import StaticPathConfig
+            _ui = hass.config.path("proos_ui")
+            await hass.async_add_executor_job(lambda: _os.makedirs(_ui, exist_ok=True))
+            await hass.http.async_register_static_paths([StaticPathConfig("/proos_ui", _ui, False)])
+        except Exception:  # noqa: BLE001 — never stop the door over the pages; the screens keep their own copy
+            pass
     # Door build 3 (register 928): "ProOS Assist" — a room's own microphone
     # reaches Core's Assist through the platform's voice pipeline.
     _plats = [p for p in ("conversation", "sensor") if p in ON]

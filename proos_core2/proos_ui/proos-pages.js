@@ -1,0 +1,2012 @@
+(()=>{"use strict";function t(t,e,i,s){var a,o=arguments.length,r=o<3?e:null===s?s=Object.getOwnPropertyDescriptor(e,i):s;if("object"==typeof Reflect&&"function"==typeof Reflect.decorate)r=Reflect.decorate(t,e,i,s);else for(var n=t.length-1;n>=0;n--)(a=t[n])&&(r=(o<3?a(r):o>3?a(e,i,r):a(e,i))||r);return o>3&&r&&Object.defineProperty(e,i,r),r}var e="M6,22H18L12,16M21,3H3A2,2 0 0,0 1,5V17A2,2 0 0,0 3,19H7V17H3V5H21V17H17V19H21A2,2 0 0,0 23,17V5A2,2 0 0,0 21,3Z",i="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z",s="M21 9V7C21 5.35 19.65 4 18 4H14C13.23 4 12.53 4.3 12 4.78C11.47 4.3 10.77 4 10 4H6C4.35 4 3 5.35 3 7V9C1.35 9 0 10.35 0 12V17C0 18.65 1.35 20 3 20V22H5V20H19V22H21V20C22.65 20 24 18.65 24 17V12C24 10.35 22.65 9 21 9M14 6H18C18.55 6 19 6.45 19 7V9.78C18.39 10.33 18 11.12 18 12V14H13V7C13 6.45 13.45 6 14 6M5 7C5 6.45 5.45 6 6 6H10C10.55 6 11 6.45 11 7V14H6V12C6 11.12 5.61 10.33 5 9.78V7M22 17C22 17.55 21.55 18 21 18H3C2.45 18 2 17.55 2 17V12C2 11.45 2.45 11 3 11S4 11.45 4 12V16H20V12C20 11.45 20.45 11 21 11S22 11.45 22 12V17Z",a="M12,12A3,3 0 0,0 9,15A3,3 0 0,0 12,18A3,3 0 0,0 15,15A3,3 0 0,0 12,12M12,20A5,5 0 0,1 7,15A5,5 0 0,1 12,10A5,5 0 0,1 17,15A5,5 0 0,1 12,20M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8C10.89,8 10,7.1 10,6C10,4.89 10.89,4 12,4M17,2H7C5.89,2 5,2.89 5,4V20A2,2 0 0,0 7,22H17A2,2 0 0,0 19,20V4C19,2.89 18.1,2 17,2Z",o="M21,17H3V5H21M21,3H3A2,2 0 0,0 1,5V17A2,2 0 0,0 3,19H8V21H16V19H21A2,2 0 0,0 23,17V5A2,2 0 0,0 21,3Z";let r=globalThis,n=r.ShadowRoot&&(void 0===r.ShadyCSS||r.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,l=Symbol(),p=new WeakMap;class d{constructor(t,e,i){if(this._$cssResult$=!0,i!==l)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e}get styleSheet(){let t=this.o,e=this.t;if(n&&void 0===t){let i=void 0!==e&&1===e.length;i&&(t=p.get(e)),void 0===t&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),i&&p.set(e,t))}return t}toString(){return this.cssText}}let c=(t,...e)=>new d(1===t.length?t[0]:e.reduce((e,i,s)=>e+(t=>{if(!0===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+t[s+1],t[0]),t,l),h=n?t=>t:t=>t instanceof CSSStyleSheet?(t=>{let e,i="";for(let e of t.cssRules)i+=e.cssText;return new d("string"==typeof(e=i)?e:e+"",void 0,l)})(t):t,{is:g,defineProperty:u,getOwnPropertyDescriptor:v,getOwnPropertyNames:f,getOwnPropertySymbols:m,getPrototypeOf:b}=Object,_=globalThis,x=_.trustedTypes,y=x?x.emptyScript:"",w=_.reactiveElementPolyfillSupport,$={toAttribute(t,e){switch(e){case Boolean:t=t?y:null;break;case Object:case Array:t=null==t?t:JSON.stringify(t)}return t},fromAttribute(t,e){let i=t;switch(e){case Boolean:i=null!==t;break;case Number:i=null===t?null:Number(t);break;case Object:case Array:try{i=JSON.parse(t)}catch(t){i=null}}return i}},k=(t,e)=>!g(t,e),A={attribute:!0,type:String,converter:$,reflect:!1,useDefault:!1,hasChanged:k};Symbol.metadata??=Symbol("metadata"),_.litPropertyMetadata??=new WeakMap;class C extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,e=A){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(t)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(t,e),!e.noAccessor){let i=Symbol(),s=this.getPropertyDescriptor(t,i,e);void 0!==s&&u(this.prototype,t,s)}}static getPropertyDescriptor(t,e,i){let{get:s,set:a}=v(this.prototype,t)??{get(){return this[e]},set(t){this[e]=t}};return{get:s,set(e){let o=s?.call(this);a?.call(this,e),this.requestUpdate(t,o,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(t){return this.elementProperties.get(t)??A}static _$Ei(){if(this.hasOwnProperty("elementProperties"))return;let t=b(this);t.finalize(),void 0!==t.l&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties)}static finalize(){if(this.hasOwnProperty("finalized"))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty("properties")){let t=this.properties;for(let e of[...f(t),...m(t)])this.createProperty(e,t[e])}let t=this[Symbol.metadata];if(null!==t){let e=litPropertyMetadata.get(t);if(void 0!==e)for(let[t,i]of e)this.elementProperties.set(t,i)}for(let[t,e]of(this._$Eh=new Map,this.elementProperties)){let i=this._$Eu(t,e);void 0!==i&&this._$Eh.set(i,t)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(t){let e=[];if(Array.isArray(t))for(let i of new Set(t.flat(1/0).reverse()))e.unshift(h(i));else void 0!==t&&e.push(h(t));return e}static _$Eu(t,e){let i=e.attribute;return!1===i?void 0:"string"==typeof i?i:"string"==typeof t?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this))}addController(t){(this._$EO??=new Set).add(t),void 0!==this.renderRoot&&this.isConnected&&t.hostConnected?.()}removeController(t){this._$EO?.delete(t)}_$E_(){let t=new Map;for(let e of this.constructor.elementProperties.keys())this.hasOwnProperty(e)&&(t.set(e,this[e]),delete this[e]);t.size>0&&(this._$Ep=t)}createRenderRoot(){let t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return((t,e)=>{if(n)t.adoptedStyleSheets=e.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(let i of e){let e=document.createElement("style"),s=r.litNonce;void 0!==s&&e.setAttribute("nonce",s),e.textContent=i.cssText,t.appendChild(e)}})(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(t=>t.hostConnected?.())}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.())}attributeChangedCallback(t,e,i){this._$AK(t,i)}_$ET(t,e){let i=this.constructor.elementProperties.get(t),s=this.constructor._$Eu(t,i);if(void 0!==s&&!0===i.reflect){let a=(void 0!==i.converter?.toAttribute?i.converter:$).toAttribute(e,i.type);this._$Em=t,null==a?this.removeAttribute(s):this.setAttribute(s,a),this._$Em=null}}_$AK(t,e){let i=this.constructor,s=i._$Eh.get(t);if(void 0!==s&&this._$Em!==s){let t=i.getPropertyOptions(s),a="function"==typeof t.converter?{fromAttribute:t.converter}:void 0!==t.converter?.fromAttribute?t.converter:$;this._$Em=s;let o=a.fromAttribute(e,t.type);this[s]=o??this._$Ej?.get(s)??o,this._$Em=null}}requestUpdate(t,e,i,s=!1,a){if(void 0!==t){let o=this.constructor;if(!1===s&&(a=this[t]),!(((i??=o.getPropertyOptions(t)).hasChanged??k)(a,e)||i.useDefault&&i.reflect&&a===this._$Ej?.get(t)&&!this.hasAttribute(o._$Eu(t,i))))return;this.C(t,e,i)}!1===this.isUpdatePending&&(this._$ES=this._$EP())}C(t,e,{useDefault:i,reflect:s,wrapped:a},o){i&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,o??e??this[t]),!0!==a||void 0!==o)||(this._$AL.has(t)||(this.hasUpdated||i||(e=void 0),this._$AL.set(t,e)),!0===s&&this._$Em!==t&&(this._$Eq??=new Set).add(t))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(t){Promise.reject(t)}let t=this.scheduleUpdate();return null!=t&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[t,e]of this._$Ep)this[t]=e;this._$Ep=void 0}let t=this.constructor.elementProperties;if(t.size>0)for(let[e,i]of t){let{wrapped:t}=i,s=this[e];!0!==t||this._$AL.has(e)||void 0===s||this.C(e,void 0,i,s)}}let t=!1,e=this._$AL;try{(t=this.shouldUpdate(e))?(this.willUpdate(e),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(e)):this._$EM()}catch(e){throw t=!1,this._$EM(),e}t&&this._$AE(e)}willUpdate(t){}_$AE(t){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(t)),this.updated(t)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return!0}update(t){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM()}updated(t){}firstUpdated(t){}}C.elementStyles=[],C.shadowRootOptions={mode:"open"},C.elementProperties=new Map,C.finalized=new Map,w?.({ReactiveElement:C}),(_.reactiveElementVersions??=[]).push("2.1.2");let S=globalThis,O=t=>t,H=S.trustedTypes,E=H?H.createPolicy("lit-html",{createHTML:t=>t}):void 0,V="$lit$",z=`lit$${Math.random().toFixed(9).slice(2)}$`,M="?"+z,P=`<${M}>`,R=document,L=()=>R.createComment(""),T=t=>null===t||"object"!=typeof t&&"function"!=typeof t,D=Array.isArray,j="[ 	\n\f\r]",I=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,U=/--\x3e/g,N=/>/g,B=RegExp(`>|${j}(?:([^\\s"'>=/]+)(${j}*=${j}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),W=/'/g,K=/"/g,Z=/^(?:script|style|textarea|title)$/i,q=(t,...e)=>({_$litType$:1,strings:t,values:e}),F=Symbol.for("lit-noChange"),Y=Symbol.for("lit-nothing"),Q=new WeakMap,G=R.createTreeWalker(R,129);function J(t,e){if(!D(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==E?E.createHTML(e):e}class X{constructor({strings:t,_$litType$:e},i){let s;this.parts=[];let a=0,o=0,r=t.length-1,n=this.parts,[l,p]=((t,e)=>{let i=t.length-1,s=[],a,o=2===e?"<svg>":3===e?"<math>":"",r=I;for(let e=0;e<i;e++){let i=t[e],n,l,p=-1,d=0;for(;d<i.length&&(r.lastIndex=d,null!==(l=r.exec(i)));)d=r.lastIndex,r===I?"!--"===l[1]?r=U:void 0!==l[1]?r=N:void 0!==l[2]?(Z.test(l[2])&&(a=RegExp("</"+l[2],"g")),r=B):void 0!==l[3]&&(r=B):r===B?">"===l[0]?(r=a??I,p=-1):void 0===l[1]?p=-2:(p=r.lastIndex-l[2].length,n=l[1],r=void 0===l[3]?B:'"'===l[3]?K:W):r===K||r===W?r=B:r===U||r===N?r=I:(r=B,a=void 0);let c=r===B&&t[e+1].startsWith("/>")?" ":"";o+=r===I?i+P:p>=0?(s.push(n),i.slice(0,p)+V+i.slice(p)+z+c):i+z+(-2===p?e:c)}return[J(t,o+(t[i]||"<?>")+(2===e?"</svg>":3===e?"</math>":"")),s]})(t,e);if(this.el=X.createElement(l,i),G.currentNode=this.el.content,2===e||3===e){let t=this.el.content.firstChild;t.replaceWith(...t.childNodes)}for(;null!==(s=G.nextNode())&&n.length<r;){if(1===s.nodeType){if(s.hasAttributes())for(let t of s.getAttributeNames())if(t.endsWith(V)){let e=p[o++],i=s.getAttribute(t).split(z),r=/([.?@])?(.*)/.exec(e);n.push({type:1,index:a,name:r[2],strings:i,ctor:"."===r[1]?ta:"?"===r[1]?to:"@"===r[1]?tr:ts}),s.removeAttribute(t)}else t.startsWith(z)&&(n.push({type:6,index:a}),s.removeAttribute(t));if(Z.test(s.tagName)){let t=s.textContent.split(z),e=t.length-1;if(e>0){s.textContent=H?H.emptyScript:"";for(let i=0;i<e;i++)s.append(t[i],L()),G.nextNode(),n.push({type:2,index:++a});s.append(t[e],L())}}}else if(8===s.nodeType)if(s.data===M)n.push({type:2,index:a});else{let t=-1;for(;-1!==(t=s.data.indexOf(z,t+1));)n.push({type:7,index:a}),t+=z.length-1}a++}}static createElement(t,e){let i=R.createElement("template");return i.innerHTML=t,i}}function tt(t,e,i=t,s){if(e===F)return e;let a=void 0!==s?i._$Co?.[s]:i._$Cl,o=T(e)?void 0:e._$litDirective$;return a?.constructor!==o&&(a?._$AO?.(!1),void 0===o?a=void 0:(a=new o(t))._$AT(t,i,s),void 0!==s?(i._$Co??=[])[s]=a:i._$Cl=a),void 0!==a&&(e=tt(t,a._$AS(t,e.values),a,s)),e}class te{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){let{el:{content:e},parts:i}=this._$AD,s=(t?.creationScope??R).importNode(e,!0);G.currentNode=s;let a=G.nextNode(),o=0,r=0,n=i[0];for(;void 0!==n;){if(o===n.index){let e;2===n.type?e=new ti(a,a.nextSibling,this,t):1===n.type?e=new n.ctor(a,n.name,n.strings,this,t):6===n.type&&(e=new tn(a,this,t)),this._$AV.push(e),n=i[++r]}o!==n?.index&&(a=G.nextNode(),o++)}return G.currentNode=R,s}p(t){let e=0;for(let i of this._$AV)void 0!==i&&(void 0!==i.strings?(i._$AI(t,i,e),e+=i.strings.length-2):i._$AI(t[e])),e++}}class ti{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,i,s){this.type=2,this._$AH=Y,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=i,this.options=s,this._$Cv=s?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode,e=this._$AM;return void 0!==e&&11===t?.nodeType&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){let i;T(t=tt(this,t,e))?t===Y||null==t||""===t?(this._$AH!==Y&&this._$AR(),this._$AH=Y):t!==this._$AH&&t!==F&&this._(t):void 0!==t._$litType$?this.$(t):void 0!==t.nodeType?this.T(t):D(i=t)||"function"==typeof i?.[Symbol.iterator]?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==Y&&T(this._$AH)?this._$AA.nextSibling.data=t:this.T(R.createTextNode(t)),this._$AH=t}$(t){let{values:e,_$litType$:i}=t,s="number"==typeof i?this._$AC(t):(void 0===i.el&&(i.el=X.createElement(J(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===s)this._$AH.p(e);else{let t=new te(s,this),i=t.u(this.options);t.p(e),this.T(i),this._$AH=t}}_$AC(t){let e=Q.get(t.strings);return void 0===e&&Q.set(t.strings,e=new X(t)),e}k(t){D(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,i,s=0;for(let a of t)s===e.length?e.push(i=new ti(this.O(L()),this.O(L()),this,this.options)):i=e[s],i._$AI(a),s++;s<e.length&&(this._$AR(i&&i._$AB.nextSibling,s),e.length=s)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){let e=O(t).nextSibling;O(t).remove(),t=e}}setConnected(t){void 0===this._$AM&&(this._$Cv=t,this._$AP?.(t))}}class ts{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,i,s,a){this.type=1,this._$AH=Y,this._$AN=void 0,this.element=t,this.name=e,this._$AM=s,this.options=a,i.length>2||""!==i[0]||""!==i[1]?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=Y}_$AI(t,e=this,i,s){let a=this.strings,o=!1;if(void 0===a)(o=!T(t=tt(this,t,e,0))||t!==this._$AH&&t!==F)&&(this._$AH=t);else{let s,r,n=t;for(t=a[0],s=0;s<a.length-1;s++)(r=tt(this,n[i+s],e,s))===F&&(r=this._$AH[s]),o||=!T(r)||r!==this._$AH[s],r===Y?t=Y:t!==Y&&(t+=(r??"")+a[s+1]),this._$AH[s]=r}o&&!s&&this.j(t)}j(t){t===Y?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}}class ta extends ts{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===Y?void 0:t}}class to extends ts{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==Y)}}class tr extends ts{constructor(t,e,i,s,a){super(t,e,i,s,a),this.type=5}_$AI(t,e=this){if((t=tt(this,t,e,0)??Y)===F)return;let i=this._$AH,s=t===Y&&i!==Y||t.capture!==i.capture||t.once!==i.once||t.passive!==i.passive,a=t!==Y&&(i===Y||s);s&&this.element.removeEventListener(this.name,this,i),a&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}}class tn{constructor(t,e,i){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(t){tt(this,t)}}let tl=S.litHtmlPolyfillSupport;tl?.(X,ti),(S.litHtmlVersions??=[]).push("3.3.3");let tp=globalThis;class td extends C{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=((t,e,i)=>{let s=i?.renderBefore??e,a=s._$litPart$;if(void 0===a){let t=i?.renderBefore??null;s._$litPart$=a=new ti(e.insertBefore(L(),t),t,void 0,i??{})}return a._$AI(t),a})(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return F}}td._$litElement$=!0,td.finalized=!0,tp.litElementHydrateSupport?.({LitElement:td});let tc=tp.litElementPolyfillSupport;tc?.({LitElement:td}),(tp.litElementVersions??=[]).push("4.2.2");let th=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}):customElements.define(t,e)},tg={attribute:!0,type:String,converter:$,reflect:!1,hasChanged:k};function tu(t){return(e,i)=>{let s;return"object"==typeof i?((t=tg,e,i)=>{let{kind:s,metadata:a}=i,o=globalThis.litPropertyMetadata.get(a);if(void 0===o&&globalThis.litPropertyMetadata.set(a,o=new Map),"setter"===s&&((t=Object.create(t)).wrapped=!0),o.set(i.name,t),"accessor"===s){let{name:s}=i;return{set(i){let a=e.get.call(this);e.set.call(this,i),this.requestUpdate(s,a,t,!0,i)},init(e){return void 0!==e&&this.C(s,void 0,t,e),e}}}if("setter"===s){let{name:s}=i;return function(i){let a=this[s];e.call(this,i),this.requestUpdate(s,a,t,!0,i)}}throw Error("Unsupported decorator location: "+s)})(t,e,i):(s=e.hasOwnProperty(i),e.constructor.createProperty(i,t),s?Object.getOwnPropertyDescriptor(e,i):void 0)}}function tv(t){return tu({...t,state:!0,attribute:!1})}let tf=(t,e,i)=>(i.configurable=!0,i.enumerable=!0,Reflect.decorate&&"object"!=typeof e&&Object.defineProperty(t,e,i),i);function tm(t,e){return(i,s,a)=>{let o=e=>e.renderRoot?.querySelector(t)??null;if(e){let t,{get:e,set:r}="object"==typeof s?i:a??(t=Symbol(),{get(){return this[t]},set(e){this[t]=e}});return tf(i,s,{get(){let t=e.call(this);return void 0===t&&(null!==(t=o(this))||this.hasUpdated)&&r.call(this,t),t}})}return tf(i,s,{get(){return o(this)}})}}window.__proosKit["components/ha-icon"],window.__proosKit["components/ha-svg-icon"];let tb=window.__proosKit["dialogs/voice-command-dialog/show-ha-voice-command-dialog"],t_=window.__proosKit["panels/config/areas/show-dialog-area-registry-detail"],tx=window.__proosKit["data/area/area_registry"],ty=window.__proosKit["common/areas/areas-floor-hierarchy"],tw=window.__proosKit["panels/config/areas/show-dialog-areas-floors-order"],t$=window.__proosKit["common/config/can_show_page"],tk=window.__proosKit["panels/config/config-sections"];class tA extends td{firstUpdated(){fetch("/api/proos/rooms/photos",{headers:{Authorization:`Bearer ${this.hass.auth.data.access_token}`}}).then(t=>t.ok?t.json():null).then(t=>{t&&(this._cat={catalog:t.catalog||[],default:"string"==typeof t.default?t.default:""})}).catch(()=>void 0)}_photo(t,e){if(e)return e;if(!this._cat)return null;let i=String(t||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ");for(let t of this._cat.catalog)for(let e of t.keywords||[])if(e&&i.includes(e))return t.url;return this._cat.default||null}_rooms(){let{areas:t,devices:e,entities:i,states:s}=this.hass,a=(0,ty.getAreasOrder)((0,ty.getAreasFloorHierarchy)(Object.values(this.hass.floors||{}),Object.values(t))),o={};for(let e of Object.values(t))o[e.area_id]={id:e.area_id,name:e.name,picture:e.picture,icon:e.icon,devices:0,line:"",lit:0,site:Array.isArray(e.labels)&&e.labels.includes("dashboard_system")};for(let t of Object.values(e))t.area_id&&o[t.area_id]&&!t.disabled_by&&"service"!==t.entry_type&&o[t.area_id].devices++;for(let t of Object.values(i)){if(t.hidden||t.entity_category)continue;let i=t.area_id??(t.device_id?e[t.device_id]?.area_id:void 0),a=i?o[i]:void 0,r=s[t.entity_id];if(!a||!r)continue;let n=t.entity_id.split(".")[0];"light"===n&&"on"===r.state&&a.lit++,"media_player"!==n||["off","unavailable","unknown","standby"].includes(r.state)||a.media&&"playing"!==r.state||(a.media=this.hass.formatEntityState(r))}return Object.values(o).map(t=>({...t,line:t.lit?1===t.lit?"Lights On":`${t.lit} Lights On`:t.media||"Off"})).sort((t,e)=>a.indexOf(t.id)-a.indexOf(e.id))}updated(){document.title="Areas – ProOS"}render(){if(!this.hass)return Y;let t=this._rooms(),e=t.find(t=>t.site),i=t.filter(t=>!t.site),a=i.reduce((t,e)=>t+e.devices,0),o=e?e.picture:null;return q`<div class="page">
+      <div class="top">
+        <button class="assist" @click=${this._assist}>
+          ${this.hass.localize("ui.dialogs.voice_command.how_can_i_help")}
+        </button>
+      </div>
+      <div class="titlerow">
+        <div>
+          <h1>Areas</h1>
+          <div class="sub">${i.length} rooms · ${a} devices</div>
+        </div>
+        <button class="add" @click=${this._addRoom}>
+          <ha-svg-icon .path=${"M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"}></ha-svg-icon> Add Room
+        </button>
+      </div>
+      <div class="tabs">
+        ${tk.configSections.areas.filter(t=>(0,t$.canShowPage)(this.hass,t)).map(t=>q`<a class=${"/config/areas"===t.path?"on":""} href=${t.path}
+                >${"/config/areas"===t.path?"Rooms":t.translationKey?this.hass.localize(t.translationKey):t.name}</a
+              >`)}
+        ${""}
+        <a href="#" @click=${this._proOrder}>Floors and Order</a>
+      </div>
+      ${e?q`<a class="tile hero" href=${`/config/areas/area/${e.id}`}>
+            ${o?q`<img class="pic" src=${o} alt="" />`:q`<span class="noimg"><ha-svg-icon .path=${s}></ha-svg-icon></span>`}
+            <span class="shade"></span>
+            <span class="badge">${e.devices} ${1===e.devices?"device":"devices"}</span>
+            <span class="label"
+              ><span class="n">${e.name}</span
+              ><span class="s">The whole house · ${"Off"===e.line?"Idle":e.line}</span></span
+            >
+          </a>`:Y}
+      <div class="head">Rooms</div>
+      <div class="grid">
+        ${i.map(t=>q`<a class="tile" href=${`/config/areas/area/${t.id}`}>
+            ${this._photo(t.name,t.picture)?q`<img class="pic" src=${this._photo(t.name,t.picture)} alt="" />`:q`<span class="noimg"
+                  >${t.icon?q`<ha-icon .icon=${t.icon}></ha-icon>`:q`<ha-svg-icon .path=${s}></ha-svg-icon>`}</span
+                >`}
+            <span class="shade"></span>
+            <span class="badge">${t.devices} ${1===t.devices?"device":"devices"}</span>
+            <span class="label"><span class="n">${t.name}</span><span class="s">${t.line}</span></span>
+          </a>`)}
+      </div>
+    </div>`}_assist(){(0,tb.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}_addRoom(){(0,t_.showAreaRegistryDetailDialog)(this,{createEntry:async t=>{await (0,tx.createAreaRegistryEntry)(this.hass,t)}})}constructor(...t){super(...t),this.narrow=!1,this._cat=null,this._proOrder=t=>{t.preventDefault(),(0,tw.showAreasFloorsOrderDialog)(this,{})}}}tA.styles=c`
+    /* register 2074 (measured, C1 phones): no scroll bar takes room from the page */
+    :host {
+      scrollbar-width: none;
+    }
+    :host::-webkit-scrollbar {
+      display: none;
+    }
+    :host {
+      display: block;
+      height: 100%;
+      overflow-y: auto;
+      background: transparent;
+      color: var(--primary-text-color);
+    }
+    .page {
+      padding: 22px 32px 40px;
+      box-sizing: border-box;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+    }
+    /* the back pill and the section tabs, as proos-styles.ts draws them (this page keeps its own stylesheet and had
+       neither — seen unstyled on step1m, register 2030) */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 18px;
+      border-radius: 22px;
+      background: var(--ha-card-background, #1c1d22);
+    backdrop-filter: var(--ha-card-backdrop-filter, none);
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #23242a;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs a {
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--secondary-text-color);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .tabs a.on {
+      color: #fff;
+      border-bottom-color: #4d63ff;
+    }
+    .assist {
+    /* PROOS PRO 2.0 (register 2064): one Assist bar for every page now (top right, or above the phone's bar) */
+    visibility: hidden;
+      width: 300px;
+      padding: 11px 18px;
+      border-radius: 22px;
+      border: 0;
+      background: var(--ha-card-background, #1c1d22);
+    backdrop-filter: var(--ha-card-backdrop-filter, none);
+      color: var(--secondary-text-color);
+      font: inherit;
+      font-size: 15px;
+      text-align: start;
+      cursor: pointer;
+    }
+    .titlerow {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 22px;
+    }
+    h1 {
+      margin: 6px 0 4px;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .sub {
+      color: var(--secondary-text-color);
+      font-size: 16px;
+    }
+    .add {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 0;
+      background: #2139f0;
+      color: #fff;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .add ha-svg-icon {
+      --mdc-icon-size: 18px;
+    }
+    .head {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 2px 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    /* 2199: 1.0's Home card — full width, taller, apart from the rooms */
+    .tile.hero {
+      display: block;
+      height: 170px;
+      margin: 0 0 24px;
+    }
+    .tile.hero .n {
+      font-size: 24px;
+    }
+    .tile {
+      position: relative;
+      height: 150px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--ha-card-background, #17181c);
+      backdrop-filter: var(--ha-card-backdrop-filter, none);
+      border: 1px solid var(--ha-card-border-color, transparent);
+      box-sizing: border-box;
+    }
+    .pic {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .noimg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01));
+      color: #4a4f63;
+    }
+    .noimg ha-icon,
+    .noimg ha-svg-icon {
+      --mdc-icon-size: 56px;
+    }
+    .shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.1) 40%, rgba(0, 0, 0, 0.75) 100%);
+    }
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.55);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .label {
+      position: absolute;
+      left: 14px;
+      bottom: 12px;
+      right: 14px;
+    }
+    .n {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .s {
+      display: block;
+      font-size: 13px;
+      color: #c9cbd3;
+    }
+    a.tile:hover .shade {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.05) 40%, rgba(0, 0, 0, 0.7) 100%);
+    }
+    /* PROOS PRO 2.0 (register 2064): sheet C1 on a phone — two tiles a row, the round + */
+    @media (max-width: 870px) {
+      .page {
+        padding: 14px 16px 24px;
+      }
+      .top {
+        display: none;
+      }
+      h1 {
+        font-size: 28px;
+      }
+      .add {
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        justify-content: center;
+        border-radius: 23px;
+        font-size: 0;
+        box-shadow: 0 6px 20px rgba(33, 57, 240, 0.35);
+      }
+      .add ha-svg-icon {
+        --mdc-icon-size: 22px;
+      }
+      .titlerow {
+        align-items: flex-start;
+      }
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .tile {
+        height: 92px;
+      }
+      .noimg ha-icon,
+      .noimg ha-svg-icon {
+        --mdc-icon-size: 36px;
+      }
+      .n {
+        font-size: 15px;
+      }
+    }
+  /* ═══ PROOS RULEBOOK (register 2072): the same head as every page, from the mock's own numbers */
+  .page {
+    padding: 0 var(--pro-gutter, 34px) 40px !important;
+  }
+  .top {
+    position: relative;
+    display: block !important;
+    height: var(--pro-title-top, 68px);
+    min-height: 0 !important;
+  }
+  .top .pill {
+    position: absolute;
+    top: calc(var(--pro-assist-top, 25px) + 1px);
+    left: 0;
+    height: 33px;
+    box-sizing: border-box;
+    padding: 0 16px !important;
+    font-size: 14px !important;
+    font-weight: 600;
+    border-radius: 20px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+  }
+  @media (max-width: 767px), (max-height: 500px) {
+    .top {
+      display: block !important;
+      height: var(--pro-title-top, 26px);
+    }
+    .top:has(.pill) {
+      height: 53px;
+    }
+    .top .pill {
+      top: 14px;
+    }
+  }
+  .titlerow {
+    align-items: flex-start !important;
+    margin: 0 0 18px !important;
+  }
+  h1 {
+    margin: 0 !important;
+    font-size: var(--pro-title-fs, 34px) !important;
+    line-height: var(--pro-title-lh, 41px) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.5px !important;
+  }
+  .sub {
+    margin-top: 2px;
+    font-size: var(--pro-sub-fs, 15px) !important;
+    line-height: var(--pro-sub-lh, 19px);
+  }
+  .titlerow > button,
+  .titlerow > .btn,
+  .titlerow > .add {
+    margin-top: calc(var(--pro-btn-top, 93px) - var(--pro-title-top, 68px));
+    height: 37px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .head {
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    margin: 0 2px 9px !important;
+  }
+
+  /* register 2073 — sheet C1/C2 measured: tabs 14 under the line under the name (14/600, 9×13), 16 to the first
+     heading; tiles 112 high, corners 16; a phone's page button is the round + (42) */
+  .titlerow {
+    margin-bottom: calc(var(--pro-tabs-gap, 14px)) !important;
+  }
+  .tabs {
+    gap: 4px !important;
+    margin: 0 0 16px !important;
+  }
+  .tabs a {
+    padding: 9px 13px !important;
+    font-size: 14px !important;
+    line-height: 17px;
+    font-weight: 600 !important;
+  }
+  .tile {
+    height: 112px !important;
+    border-radius: 16px !important;
+  }
+  /* register 2074 (measured, C1): 4 across on a Mac and an iPad held sideways, 2 on anything narrower */
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  @media (min-width: 1024px) and (min-height: 501px) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+  }
+  @media (max-width: 767px), (max-height: 500px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+  }
+  .list {
+    border-radius: 16px !important;
+  }
+  @media (max-width: 767px), (max-height: 500px) {
+    .titlerow > .add,
+    .titlerow > .btn:not(.quiet) {
+      width: 42px !important;
+      height: 42px !important;
+      padding: 0 !important;
+      border-radius: 21px !important;
+      margin-top: calc(var(--pro-btn-top, 29px) - var(--pro-title-top, 26px)) !important;
+      justify-content: center;
+      /* register 2085: the round + carries no words (read on the box: "Add Room" wrapped inside the circle) */
+      font-size: 0 !important;
+      gap: 0 !important;
+    }
+  }
+
+  `,t([tu({attribute:!1})],tA.prototype,"hass",void 0),t([tu({type:Boolean})],tA.prototype,"narrow",void 0),t([tv()],tA.prototype,"_cat",void 0),tA=t([th("proos-areas")],tA),window.__proosKit["components/ha-dialog"],window.__proosKit["components/ha-dialog-footer"],window.__proosKit["components/ha-button"],window.__proosKit["components/ha-spinner"];let tC=c`
+  :host {
+    display: block;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: transparent;
+    color: var(--primary-text-color);
+  }
+  /* No width cap: the page fills the space beside the menu. (A 1180px cap left ~130pt empty on the right of a 12.9"
+     iPad with the menu slid back — Dave, 19 Dec 15:35, register 2028.) */
+  .page {
+    padding: 22px 32px 40px;
+    box-sizing: border-box;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 18px;
+    border-radius: 22px;
+    background: var(--ha-card-background, #1c1d22);
+    backdrop-filter: var(--ha-card-backdrop-filter, none);
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .assist {
+    /* PROOS PRO 2.0 (register 2064): one Assist bar for every page now (top right, or above the phone's bar) */
+    visibility: hidden;
+    margin-inline-start: auto;
+    width: 300px;
+    padding: 11px 18px;
+    border-radius: 22px;
+    border: 0;
+    background: var(--ha-card-background, #1c1d22);
+    backdrop-filter: var(--ha-card-backdrop-filter, none);
+    color: var(--secondary-text-color);
+    font: inherit;
+    font-size: 15px;
+    text-align: start;
+    cursor: pointer;
+  }
+  .titlerow {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    margin: 6px 0 4px;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .sub {
+    color: var(--secondary-text-color);
+    font-size: 16px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 0;
+    background: #2139f0;
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn.quiet {
+    background: #23252c;
+  }
+  .btn.small {
+    padding: 7px 12px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #23242a;
+  }
+  .tabs a {
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--secondary-text-color);
+    border-bottom: 2px solid transparent;
+  }
+  .tabs.scroll {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs a {
+    white-space: nowrap;
+  }
+  .tabs a.on {
+    color: #fff;
+    border-bottom-color: #4d63ff;
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .tile {
+    background: var(--card-background-color);
+    border-radius: 18px;
+    padding: 18px;
+  }
+  .v {
+    font-size: 32px;
+    font-weight: 700;
+  }
+  .v.good {
+    color: #5fd48e;
+  }
+  .v.warn {
+    color: #f5b14c;
+  }
+  .v.bad {
+    color: #ff6b6b;
+  }
+  .l {
+    color: var(--secondary-text-color);
+    font-size: 15px;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 2px 10px;
+  }
+  .head a {
+    font-size: 14px;
+    font-weight: 600;
+    color: #8b97ff;
+  }
+  .list {
+    background: var(--card-background-color);
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    /* register 2077: the rulebook row — 62 high, 10/14, 12 gap (was 14/16 padding, 66–68 high) */
+    gap: var(--pro-row-gap, 12px);
+    min-height: var(--pro-row-h, 62px);
+    box-sizing: border-box;
+    padding: var(--pro-row-pad, 10px) var(--pro-row-pad-x, 14px);
+    border-bottom: 1px solid #23242a;
+  }
+  .row:last-child {
+    border-bottom: 0;
+  }
+  a.row:hover {
+    background: var(--ha-card-background, #1c1d22);
+    backdrop-filter: var(--ha-card-backdrop-filter, none);
+  }
+  .ricon {
+    width: var(--pro-row-tile, 34px);
+    height: var(--pro-row-tile, 34px);
+    border-radius: 10px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #23252c;
+    color: #c9cbd3;
+  }
+  .ricon ha-svg-icon {
+    --mdc-icon-size: 20px;
+  }
+  .ricon.blue {
+    background: #232845;
+    color: #8b97ff;
+  }
+  .ricon.amber {
+    background: #3a3222;
+    color: #f5b14c;
+  }
+  .ricon.red {
+    background: #3a221e;
+    color: #ff7a66;
+  }
+  .ricon.green {
+    background: #16301f;
+    color: #6fe3a0;
+  }
+  .rtext {
+    flex: 1;
+    min-width: 0;
+  }
+  .rname {
+    display: block;
+    font-weight: 600;
+    font-size: var(--pro-row-title-fs, 16px);
+    line-height: var(--pro-row-title-lh, 20px);
+  }
+  .rline {
+    display: block;
+    color: var(--secondary-text-color);
+    font-size: var(--pro-row-sub-fs, 13px);
+    line-height: var(--pro-row-sub-lh, 16px);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rline.wrap {
+    white-space: normal;
+    line-height: 1.35;
+  }
+  .chip {
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: #26272d;
+    color: #c9cbd3;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .chip.green {
+    background: #16301f;
+    color: #6fe3a0;
+  }
+  .chip.amber {
+    background: #3a3222;
+    color: #f5b14c;
+  }
+  .chip.red {
+    background: #3a1c1f;
+    color: #ff8a8a;
+  }
+  .chev {
+    color: var(--secondary-text-color);
+    flex: none;
+  }
+  .empty {
+    padding: 18px 16px;
+    color: var(--secondary-text-color);
+  }
+  /* register 2069: nothing on these pages scrolls sideways on a phone */
+  .cols > * {
+    min-width: 0;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 870px) {
+    .assist {
+      display: none;
+    }
+    h1 {
+      font-size: 28px;
+    }
+  }
+  @media (max-width: 900px) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+    .page {
+      padding: 16px;
+    }
+  }
+  /* ═══ PROOS RULEBOOK (register 2072): the same head as every page, from the mock's own numbers */
+  .page {
+    padding: 0 var(--pro-gutter, 34px) 40px !important;
+  }
+  .top {
+    position: relative;
+    display: block !important;
+    height: var(--pro-title-top, 68px);
+    min-height: 0 !important;
+  }
+  .top .pill {
+    position: absolute;
+    top: calc(var(--pro-assist-top, 25px) + 1px);
+    left: 0;
+    height: 33px;
+    box-sizing: border-box;
+    padding: 0 16px !important;
+    font-size: 14px !important;
+    font-weight: 600;
+    border-radius: 20px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+  }
+  @media (max-width: 767px), (max-height: 500px) {
+    .top {
+      display: block !important;
+      height: var(--pro-title-top, 26px);
+    }
+    .top:has(.pill) {
+      height: 53px;
+    }
+    .top .pill {
+      top: 14px;
+    }
+  }
+  .titlerow {
+    align-items: flex-start !important;
+    margin: 0 0 18px !important;
+  }
+  h1 {
+    margin: 0 !important;
+    font-size: var(--pro-title-fs, 34px) !important;
+    line-height: var(--pro-title-lh, 41px) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.5px !important;
+  }
+  .sub {
+    margin-top: 2px;
+    font-size: var(--pro-sub-fs, 15px) !important;
+    line-height: var(--pro-sub-lh, 19px);
+  }
+  .titlerow > button,
+  .titlerow > .btn,
+  .titlerow > .add {
+    margin-top: calc(var(--pro-btn-top, 93px) - var(--pro-title-top, 68px));
+    height: 37px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .head {
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    margin: 0 2px 9px !important;
+  }
+
+  /* register 2073 — sheet C1/C2 measured: tabs 14 under the line under the name (14/600, 9×13), 16 to the first
+     heading; tiles 112 high, corners 16; a phone's page button is the round + (42) */
+  .titlerow {
+    margin-bottom: calc(var(--pro-tabs-gap, 14px)) !important;
+  }
+  /* register 2074 — measured against C1/C2: a heading sits 4 below its gap (the sheets' .head margin), so tabs keep
+     12 under them; no scroll bar takes room from the page */
+  :host {
+    scrollbar-width: none;
+  }
+  :host::-webkit-scrollbar {
+    display: none;
+  }
+  .head {
+    margin-top: 4px !important;
+  }
+  .tabs {
+    gap: 4px !important;
+    margin: 0 0 12px !important;
+  }
+  .tabs a {
+    padding: 9px 13px !important;
+    font-size: 14px !important;
+    line-height: 17px;
+    font-weight: 600 !important;
+  }
+  .tile {
+    height: 112px !important;
+    border-radius: 16px !important;
+  }
+  .list {
+    border-radius: 16px !important;
+  }
+  @media (max-width: 767px), (max-height: 500px) {
+    .titlerow > .add,
+    .titlerow > .btn:not(.quiet) {
+      width: 42px !important;
+      height: 42px !important;
+      padding: 0 !important;
+      border-radius: 21px !important;
+      margin-top: calc(var(--pro-btn-top, 29px) - var(--pro-title-top, 26px)) !important;
+      justify-content: center;
+      /* register 2085: the round button carries no words, only its sign */
+      font-size: 0 !important;
+      gap: 0 !important;
+    }
+  }
+
+
+  /* register 2074: a phone or closed Duo held sideways shows two columns, as the sheets */
+  @media (max-height: 500px) and (min-width: 560px) {
+    .cols {
+      grid-template-columns: 1fr 1fr !important;
+    }
+  }
+
+  /* register 2074 (measured, C2): columns 1.25 : 1 as every sheet */
+  .cols {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  @media (max-width: 900px) {
+    .cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-height: 500px) and (min-width: 560px) {
+    .cols {
+      grid-template-columns: 1fr 1fr !important;
+    }
+  }
+
+  /* register 2075: buttons, pills, chips and tiles press in when tapped (the sheets' motion) */
+  button,
+  .btn,
+  .pill,
+  .pk,
+  .add,
+  .tile,
+  .rc {
+    transition:
+      transform 0.18s ease,
+      filter 0.25s,
+      box-shadow 0.3s;
+  }
+  button:active,
+  .btn:active,
+  .pill:active,
+  .pk:active,
+  .add:active {
+    transform: scale(0.95);
+  }
+  .tile:active,
+  .rc:active {
+    transform: scale(0.97);
+  }
+  .row,
+  .pro-row {
+    transition: background 0.25s;
+  }
+
+  /* register 2075: a live chip's dot pulses; a chip needing attention glows (the sheets' motion) */
+  .chip.green {
+    position: relative;
+    padding-left: 20px !important;
+  }
+  .chip.green::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin-top: -3.5px;
+    border-radius: 50%;
+    background: #5fd08a;
+    animation: pro-live 2.2s infinite;
+  }
+  @keyframes pro-live {
+    0% {
+      box-shadow: 0 0 0 0 rgba(95, 208, 138, 0.6);
+    }
+    70% {
+      box-shadow: 0 0 0 8px rgba(95, 208, 138, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(95, 208, 138, 0);
+    }
+  }
+  .chip.amber,
+  .chip.warn {
+    animation: pro-warn 2.6s ease-in-out infinite;
+  }
+  @keyframes pro-warn {
+    50% {
+      box-shadow: 0 0 16px rgba(240, 178, 77, 0.45);
+    }
+  }
+`;class tS extends td{_roomPhoto(t,e){if(e)return e;if(!this._catAsked&&this.hass&&(this._catAsked=!0,fetch("/api/proos/rooms/photos",{headers:{Authorization:`Bearer ${this.hass.auth.data.access_token}`}}).then(t=>t.ok?t.json():null).then(t=>{t&&(this._cat={catalog:t.catalog||[],default:"string"==typeof t.default?t.default:""})}).catch(()=>void 0)),!this._cat)return null;let i=String(t||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ");for(let t of this._cat.catalog)for(let e of t.keywords||[])if(e&&i.includes(e))return t.url;return this._cat.default||null}_avRole(t){let e=new Set;Object.values(this.hass.entities).filter(e=>e.device_id===t).forEach(t=>(t.labels||[]).forEach(t=>e.add(t)));let i=[...e].find(t=>t.startsWith("proos_input_")),s=i?i.slice(12).replace(/_/g," ").toUpperCase():"";if(e.has("proos_display"))return"Display";if(e.has("proos_source"))return["Source",s].filter(Boolean).join(" · ");let a=e.has("proos_tvaudio"),o=e.has("proos_speaker");return a&&o?"TV audio and speakers":a?"TV audio":o?"Speakers":void 0}get _areaId(){return decodeURIComponent(this.areaId||"")}updated(){let t=this.hass?.areas[this._areaId];t&&(document.title=`${t.name} – ProOS`)}render(){if(!this.hass)return Y;let t=this.hass.areas[this._areaId];if(!t)return q`<div class="page">
+        <a class="pill" href="/config/areas/dashboard">‹ Areas</a>
+        <h1>Room not found</h1>
+      </div>`;let{devices:s,entities:r,states:n}=this.hass,l=Object.values(s).filter(e=>e.area_id===t.area_id&&!e.disabled_by).sort((t,e)=>(t.name_by_user||t.name||"").localeCompare(e.name_by_user||e.name||"")),p=Object.keys(n).filter(e=>{let i=r[e];return!!i&&(i.area_id??(i.device_id?s[i.device_id]?.area_id:void 0))===t.area_id}),d=p.filter(t=>t.startsWith("scene.")),c=p.filter(t=>t.startsWith("automation.")),h=p.filter(t=>t.startsWith("script.")).sort((t,e)=>String(n[t].attributes.friendly_name||t).localeCompare(String(n[e].attributes.friendly_name||e))),g=p.filter(t=>t.startsWith("light.")&&"on"===n[t].state).length,u=p.filter(t=>t.startsWith("media_player.")).map(t=>n[t]).find(t=>!["off","unavailable","unknown","standby"].includes(t.state)),v=g?1===g?"Lights On":`${g} Lights On`:u?this.hass.formatEntityState(u):"Off",f=t=>{let e=Object.values(r).find(e=>e.device_id===t&&!e.entity_category&&!e.hidden&&n[e.entity_id]);return e?{kind:e.entity_id.split(".")[0].replace("_"," "),text:this.hass.formatEntityState(n[e.entity_id]),on:["on","playing","open"].includes(n[e.entity_id].state)}:void 0};return q`<div class="page">
+      <div class="top">
+        <a class="pill" href="/config/areas/dashboard">‹ Areas</a>
+        <button class="assist" @click=${this._assist}>
+          ${this.hass.localize("ui.dialogs.voice_command.how_can_i_help")}
+        </button>
+      </div>
+      ${""}
+      <div class="hero">
+        ${this._roomPhoto(t.name,t.picture)?q`<img src=${this._roomPhoto(t.name,t.picture)} alt="" />`:q`<div class="nopic"></div>`}
+        <div class="shade"></div>
+        <div class="herotext">
+          <div class="eyebrow">
+            ${Array.isArray(t.labels)&&t.labels.includes("dashboard_system")?"HOME":"ROOM"}
+          </div>
+          <div class="name">${t.name}</div>
+          <div class="chips">
+            <span class="hchip">${l.length} ${1===l.length?"device":"devices"}</span>
+            ${t.floor_id&&this.hass.floors[t.floor_id]?q`<span class="hchip">${this.hass.floors[t.floor_id].name}</span>`:Y}
+            ${v?q`<span class="hchip">${v}</span>`:Y}
+          </div>
+        </div>
+        <button class="btn edit" @click=${this._edit}>
+          <ha-svg-icon .path=${"M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"}></ha-svg-icon> ${this.hass.localize("ui.common.edit")}
+        </button>
+      </div>
+      <div class="cols">
+        <div>
+          <div class="head">
+            <span>Devices</span>
+          </div>
+          <div class="list">
+            ${l.length?l.map(t=>{let s=f(t.id),r=this._avRole(t.id),n=r?.startsWith("Display")?o:r?.startsWith("Source")?e:r?a:"M3 6H21V4H3C1.9 4 1 4.9 1 6V18C1 19.1 1.9 20 3 20H7V18H3V6M13 12H9V13.78C8.39 14.33 8 15.11 8 16C8 16.89 8.39 17.67 9 18.22V20H13V18.22C13.61 17.67 14 16.88 14 16S13.61 14.33 13 13.78V12M11 17.5C10.17 17.5 9.5 16.83 9.5 16S10.17 14.5 11 14.5 12.5 15.17 12.5 16 11.83 17.5 11 17.5M22 8H16C15.5 8 15 8.5 15 9V19C15 19.5 15.5 20 16 20H22C22.5 20 23 19.5 23 19V9C23 8.5 22.5 8 22 8M21 18H17V10H21V18Z";return q`<a
+                      class="row"
+                      href=${`/config/proos-device/${t.id}`}
+                    >
+                      <span class="ricon"
+                        ><ha-svg-icon .path=${n}></ha-svg-icon
+                      ></span>
+                      <span class="rtext"
+                        ><span class="rname">${t.name_by_user||t.name}</span
+                        ><span class="rline"
+                          >${(r?[r,r.startsWith("Source")?void 0:t.manufacturer||t.model]:[s?.kind,t.model]).filter(Boolean).join(" · ")}</span
+                        ></span
+                      >
+                      ${s?q`<span class="chip ${s.on?"green":""}">${s.text}</span>`:Y}
+                      <ha-svg-icon
+                        class="chev"
+                        .path=${i}
+                      ></ha-svg-icon>
+                    </a>`}):q`<div class="empty">No devices in this room yet.</div>`}
+          </div>
+        </div>
+        <div>
+          <div class="head">In This Area</div>
+          <div class="list">
+            ${this.hass.user?.is_admin?q`<button class="row rowbtn" @click=${this._avOpenDialog}>
+                      <span class="ricon blue"
+                        ><ha-svg-icon .path=${"M8 13C6.14 13 4.59 14.28 4.14 16H2V18H4.14C4.59 19.72 6.14 21 8 21S11.41 19.72 11.86 18H22V16H11.86C11.41 14.28 9.86 13 8 13M8 19C6.9 19 6 18.1 6 17C6 15.9 6.9 15 8 15S10 15.9 10 17C10 18.1 9.1 19 8 19M19.86 6C19.41 4.28 17.86 3 16 3S12.59 4.28 12.14 6H2V8H12.14C12.59 9.72 14.14 11 16 11S19.41 9.72 19.86 8H22V6H19.86M16 9C14.9 9 14 8.1 14 7C14 5.9 14.9 5 16 5S18 5.9 18 7C18 8.1 17.1 9 16 9Z"}></ha-svg-icon
+                      ></span>
+                      <span class="rtext"
+                        ><span class="rname">AV Setup</span
+                        ><span class="rline"
+                          >What each device does in this room</span
+                        ></span
+                      >
+                      <ha-svg-icon
+                        class="chev"
+                        .path=${i}
+                      ></ha-svg-icon>
+                    </button>
+                    ${l.some(t=>(this._avRole(t.id)||"").startsWith("Display"))?q`<button
+                            class="row rowbtn"
+                            @click=${this._tOpenDialog}
+                          >
+                            <span class="ricon blue"
+                              ><ha-svg-icon
+                                .path=${"M3,5H9V11H3V5M5,7V9H7V7H5M11,7H21V9H11V7M11,15H21V17H11V15M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z"}
+                              ></ha-svg-icon
+                            ></span>
+                            <span class="rtext"
+                              ><span class="rname">Test the Room</span
+                              ><span class="rline"
+                                >Run each activity and read every device
+                                back</span
+                              ></span
+                            >
+                            <ha-svg-icon
+                              class="chev"
+                              .path=${i}
+                            ></ha-svg-icon>
+                          </button>`:Y}`:Y}
+            <a class="row" href="/config/scene/dashboard">
+              <span class="ricon blue"
+                ><ha-svg-icon .path=${"M12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2C17.5,2 22,6 22,11A6,6 0 0,1 16,17H14.2C13.9,17 13.7,17.2 13.7,17.5C13.7,17.6 13.8,17.7 13.8,17.8C14.2,18.3 14.4,18.9 14.4,19.5C14.5,20.9 13.4,22 12,22M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C12.3,20 12.5,19.8 12.5,19.5C12.5,19.3 12.4,19.2 12.4,19.1C12,18.6 11.8,18.1 11.8,17.5C11.8,16.1 12.9,15 14.3,15H16A4,4 0 0,0 20,11C20,7.1 16.4,4 12,4M6.5,10C7.3,10 8,10.7 8,11.5C8,12.3 7.3,13 6.5,13C5.7,13 5,12.3 5,11.5C5,10.7 5.7,10 6.5,10M9.5,6C10.3,6 11,6.7 11,7.5C11,8.3 10.3,9 9.5,9C8.7,9 8,8.3 8,7.5C8,6.7 8.7,6 9.5,6M14.5,6C15.3,6 16,6.7 16,7.5C16,8.3 15.3,9 14.5,9C13.7,9 13,8.3 13,7.5C13,6.7 13.7,6 14.5,6M17.5,10C18.3,10 19,10.7 19,11.5C19,12.3 18.3,13 17.5,13C16.7,13 16,12.3 16,11.5C16,10.7 16.7,10 17.5,10Z"}></ha-svg-icon
+              ></span>
+              <span class="rtext"
+                ><span class="rname">Scenes</span
+                ><span class="rline"
+                  >${d.length?d.map(t=>n[t].attributes.friendly_name).join(" · "):"None in this room"}</span
+                ></span
+              >
+              <span class="count">${d.length}</span>
+              <ha-svg-icon class="chev" .path=${i}></ha-svg-icon>
+            </a>
+            <a class="row" href="/config/script/dashboard">
+              <span class="ricon"
+                ><ha-svg-icon .path=${"M17.8,20C17.4,21.2 16.3,22 15,22H5C3.3,22 2,20.7 2,19V18H5L14.2,18C14.6,19.2 15.7,20 17,20H17.8M19,2C20.7,2 22,3.3 22,5V6H20V5C20,4.4 19.6,4 19,4C18.4,4 18,4.4 18,5V18H17C16.4,18 16,17.6 16,17V16H5V5C5,3.3 6.3,2 8,2H19M8,6V8H15V6H8M8,10V12H14V10H8Z"}></ha-svg-icon
+              ></span>
+              <span class="rtext"
+                ><span class="rname"
+                  >${this.hass.localize("ui.panel.config.script.caption")||"Scripts"}</span
+                ><span class="rline"
+                  >${h.length?h.map(e=>String(n[e].attributes.friendly_name||e).replace(RegExp(`^ProOS \xb7 ${t.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")} \xb7 `),"")).join(" · "):"None in this room"}</span
+                ></span
+              >
+              <span class="count">${h.length}</span>
+              <ha-svg-icon class="chev" .path=${i}></ha-svg-icon>
+            </a>
+            <a class="row" href="/config/automation/dashboard">
+              <span class="ricon"
+                ><ha-svg-icon .path=${"M17.5 15.5C17.5 16.61 16.61 17.5 15.5 17.5S13.5 16.61 13.5 15.5 14.4 13.5 15.5 13.5 17.5 14.4 17.5 15.5M8.5 13.5C7.4 13.5 6.5 14.4 6.5 15.5S7.4 17.5 8.5 17.5 10.5 16.61 10.5 15.5 9.61 13.5 8.5 13.5M23 15V18C23 18.55 22.55 19 22 19H21V20C21 21.11 20.11 22 19 22H5C3.9 22 3 21.11 3 20V19H2C1.45 19 1 18.55 1 18V15C1 14.45 1.45 14 2 14H3C3 10.13 6.13 7 10 7H11V5.73C10.4 5.39 10 4.74 10 4C10 2.9 10.9 2 12 2S14 2.9 14 4C14 4.74 13.6 5.39 13 5.73V7H14C17.87 7 21 10.13 21 14H22C22.55 14 23 14.45 23 15M21 16H19V14C19 11.24 16.76 9 14 9H10C7.24 9 5 11.24 5 14V16H3V17H5V20H19V17H21V16Z"}></ha-svg-icon
+              ></span>
+              <span class="rtext"
+                ><span class="rname">Automations</span
+                ><span class="rline"
+                  >${c.length?c.map(t=>n[t].attributes.friendly_name).join(" · "):"None in this room"}</span
+                ></span
+              >
+              <span class="count">${c.length}</span>
+              <ha-svg-icon class="chev" .path=${i}></ha-svg-icon>
+            </a>
+            <a class="row" href=${`/history?area_id=${t.area_id}&back=1`}>
+              <span class="ricon"
+                ><ha-svg-icon .path=${"M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"}></ha-svg-icon
+              ></span>
+              <span class="rtext"
+                ><span class="rname"
+                  >${this.hass.localize("panel.history")}</span
+                ><span class="rline"
+                  >What this room's devices have been doing</span
+                ></span
+              >
+              <ha-svg-icon class="chev" .path=${i}></ha-svg-icon>
+            </a>
+          </div>
+        </div>
+      </div>
+      ${this._renderAv(t.name)} ${this._renderTest(t.name)}
+    </div>`}disconnectedCallback(){super.disconnectedCallback(),this._tStop()}_tStop(){this._tTimer&&window.clearTimeout(this._tTimer),this._tTimer=void 0}async _tRead(){try{this._tRun=await this._core(`rooms/${encodeURIComponent(this._areaId)}/prove`),this._tErr=""}catch(t){this._tErr=t.message}this._tStop(),this._tOpen&&this._tRun?.state==="running"&&(this._tTimer=window.setTimeout(()=>this._tRead(),1500))}_tOpenDialog(){this._tOpen=!0,this._tRun=void 0,this._tErr="",this._tRead()}_tClose(){this._tOpen=!1,this._tStop()}async _tStart(){this._tBusy=!0,this._tErr="";try{await this._core(`rooms/${encodeURIComponent(this._areaId)}/prove`,{}),await this._tRead()}catch(t){this._tErr=t.message}this._tBusy=!1}async _tAnswer(t){let e=this._tRun?.asking;if(e){try{await this._core(`rooms/${encodeURIComponent(this._areaId)}/prove/answer`,{id:e.id,yes:t})}catch(t){this._tErr=t.message}this._tRead()}}_renderTest(t){if(!this._tOpen)return Y;let e=this._tRun,i=e?.state==="running",s=e?.steps||[],a=e?.plan||[],o=s.map(t=>({alias:t.alias,step:t}));i&&(e.current&&!s.some(t=>t.alias===e.current)&&o.push({alias:e.current,now:!0}),a.filter(t=>!o.some(e=>e.alias.startsWith(t))).forEach(t=>o.push({alias:t})));let r=e?i?"ProOS is running each activity and reading every device back. The room ends off.":"done"===e.state?`${e.passed??0} of ${e.total??s.length} passed. The room was left off.`:"error"===e.state?e.error:"ProOS runs each of this room's activities and reads every device back, then turns the room off. The TV and speakers in this room will turn on and change while it runs.":"Asking ProOS…";return q`<ha-dialog
+      .open=${this._tOpen}
+      header-title="Test the Room"
+      header-subtitle=${t}
+      @closed=${this._tClose}
+    >
+      <div class="avbody">
+        <div class="avnote avlead">${r}</div>
+        ${o.length?q`<div class="list avlist">
+                ${o.map(t=>q`<div class="row avrow trow ${t.now?"now":""}">
+                      <span class="ricon">${(t=>{if(t.now)return q`<ha-spinner size="small"></ha-spinner>`;if(!t.step)return q`<ha-svg-icon
+          class="tq"
+          .path=${"M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"}
+        ></ha-svg-icon>`;let e=t.step.status||(t.step.ok?"passed":"unconfirmed");return"passed"===e||"witnessed"===e?q`<ha-svg-icon class="tok" .path=${"M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z"}></ha-svg-icon>`:"failed"===e?q`<ha-svg-icon
+              class="tbad"
+              .path=${"M12,2C17.53,2 22,6.47 22,12C22,17.53 17.53,22 12,22C6.47,22 2,17.53 2,12C2,6.47 6.47,2 12,2M15.59,7L12,10.59L8.41,7L7,8.41L10.59,12L7,15.59L8.41,17L12,13.41L15.59,17L17,15.59L13.41,12L17,8.41L15.59,7Z"}
+            ></ha-svg-icon>`:q`<ha-svg-icon
+              class="tq amber"
+              .path=${"M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z"}
+            ></ha-svg-icon>`})(t)}</span>
+                      <span class="rtext"
+                        ><span class="rname">${t.alias}</span
+                        ><span class="rline">${(t=>{if(t.now)return"Testing now";if(!t.step)return"Waiting";let e=t.step.status||(t.step.ok?"passed":"unconfirmed"),i=t.step.final?.error;return[tS._T_WORDS[e]||e,null!=t.step.seconds?`${t.step.seconds}s`:"","passed"!==e&&i?i:""].filter(t=>!!t).join(" · ")})(t)}</span></span
+                      >
+                    </div>`)}
+              </div>`:Y}
+        ${i&&e.asking?q`<div class="task">
+                <div class="taskq">${e.asking.question}</div>
+                <div class="avchips tbtns">
+                  <button class="avchip on" @click=${()=>this._tAnswer(!0)}>
+                    Yes
+                  </button>
+                  <button class="avchip" @click=${()=>this._tAnswer(!1)}>
+                    No
+                  </button>
+                </div>
+              </div>`:Y}
+        ${this._tErr?q`<div class="averr">${this._tErr}</div>`:Y}
+      </div>
+      <ha-dialog-footer slot="footer">
+        <ha-button
+          slot="secondaryAction"
+          appearance="plain"
+          @click=${this._tClose}
+        >
+          ${this.hass.localize("ui.common.close")}
+        </ha-button>
+        <ha-button
+          slot="primaryAction"
+          .disabled=${!e||i||this._tBusy}
+          @click=${this._tStart}
+        >
+          ${e&&"never_run"!==e.state?"Test again":"Start"}
+        </ha-button>
+      </ha-dialog-footer>
+    </ha-dialog>`}async _core(t,e){let i=await fetch(`/api/proos/${t}`,{method:void 0===e?"GET":"POST",headers:{Authorization:`Bearer ${this.hass.auth.data.access_token}`,"Content-Type":"application/json"},body:void 0===e?void 0:JSON.stringify(e)}),s={};try{s=await i.json()}catch(t){s={}}if(!i.ok)throw Error(s.error||s.message||(502===i.status?"ProOS Core is not answering":`ProOS answered ${i.status}`));return s}async _avOpenDialog(){this._avOpen=!0,this._avRec=void 0,this._avError="",this._avEdit="";try{let t=((await this._core("project/preview",{})).areas||{})[this._areaId];if(!t){this._avRec={none:!0};return}let e={},i={...t.inputs||{}},s=t.candidates||{},a=t=>!!this.hass.states[t];if([s.display,...s.sources||[],...s.audio||[]].filter(Boolean).filter(a).forEach(t=>{e[t]="none"}),t.committed){t.display&&a(t.display)&&(e[t.display]="display"),(t.sources||[]).filter(a).forEach(t=>{e[t]="source"});let i=new Set([...t.speakers||[],...t.audio||[]].filter(a)),s=new Set(t.tvaudio&&a(t.tvaudio)?[t.tvaudio]:[]);new Set([...i,...s]).forEach(t=>{e[t]=s.has(t)?"both":"speaker"})}this._avPick=e,this._avInput=i,this._avRec=t}catch(t){this._avError=t.message||String(t),this._avRec={none:!0}}}_avGroup(t){let e=this._avRec?.candidates||{};return e.display===t||this._avRec?.display===t?"display":(e.sources||[]).includes(t)||(this._avRec?.sources||[]).includes(t)?"source":"audio"}_avInputs(){let t=this._avRec?.candidates?.display||this._avRec?.display,e=t&&this._avRec?.meta?.[t]?.discrete_inputs||[],i=(Array.isArray(e)?e:[]).map(t=>"string"==typeof t?t:t?.name).filter(Boolean);return i.length?i:["HDMI 1","HDMI 2","HDMI 3","HDMI 4"]}_renderAv(t){if(!this._avOpen)return Y;let i=this._avRec,s=Object.keys(this._avPick),r=t=>{let e=this.hass.states[t],i=this.hass.entities[t],s=i?.device_id?this.hass.devices[i.device_id]:void 0;return s?.name_by_user||s?.name||e?.attributes.friendly_name||t},n=t=>{let e=this._avPick[t]||"none",i=tS._ROLE_WORDS[e];return"source"===e?[i,this._avInput[t]||"pick its input"].join(" · "):i},l=t=>{let e=this._avGroup(t);return"display"===e?["display","none"]:"source"===e?["source","none"]:["speaker","both","none"]};return q`<ha-dialog
+      .open=${this._avOpen}
+      header-title="AV Setup"
+      header-subtitle=${t}
+      @closed=${this._avClose}
+    >
+      <div class="avbody">
+        ${!i?q`<div class="avnote">Asking ProOS…</div>`:i.none||!s.length?q`<div class="avnote">
+                  ${this._avError||"ProOS found no AV devices in this room. Add a TV, a source or a speaker to the room first."}
+                </div>`:q`<div class="avnote avlead">
+                    What each device does in this room.
+                  </div>
+                  <div class="list avlist">
+                    ${s.map(t=>{let i=this._avGroup(t),s=this._avEdit===t;return q`<div class="row avrow ${s?"open":""}">
+                          <span class="ricon"
+                            ><ha-svg-icon
+                              .path=${"display"===i?o:"source"===i?e:a}
+                            ></ha-svg-icon
+                          ></span>
+                          <span class="rtext"
+                            ><span class="rname">${r(t)}</span
+                            ><span class="rline">${n(t)}</span></span
+                          >
+                          <button
+                            class="btn quiet small"
+                            @click=${()=>this._avEdit=s?"":t}
+                          >
+                            ${s?"Done":"Change"}
+                          </button>
+                        </div>
+                        <div class="avpick ${s?"open":""}">
+                          <div class="avpick-in">
+                            <div class="avchips">
+                              ${l(t).map(e=>q`<button
+                                    class="avchip ${this._avPick[t]===e?"on":""}"
+                                    @click=${()=>this._avPick={...this._avPick,[t]:e}}
+                                  >
+                                    ${tS._ROLE_WORDS[e]}
+                                  </button>`)}
+                            </div>
+                            ${"source"===this._avPick[t]?q`<div class="avsub">
+                                      Its input on the display
+                                    </div>
+                                    <div class="avchips">
+                                      ${this._avInputs().map(e=>q`<button
+                                            class="avchip ${this._avInput[t]===e?"on":""}"
+                                            @click=${()=>this._avInput={...this._avInput,[t]:e}}
+                                          >
+                                            ${e}
+                                          </button>`)}
+                                    </div>`:Y}
+                          </div>
+                        </div>`})}
+                  </div>
+                  <div class="avnote">
+                    Saving tells ProOS what each device does in this room.
+                  </div>
+                  ${this._avError?q`<div class="averr">${this._avError}</div>`:Y}`}
+      </div>
+      <ha-dialog-footer slot="footer">
+        <ha-button
+          slot="secondaryAction"
+          appearance="plain"
+          @click=${this._avClose}
+        >
+          ${this.hass.localize("ui.common.cancel")}
+        </ha-button>
+        <ha-button
+          slot="primaryAction"
+          .disabled=${!i||!!i.none||!s.length||this._avBusy}
+          @click=${this._avSave}
+        >
+          ${this.hass.localize("ui.common.save")}
+        </ha-button>
+      </ha-dialog-footer>
+    </ha-dialog>`}_avClose(){this._avOpen=!1,this._avEdit=""}async _avSave(){let t=this._avRec;if(!t||t.none)return;let e=this._avPick,i=Object.keys(e).filter(t=>"display"===e[t]),s=Object.keys(e).filter(t=>"source"===e[t]),a=s.filter(t=>!this._avInput[t]);if(i.length>1){this._avError="A room has one display. Set the others to Not used.";return}if(a.length){this._avError="Pick the input each source uses on the display.",this._avEdit=a[0];return}let o=Object.keys(e).filter(t=>"both"===e[t]),r=Object.keys(e).filter(t=>"speaker"===e[t]||"both"===e[t]);if(o.length>1){this._avError="One device plays the TV's sound. Set the others to Speakers.";return}let n=i.length+s.length+o.length+r.length>0,l={};s.forEach(t=>{l[t]=this._avInput[t]}),this._avBusy=!0,this._avError="";try{let e=await this._core("project"),a={...e.areas||{}};a[this._areaId]={...t,display:i[0]||null,sources:s,inputs:l,tvaudio:o[0]||null,speakers:r,audio:[...r],committed:n},delete a[this._areaId].slots;let p=await this._core("project",{...e,areas:a});if(p.error)throw Error(p.error);this._avClose()}catch(t){this._avError=t.message||String(t)}finally{this._avBusy=!1}}_assist(){(0,tb.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}_edit(){let t=this.hass.areas[this._areaId];t&&(0,t_.showAreaRegistryDetailDialog)(this,{entry:t,updateEntry:async e=>{await (0,tx.updateAreaRegistryEntry)(this.hass.callWS,t.area_id,e)}})}constructor(...t){super(...t),this.narrow=!1,this._cat=null,this._catAsked=!1,this._avOpen=!1,this._avPick={},this._avInput={},this._avEdit="",this._avBusy=!1,this._avError="",this._tOpen=!1,this._tErr="",this._tBusy=!1}}tS._T_WORDS={passed:"Passed",witnessed:"You saw it",failed:"Failed",unconfirmed:"Not confirmed"},tS._ROLE_WORDS={none:"Not used in this room",display:"Display",source:"Source",speaker:"Speakers",both:"TV audio and speakers"},tS.styles=[tC,c`
+      .hero {
+        position: relative;
+        height: 300px; /* 2199: 1.0's room hero proportions */
+        border-radius: 22px;
+        overflow: hidden;
+        margin: 16px 0 24px;
+        background: #17181c;
+      }
+      .hero img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .nopic {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(160deg, #262b45, #131419 70%);
+      }
+      .shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0.05),
+          rgba(0, 0, 0, 0.7)
+        );
+      }
+      .herotext {
+        position: absolute;
+        left: 22px;
+        bottom: 18px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        color: #c9cbd3;
+      }
+      .name {
+        font-size: 36px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .chips {
+        display: flex;
+        gap: 8px;
+      }
+      .hchip {
+        padding: 4px 10px;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.55);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .edit {
+        position: absolute;
+        right: 18px;
+        bottom: 18px;
+        background: rgba(0, 0, 0, 0.55);
+      }
+      .edit ha-svg-icon {
+        --mdc-icon-size: 16px;
+      }
+      .hchip.green {
+        background: rgba(40, 120, 80, 0.75);
+      }
+      .count {
+        color: var(--secondary-text-color);
+        font-size: 14px;
+      }
+      /* AV Setup (register 2088) */
+      .head .lk {
+        border: 0;
+        background: none;
+        padding: 0;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        color: #4d63ff;
+        cursor: pointer;
+      }
+      /* AV Setup and Test the Room are rows of the room's own list (Dave 25 Dec 18:59), drawn as its other rows */
+      button.row.rowbtn {
+        width: 100%;
+        border: none;
+        border-bottom: 1px solid #23242a;
+        background: transparent;
+        margin: 0;
+        font: inherit;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      button.row.rowbtn:hover {
+        background: var(--ha-card-background, #1c1d22);
+      }
+      .lks {
+        display: inline-flex;
+        gap: 18px;
+      }
+      /* Test the Room (register 2096) */
+      .trow ha-svg-icon {
+        --mdc-icon-size: 22px;
+      }
+      .trow .tok {
+        color: #3ccf91;
+      }
+      .trow .tbad {
+        color: #ff8a80;
+      }
+      .trow .tq {
+        color: var(--secondary-text-color);
+      }
+      .trow .tq.amber {
+        color: #f5b342;
+      }
+      .trow {
+        animation: tin 0.36s cubic-bezier(0.3, 1.2, 0.4, 1) both;
+      }
+      @keyframes tin {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+      }
+      .task {
+        margin-top: 4px;
+        padding: 14px;
+        border-radius: 14px;
+        background: #1c1d22;
+        border: 1px solid #2b2d35;
+        animation: tin 0.36s cubic-bezier(0.3, 1.2, 0.4, 1) both;
+      }
+      .taskq {
+        font-size: 14.5px;
+        font-weight: 600;
+        margin-bottom: 12px;
+      }
+      .tbtns {
+        opacity: 1;
+        transform: none;
+      }
+      /* on a phone the platform opens a dialog full screen: nothing here may be wider than the screen */
+      @media (min-width: 600px) {
+        .avbody {
+          min-width: 460px;
+        }
+      }
+      .avlist {
+        margin-bottom: 12px;
+      }
+      .avnote.avlead {
+        padding: 0 2px 12px;
+      }
+      .avrow .btn {
+        margin-inline-start: auto;
+      }
+      .avpick {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.42s cubic-bezier(0.3, 1.2, 0.4, 1);
+      }
+      .avpick.open {
+        grid-template-rows: 1fr;
+      }
+      .avpick-in {
+        overflow: hidden;
+        padding-inline-start: 52px;
+      }
+      .avpick.open .avpick-in {
+        padding-bottom: 14px;
+      }
+      .avchips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        opacity: 0;
+        transform: translateY(-4px);
+        transition:
+          opacity 0.3s ease 0.08s,
+          transform 0.3s ease 0.08s;
+      }
+      .avpick.open .avchips {
+        opacity: 1;
+        transform: none;
+      }
+      .avchip {
+        border: 1px solid #2b2d35;
+        background: #1c1d22;
+        color: var(--primary-text-color);
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        padding: 7px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          border-color 0.2s;
+      }
+      .avchip.on {
+        background: #2139f0;
+        border-color: #2139f0;
+        color: #fff;
+      }
+      .avsub {
+        margin: 12px 0 8px;
+        font-size: 13px;
+        color: var(--secondary-text-color);
+      }
+      .avnote {
+        font-size: 13.5px;
+        color: var(--secondary-text-color);
+        padding: 2px 2px 4px;
+      }
+      .averr {
+        margin-top: 8px;
+        font-size: 13.5px;
+        color: #ff8a80;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .avpick,
+        .avchips {
+          transition: none;
+        }
+        .trow,
+        .task {
+          animation: none;
+        }
+      }
+    `],t([tu({attribute:!1})],tS.prototype,"hass",void 0),t([tu({type:Boolean})],tS.prototype,"narrow",void 0),t([tu({attribute:!1})],tS.prototype,"areaId",void 0),t([tv()],tS.prototype,"_cat",void 0),t([tv()],tS.prototype,"_avOpen",void 0),t([tv()],tS.prototype,"_avRec",void 0),t([tv()],tS.prototype,"_avPick",void 0),t([tv()],tS.prototype,"_avInput",void 0),t([tv()],tS.prototype,"_avEdit",void 0),t([tv()],tS.prototype,"_avBusy",void 0),t([tv()],tS.prototype,"_avError",void 0),t([tv()],tS.prototype,"_tOpen",void 0),t([tv()],tS.prototype,"_tRun",void 0),t([tv()],tS.prototype,"_tErr",void 0),t([tv()],tS.prototype,"_tBusy",void 0),tS=t([th("proos-room")],tS);let tO="conversation.proos_assist";class tH extends td{updated(){document.title="Assist – ProOS",this._chat&&(this._chat.scrollTop=this._chat.scrollHeight)}render(){if(!this.hass)return Y;let t=!!this.hass.states[tO];return q`<div class="page">
+      <div class="titlerow">
+        <div>
+          <h1>Assist</h1>
+          <div class="sub">${t?"Ask about this home, or ask it to do something":"ProOS Assist is starting on this home"}</div>
+        </div>
+      </div>
+      <div class="chat">
+        ${this._lines.length?this._lines.map(t=>q`<div class=${t.who}>${t.text}</div>`):q`<div class="hint">Try “What’s on in the Family Room?” or “Why didn’t the TV come on?”</div>`}
+        ${this._busy?q`<div class="it thinking">…</div>`:Y}
+      </div>
+      <form class="askbar" @submit=${this._send}>
+        <input id="ask" autocomplete="off" placeholder="Ask Assist anything…" ?disabled=${this._busy||!t} />
+        <button type="submit" class="ib" title="Send" ?disabled=${this._busy||!t}><ha-svg-icon .path=${"M2,21L23,12L2,3V10L17,12L2,14V21Z"}></ha-svg-icon></button>
+        <button type="button" class="ib" title="Speak" @click=${this._voice} ?disabled=${!t}>
+          <ha-svg-icon .path=${"M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 12,14A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2M19,11C19,14.53 16.39,17.44 13,17.93V21H11V17.93C7.61,17.44 5,14.53 5,11H7A5,5 0 0,0 12,16A5,5 0 0,0 17,11H19Z"}></ha-svg-icon>
+        </button>
+      </form>
+    </div>`}async _send(t){t.preventDefault();let e=(this._ask?.value||"").trim();if(e&&!this._busy){this._ask.value="",this._lines=[...this._lines,{who:"me",text:e}],this._busy=!0;try{let t=await this.hass.callWS({type:"conversation/process",text:e,conversation_id:this._conversationId,language:this.hass.language,agent_id:tO});this._conversationId=t?.conversation_id||this._conversationId;let i=t?.response?.speech?.plain?.speech||"";this._lines=[...this._lines,{who:i?"it":"err",text:i||"Assist gave no answer."}]}catch(t){this._lines=[...this._lines,{who:"err",text:t?.message||"Assist could not be reached."}]}finally{this._busy=!1,this._ask?.focus()}}}_voice(){(0,tb.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"preferred",start_listening:!0})}constructor(...t){super(...t),this.narrow=!1,this._lines=[],this._busy=!1,this._conversationId=null}}tH.styles=[tC,c`
+      .page {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        box-sizing: border-box;
+      }
+      .chat {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 8px 0 16px;
+      }
+      .chat > div {
+        max-width: 78%;
+        padding: 11px 15px;
+        border-radius: 18px;
+        font-size: 16px;
+        line-height: 1.4;
+        white-space: pre-wrap;
+      }
+      .me {
+        align-self: flex-end;
+        background: #2139f0;
+        color: #fff;
+      }
+      .it,
+      .err {
+        align-self: flex-start;
+        background: var(--ha-card-background, #1c1d22);
+      }
+      .err {
+        color: var(--secondary-text-color);
+      }
+      .hint {
+        align-self: center;
+        background: none !important;
+        color: var(--secondary-text-color);
+      }
+      .askbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 6px 6px 18px;
+        border-radius: 26px;
+        background: var(--ha-card-background, #1c1d22);
+      }
+      .askbar input {
+        flex: 1;
+        border: 0;
+        background: none;
+        color: var(--primary-text-color);
+        font: inherit;
+        font-size: 16px;
+        outline: none;
+        min-width: 0;
+      }
+      .ib {
+        width: 40px;
+        height: 40px;
+        border-radius: 20px;
+        border: 0;
+        background: #2139f0;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .ib:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+    `],t([tu({attribute:!1})],tH.prototype,"hass",void 0),t([tu({type:Boolean})],tH.prototype,"narrow",void 0),t([tv()],tH.prototype,"_lines",void 0),t([tv()],tH.prototype,"_busy",void 0),t([tm("#ask")],tH.prototype,"_ask",void 0),t([tm(".chat")],tH.prototype,"_chat",void 0),tH=t([th("proos-assist")],tH);let tE=window.__proosKit["panels/config/devices/device-detail/integration-elements/proos/proos-core"],tV={trial:"Trial",active:"Active",ended:"Trial ended",suspended:"Suspended"};class tz extends td{connectedCallback(){super.connectedCallback(),this._load(),this._timer=window.setInterval(()=>this._load(),2e4)}disconnectedCallback(){super.disconnectedCallback(),this._timer&&window.clearInterval(this._timer)}updated(){document.title="ProOS Connect – ProOS"}async _load(){if(this.hass)try{this._r=await (0,tE.proosCore)(this.hass,"connect"),this._err=void 0}catch(t){this._err=t?.message||"ProOS Core did not answer"}}render(){if(!this.hass)return Y;let t=this._r,e=t?.status==="approved",i=t&&!e&&("pending"===t.status||"pending"===t.enroll),s=t?.remote?.line,a=t?.remote?.app_url||"",o=t?.plan?tV[t.plan]||t.plan:"",r=t?.trial_ends?new Date(1e3*t.trial_ends):void 0,n=r?Math.max(0,Math.ceil((r.getTime()-Date.now())/864e5)):void 0;return q`<div class="page">
+      <div class="top">
+        <button class="assist" @click=${this._assist}>${this.hass.localize("ui.dialogs.voice_command.how_can_i_help")}</button>
+      </div>
+      <div class="titlerow">
+        <div>
+          <h1>ProOS Connect</h1>
+          <div class="sub">This home's link to ProOS — remote access and accounts</div>
+        </div>
+      </div>
+      ${this._err&&!t?q`<div class="list"><div class="empty">${this._err}</div></div>`:Y}
+      ${!t&&!this._err?q`<div class="list"><div class="empty">Reading…</div></div>`:Y}
+      ${t?q`<div class="head">This Home</div>
+            <div class="list">
+              <div class="row">
+                <span class="ricon ${e?"green":i?"amber":"red"}"
+                  ><ha-svg-icon .path=${e?"M13 19C13 19.34 13.04 19.67 13.09 20H6.5C5 20 3.69 19.5 2.61 18.43C1.54 17.38 1 16.09 1 14.58C1 13.28 1.39 12.12 2.17 11.1S4 9.43 5.25 9.15C5.67 7.62 6.5 6.38 7.75 5.43S10.42 4 12 4C13.95 4 15.6 4.68 16.96 6.04C18.32 7.4 19 9.05 19 11C20.15 11.13 21.1 11.63 21.86 12.5C22.37 13.07 22.7 13.71 22.86 14.42C21.82 13.54 20.5 13 19 13C18.89 13 18.79 13 18.68 13C18.62 13 18.56 13 18.5 13H17V11C17 9.62 16.5 8.44 15.54 7.46C14.56 6.5 13.38 6 12 6S9.44 6.5 8.46 7.46C7.5 8.44 7 9.62 7 11H6.5C5.53 11 4.71 11.34 4.03 12.03C3.34 12.71 3 13.53 3 14.5S3.34 16.29 4.03 17C4.71 17.66 5.53 18 6.5 18H13.09C13.04 18.33 13 18.66 13 19M17.75 19.43L16.16 17.84L15 19L17.75 22L22.5 17.25L21.34 15.84L17.75 19.43Z":"M19.8 22.6L17.15 20H6.5Q4.2 20 2.6 18.4T1 14.5Q1 12.58 2.19 11.08 3.38 9.57 5.25 9.15 5.33 8.95 5.4 8.76 5.5 8.57 5.55 8.35L1.4 4.2L2.8 2.8L21.2 21.2M6.5 18H15.15L7.1 9.95Q7.05 10.23 7.03 10.5 7 10.73 7 11H6.5Q5.05 11 4.03 12.03 3 13.05 3 14.5 3 15.95 4.03 17 5.05 18 6.5 18M11.13 14M21.6 18.75L20.15 17.35Q20.58 17 20.79 16.54 21 16.08 21 15.5 21 14.45 20.27 13.73 19.55 13 18.5 13H17V11Q17 8.93 15.54 7.46 14.08 6 12 6 11.33 6 10.7 6.16 10.07 6.33 9.5 6.68L8.05 5.23Q8.93 4.63 9.91 4.31 10.9 4 12 4 14.93 4 16.96 6.04 19 8.07 19 11 20.73 11.2 21.86 12.5 23 13.78 23 15.5 23 16.5 22.63 17.31 22.25 18.15 21.6 18.75M14.83 12.03Z"}></ha-svg-icon
+                ></span>
+                <span class="rtext"
+                  ><span class="rname">${e?"Linked to ProOS Connect":i?"Waiting for ProOS Connect":"Not linked"}</span
+                  ><span class="rline">${t.name||""}${t.box_id?q` · ${t.box_id}`:Y}${!e&&t.why?q` · ${t.why}`:Y}</span></span
+                >
+                <span class="chip ${e?"green":"amber"}">${e?"Linked":"Not Linked"}</span>
+              </div>
+              ${o?q`<div class="row">
+                    <span class="ricon ${"ended"===t.plan||"suspended"===t.plan?"red":"blue"}"
+                      ><ha-svg-icon .path=${"M18 22H6V16L10 12L6 8V2H18V8L14 12L18 16M8 7.5L12 11.5L16 7.5V4H8M12 12.5L8 16.5V20H16V16.5M14 18H10V17.2L12 15.2L14 17.2Z"}></ha-svg-icon
+                    ></span>
+                    <span class="rtext"
+                      ><span class="rname">${o}</span
+                      ><span class="rline"
+                        >${"trial"===t.plan&&r?`Ends ${r.toLocaleDateString(void 0,{day:"numeric",month:"long",year:"numeric"})} \xb7 ${n} ${1===n?"day":"days"} left`:"ended"===t.plan?"Remote access is closed. The home still works at home.":""}</span
+                      ></span
+                    >
+                  </div>`:Y}
+            </div>
+            <div class="head">Remote Access</div>
+            <div class="list">
+              <div class="row">
+                <span class="ricon ${"open"===s?"green":"amber"}"><ha-svg-icon .path=${"M17.9,17.39C17.64,16.59 16.89,16 16,16H15V13A1,1 0 0,0 14,12H8V10H10A1,1 0 0,0 11,9V7H13A2,2 0 0,0 15,5V4.59C17.93,5.77 20,8.64 20,12C20,14.08 19.2,15.97 17.9,17.39M11,19.93C7.05,19.44 4,16.08 4,12C4,11.38 4.08,10.78 4.21,10.21L9,15V16A2,2 0 0,0 11,18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"}></ha-svg-icon></span>
+                <span class="rtext"
+                  ><span class="rname">${"open"===s?"On":e?"Connecting…":"Off"}</span
+                  ><span class="rline wrap">${"open"===s&&a?a:e?"The line to ProOS Connect is opening.":"Opens once this home is linked."}</span></span
+                >
+                ${"open"===s&&a?q`<button class="btn small quiet" @click=${()=>this._copy(a)}>
+                      <ha-svg-icon .path=${"M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"}></ha-svg-icon> ${this._copied?"Copied":"Copy"}
+                    </button>`:Y}
+              </div>
+            </div>
+            <div class="foot">Read ${t.at?new Date(1e3*t.at).toLocaleTimeString():"—"} · refreshed every 20 seconds</div>`:Y}
+    </div>`}async _copy(t){try{await navigator.clipboard.writeText(t),this._copied=!0,window.setTimeout(()=>{this._copied=!1},2e3)}catch(t){}}_assist(){(0,tb.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}constructor(...t){super(...t),this.narrow=!1,this._copied=!1}}tz.styles=[tC,c`
+      .foot {
+        margin-top: 14px;
+        color: var(--secondary-text-color);
+        font-size: 13px;
+      }
+      .btn ha-svg-icon {
+        --mdc-icon-size: 16px;
+        margin-inline-end: 4px;
+      }
+    `],t([tu({attribute:!1})],tz.prototype,"hass",void 0),t([tu({type:Boolean})],tz.prototype,"narrow",void 0),t([tv()],tz.prototype,"_r",void 0),t([tv()],tz.prototype,"_err",void 0),t([tv()],tz.prototype,"_copied",void 0),tz=t([th("proos-connect")],tz);let tM=window.__proosKit["common/dom/fire_event"],tP=window.__proosKit["common/navigate"],tR=window.__proosKit["data/config_entries"],tL=window.__proosKit["data/device/device_registry"],tT=window.__proosKit["data/integration"],tD=window.__proosKit["util/brands-url"],tj=window.__proosKit["panels/config/devices/device-registry-detail/show-dialog-device-registry-detail"];class tI extends td{get _deviceId(){return decodeURIComponent(window.location.pathname.split("/proos-device/")[1]||"").replace(/\/.*$/,"")}willUpdate(){let t=this._deviceId;this.hass&&this._asked!==t&&this.hass.devices[t]&&(this._asked=t,this._load(t))}updated(){let t=this.hass?.devices[this._deviceId];t&&(document.title=`${t.name_by_user||t.name} – ProOS`)}async _load(t){let e=this.hass.devices[t],[i,s,a]=await Promise.all([(0,tR.getConfigEntries)(this.hass),this.hass.callWS({type:"config/entity_registry/list"}),this.hass.callWS({type:"history/history_during_period",start_time:new Date(Date.now()-1728e5).toISOString(),entity_ids:this._activityIds(t),minimal_response:!0,no_attributes:!0,significant_changes_only:!0}).catch(()=>({}))]),o=e.primary_config_entry||e.config_entries[0];this._entry=i.find(t=>t.entry_id===o),this._entry&&this.hass.loadBackendTranslation("title",[this._entry.domain]),this._disabled=s.filter(e=>e.device_id===t&&e.disabled_by).map(t=>({entity_id:t.entity_id,name:t.name||t.original_name||t.entity_id}));let r=t=>this._short(String(this.hass.states[t]?.attributes.friendly_name||t)),n=t=>t.charAt(0).toUpperCase()+t.slice(1).replace(/_/g," "),l=[];for(let[t,e]of Object.entries(a)){let i=[];for(let t=0;t<e.length;t++){let s=e[t],a=e[t+1],o=i[i.length-1];if("unavailable"===s.s&&a&&a.lu-s.lu<120&&o&&a.s===o.s){t++;continue}o&&o.s===s.s||i.push(s)}for(let e of i.slice(1))l.push({when:1e3*e.lu,name:r(t),state:n(e.s)})}l.sort((t,e)=>e.when-t.when),this._activity=l.slice(0,10)}_activityIds(t){let e=Object.values(this.hass.entities).filter(e=>e.device_id===t),i=e.filter(t=>!t.entity_category);return(i.length?i:e).map(t=>t.entity_id)}_short(t){let e=this.hass.devices[this._deviceId],i=e&&(e.name_by_user||e.name)||"";return i&&t.startsWith(i)&&t.length>i.length?t.slice(i.length).trim():t}_parts(){let t=this._deviceId;return Object.values(this.hass.entities).filter(e=>e.device_id===t&&this.hass.states[e.entity_id]).map(t=>{let e=this.hass.states[t.entity_id],i=t.entity_id.split(".")[0],s=t.entity_category?"diagnostic":["sensor","binary_sensor"].includes(i)?"sensors":"controls";return{id:t.entity_id,name:this._short(String(e.attributes.friendly_name||t.entity_id)),kind:i.replace("_"," "),state:this.hass.formatEntityState(e),on:["on","playing","open","home"].includes(e.state),group:s}}).sort((t,e)=>t.name.localeCompare(e.name))}render(){if(!this.hass)return Y;let t=this.hass.devices[this._deviceId];if(!t)return q`<div class="page"><a class="pill" href="/config/devices/dashboard">‹ Devices</a><h1>Device not found</h1></div>`;let e=this._parts(),s=t=>e.filter(e=>e.group===t),a=e.length>0&&e.filter(t=>"diagnostic"!==t.group).every(t=>"unavailable"===this.hass.states[t.id].state),o=this._entry?.domain,r=o?(0,tT.domainToName)(this.hass.localize,o):"",n=t.area_id?this.hass.areas[t.area_id]?.name:void 0,l=(t,e)=>{let i=s(t);return i.length&&("all"===this._filter||this._filter===t)?q`<div class="card">
+        <div class="chead"><span>${e}</span><span class="n">${i.length}</span></div>
+        ${i.map(t=>q`<a class="part" href="#" @click=${e=>this._more(e,t.id)}>
+            <span class="pt"><span class="pn">${t.name}</span><span class="pk">${t.kind}</span></span>
+            <span class="chip ${t.on?"green":""}">${t.state}</span>
+          </a>`)}
+      </div>`:Y},p=new Map;for(let t of this._activity){let e=new Date(t.when),i=new Date,s=new Date(Date.now()-864e5),a=e.toDateString()===i.toDateString()?"Today":e.toDateString()===s.toDateString()?"Yesterday":e.toLocaleDateString([],{weekday:"long"});p.set(a,[...p.get(a)||[],t])}return q`<div class="page">
+      <div class="top">
+        ${o?q`<a class="pill" href=${`/config/integrations/integration/${o}`}>‹ ${r}</a>`:q`<a class="pill" href="/config/devices/dashboard">‹ Devices</a>`}
+        <button class="assist" @click=${this._assist}>${this.hass.localize("ui.dialogs.voice_command.how_can_i_help")}</button>
+      </div>
+      <h1>${t.name_by_user||t.name}</h1>
+      <div class="info">
+        ${o?q`<span class="logo"><img alt="" src=${(0,tD.brandsUrl)({domain:o,type:"icon",darkOptimized:!0},this.hass.auth.data.hassUrl)} crossorigin="anonymous" referrerpolicy="no-referrer" /></span>`:Y}
+        <span class="who"><span class="mk">${[t.manufacturer,t.model].filter(Boolean).join(" ")}</span><span class="it">${r}${n?` \xb7 ${n}`:""}</span></span>
+        ${t.sw_version?q`<span class="fw"><span class="fl">Firmware</span><span class="fv">${t.sw_version}</span></span>`:Y}
+        <span class="grow"></span>
+        <span class="chip ${a?"red":"green"}">${a?"Unavailable":"Connected"}</span>
+        <button class="btn quiet small" @click=${this._editDevice}>${n?"Move Room":"Add to Room"}</button>
+        <button class="btn quiet small" @click=${this._editDevice}>Rename</button>
+        <button class="btn quiet small" @click=${()=>(0,tP.navigate)(`/config/devices/device/${t.id}`)}>Full Details</button>
+      </div>
+      <div class="filters">
+        ${[["all","All",e.length],["controls","Controls",s("controls").length],["sensors","Sensors",s("sensors").length],["diagnostic","Diagnostic",s("diagnostic").length],["off","Off",this._disabled.length]].map(([t,e,i])=>q`<button class="f ${this._filter===t?"on":""}" @click=${()=>this._filter=t}>${e}${"all"===t?Y:q` <span>${i}</span>`}</button>`)}
+      </div>
+      <div class="cols">
+        <div>
+          ${l("controls","Controls")} ${l("sensors","Sensors")} ${l("diagnostic","Diagnostic")}
+          ${"off"===this._filter?q`<div class="card">
+                <div class="chead"><span>Off</span><span class="n">${this._disabled.length}</span></div>
+                ${this._disabled.length?this._disabled.map(t=>q`<div class="part"><span class="pt"><span class="pn">${this._short(t.name)}</span><span class="pk">turned off</span></span></div>`):q`<div class="empty">Nothing is turned off.</div>`}
+              </div>`:Y}
+        </div>
+        <div>
+          <div class="card">
+            <div class="chead"><span>Activity</span><span class="live">● LIVE</span></div>
+            ${this._activity.length?[...p.entries()].map(([t,e])=>q`<div class="day">${t}</div>
+                    ${e.map(t=>q`<div class="act">
+                        <span class="pt"><span class="pn">${t.name}</span><span class="pk">${new Date(t.when).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</span></span>
+                        <span class="as">${t.state}</span>
+                      </div>`)}`):q`<div class="empty">Nothing in the last two days.</div>`}
+          </div>
+          <a class="card link" href=${`/config/devices/device/${t.id}`}>
+            <span class="pt"><span class="pn">Full Details</span><span class="pk plain">Every setting for this device</span></span>
+            <ha-svg-icon class="chev" .path=${i}></ha-svg-icon>
+          </a>
+        </div>
+      </div>
+    </div>`}_more(t,e){t.preventDefault(),(0,tM.fireEvent)(this,"hass-more-info",{entityId:e})}_editDevice(){let t=this.hass.devices[this._deviceId];t&&(0,tj.showDeviceRegistryDetailDialog)(this,{device:t,updateEntry:async e=>{await (0,tL.updateDeviceRegistryEntry)(this.hass.callWS,t.id,e)}})}_assist(){(0,tb.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}constructor(...t){super(...t),this.narrow=!1,this._filter="all",this._disabled=[],this._activity=[],this._asked=""}}tI.styles=[tC,c`
+      h1 {
+        margin: 14px 0 14px;
+      }
+      .info {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: var(--card-background-color);
+        border-radius: 18px;
+        padding: 16px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+      .logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: #23252c;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .logo img {
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+      }
+      .who,
+      .fw,
+      .pt {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .mk {
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .it,
+      .fl,
+      .pk {
+        font-size: 13px;
+        color: var(--secondary-text-color);
+      }
+      .fv {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .grow {
+        flex: 1;
+      }
+      .filters {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+      .f {
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 0;
+        background: #1c1d22;
+        color: var(--primary-text-color);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .f span {
+        color: var(--secondary-text-color);
+        font-weight: 400;
+      }
+      .f.on {
+        background: #fff;
+        color: #000;
+      }
+      .f.on span {
+        color: #555;
+      }
+      .card {
+        display: block;
+        background: var(--card-background-color);
+        border-radius: 18px;
+        padding: 14px 16px;
+        margin-bottom: 14px;
+      }
+      .card.link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .chead {
+        display: flex;
+        justify-content: space-between;
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .chead .n {
+        color: var(--secondary-text-color);
+        font-weight: 400;
+      }
+      .live {
+        color: #6fe3a0;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .part,
+      .act {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 0;
+        border-top: 1px solid #23242a;
+      }
+      .pn {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .pk {
+        text-transform: capitalize;
+      }
+      .pk.plain {
+        text-transform: none;
+      }
+      .as {
+        font-size: 14px;
+        color: var(--secondary-text-color);
+      }
+      .day {
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--secondary-text-color);
+      }
+    `],t([tu({attribute:!1})],tI.prototype,"hass",void 0),t([tu({type:Boolean})],tI.prototype,"narrow",void 0),t([tv()],tI.prototype,"_filter",void 0),t([tv()],tI.prototype,"_entry",void 0),t([tv()],tI.prototype,"_disabled",void 0),t([tv()],tI.prototype,"_activity",void 0),tI=t([th("proos-device")],tI);class tU extends td{updated(){document.title="ProOS Help – ProOS"}render(){if(!this.hass)return Y;let t=(new URLSearchParams(window.location.search).get("topic")||"").replace(/^\/(docs|integrations)\//,"").replace(/[#?].*$/,"").replace(/[/_-]+/g," ").trim();return q`<div class="page">
+      <h1>ProOS Help</h1>
+      ${t?q`<div class="sub">Topic: ${t}</div>`:Y}
+      <div class="card">
+        <p>Ask Assist about this. It knows this system and can explain or check it for you.</p>
+        <button @click=${this._assist}>Ask Assist</button>
+        <p class="small">For anything else, contact your ProOS installer.</p>
+      </div>
+      <a class="back" href="#" @click=${this._back}>‹ Back</a>
+    </div>`}_assist(){(0,tb.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}_back(t){t.preventDefault(),history.back()}constructor(...t){super(...t),this.narrow=!1}}tU.styles=c`
+    :host {
+      display: block;
+      height: 100%;
+      overflow-y: auto;
+      background: var(--primary-background-color);
+      color: var(--primary-text-color);
+    }
+    .page {
+      max-width: 760px;
+      padding: 40px 32px;
+    }
+    h1 {
+      font-size: 38px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+    .sub {
+      color: var(--secondary-text-color);
+      font-size: 16px;
+      margin-bottom: 20px;
+      text-transform: capitalize;
+    }
+    .card {
+      background: var(--card-background-color);
+      border-radius: 18px;
+      padding: 20px;
+      font-size: 16px;
+    }
+    button {
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 0;
+      background: #2139f0;
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .small {
+      color: var(--secondary-text-color);
+      font-size: 14px;
+    }
+    .back {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 9px 18px;
+      border-radius: 22px;
+      background: #1c1d22;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+  `,t([tu({attribute:!1})],tU.prototype,"hass",void 0),t([tu({type:Boolean})],tU.prototype,"narrow",void 0),tU=t([th("proos-help")],tU);let tN=window.__proosKit["data/image_upload"],tB=async(t,e,i)=>{let s=await fetch(`/api/proos/${e}`,{method:void 0===i?"GET":"POST",headers:{Authorization:`Bearer ${t.auth.data.access_token}`,"Content-Type":"application/json"},body:void 0===i?void 0:JSON.stringify(i)}),a={};try{a=await s.json()}catch(t){a={}}if(!s.ok)throw Error(a.error||`ProOS answered ${s.status}`);return a};class tW extends td{updated(t){this.instant&&t.has("_staged")&&this._staged&&!this._busy&&this._save();let e=`${this.kind}|${this.name}`;this.hass&&e!==this._openedFor&&(this._openedFor=e,this._opening())}get _shown(){return this._staged?this._staged.url:this.value||this._fallback}render(){let t=this._shown;return q`
+      <div class="lbl">Background</div>
+      <div
+        class="prev ${t?"has":""}"
+        style=${t?`background-image:url('${t}')`:""}
+      >
+        ${t?Y:q`<span class="none">No image</span>`}
+        ${this._making?q`<div class="making">Creating your picture…</div>`:Y}
+      </div>
+      <div class="gen">
+        <input
+          .value=${this._words}
+          placeholder="Describe or search anything — e.g. Aston Martin at night, misty forest"
+          autocomplete="off"
+          @keydown=${t=>{"Enter"===t.key&&this._find()}}
+          @input=${t=>{this._words=t.target.value}}
+        />
+        <button
+          class="find"
+          ?disabled=${this._finding}
+          @click=${this._find}
+        >
+          ${this._finding?"Finding…":"Find"}
+        </button>
+      </div>
+      <div class="note">${this._note}</div>
+      <div class="acts">
+        <button class="own" @click=${this._useMyOwn}>Use My Own</button>
+        <button
+          class="rm"
+          style=${(this._staged?this._staged.url:this.value)?"":"visibility:hidden"}
+          @click=${this._remove}
+        >
+          Remove
+        </button>
+        <span class="or">or pick a style below</span>
+      </div>
+      <div class="row">
+        ${this._tiles.map(t=>q`<button
+              class="tile ${t.made?"made":""}"
+              style="background-image:url('${t.thumb}')"
+              @click=${()=>this._pick(t)}
+            >
+              ${t.label?q`<span>${t.label}</span>`:Y}
+            </button>`)}
+      </div>
+      <div class="save" style=${this.instant?"display:none":""}>
+        <button
+          class="p"
+          ?disabled=${this._busy||!this._staged}
+          @click=${this._save}
+        >
+          ${this._busy?"Saving…":"Save"}
+        </button>
+        <button ?disabled=${!this._staged} @click=${this._cancel}>Cancel</button>
+      </div>
+    `}async _opening(){try{let t="scene"===this.kind?"scenes/art/styles":"rooms/art/styles",e=await tB(this.hass,`${t}?name=${encodeURIComponent(this.name||"")}`);if(this._tiles=this._openingTiles(e),"scene"===this.kind)this._fallback=e.styles&&e.styles[0]||null;else if("area"===this.kind)try{let t=await tB(this.hass,"rooms/photos"),e=String(this.name||"").toLowerCase().replace(/[^a-z0-9 ]+/g," "),i=null;for(let s of t.catalog||[])for(let t of s.keywords||[])!i&&t&&e.includes(t)&&(i=s.url);this._fallback=i||t.default||null}catch(t){this._fallback=null}!1===e.can_generate&&(this._note="No image key set — Find will show pictures and a matched style.")}catch(t){this._tiles=[],this._note="Core did not answer."}}_openingTiles(t){let e=(Array.isArray(t&&t.in_use)?t.in_use:[]).filter(t=>t&&t.url).slice(0,12),i={};e.forEach(t=>{i[String(t.url).split("?")[0]]=1});let s=(t&&t.styles||[]).filter(t=>!i[String(t).split("?")[0]]);return[...e.map(t=>{let e;return{thumb:String((e=t.thumb||t.url)||"").startsWith("/photo/")?`/api/proos${e}`:String(e||""),url:t.url}}),...s.map(t=>({thumb:t,url:t}))]}async _find(){let t=this._words.trim();if(!t){this._note="Type what you are looking for first — anything: a room, a view, a car.";return}let e=++this._tok;this._picked=!1,this._make(t,e),this._finding=!0;try{let i=await tB(this.hass,`photos/search?q=${encodeURIComponent(t)}`);if(e!==this._tok)return;let s=this._tiles.filter(t=>t.made),a=(i.photos||[]).map(t=>({thumb:t.thumb||t.url,url:t.url})),o=this._openingTiles({in_use:i.in_use||[],styles:[]}),r={};this._tiles=[...s,...a,...o].filter(t=>{let e=String(t.url).split("?")[0];return!r[e]&&(r[e]=1,!0)}),s.length||(this._note=a.length?"Tap one, then Save — or wait for the picture being created for you.":"Your picture is being created.")}catch(t){this._note=t.message}this._finding=!1}async _make(t,e){this._making=!0;try{let i,s=await tB(this.hass,"scene"===this.kind?"scenes/art":"rooms/art",{name:this.name||t,describe:t});if(e!==this._tok)return;let a=null;if(s.b64){let t=atob(s.b64),e=new Uint8Array(t.length);for(let i=0;i<t.length;i++)e[i]=t.charCodeAt(i);i=new Blob([e],{type:"image/png"});let o=URL.createObjectURL(i);a={thumb:o,url:o,made:!0,label:"Created for You"}}else s.url&&(a={thumb:s.url,url:s.url,made:!0,label:"Matched Style"});if(!a){this._note="Couldn't create a picture this time — pick one below, or try other words.";return}a.blob=i,this._tiles=[a,...this._tiles.filter(t=>!t.made)],this._picked||(this._staged={url:a.url,blob:i},this._note=s.b64?"Created for you — press Save to apply it.":"No image key — applied a matched style. Press Save to keep it.")}catch(t){e===this._tok&&(this._note="Couldn't create a picture this time — pick one below, or try other words.")}finally{e===this._tok&&(this._making=!1)}}_pick(t){this._picked=!0,this._staged={url:t.url,blob:t.blob},this._note=t.made?"Created for you — press Save to apply it.":"Press Save to keep it."}_useMyOwn(){let t=document.createElement("input");t.type="file",t.accept="image/*",t.onchange=()=>{let e=t.files?.[0];e&&(this._picked=!0,this._staged={url:URL.createObjectURL(e),blob:e},this._note="Your own picture — press Save to keep it.")},t.click()}_remove(){this._picked=!0,this._staged={url:null},this._note="Press Save to remove the picture."}_cancel(){this._staged=null,this._note=""}async _save(){let t=this._staged;if(t){this._busy=!0;try{let e=null;if(t.url){let i=t.blob||await (await fetch(t.url)).blob(),s=new File([i],`${this.name||this.kind}.jpg`,{type:i.type||"image/jpeg"}),a=await (0,tN.createImage)(this.hass.fetchWithAuth,this.hass.localize,s);e=`${tN.URL_PREFIX}${a.id}/original`}this.value=e,this._staged=null,this._note=this.instant?e?"Press Save to keep it.":"Press Save to remove the picture.":e?"Saved.":"Picture removed.",(0,tM.fireEvent)(this,"change"),(0,tM.fireEvent)(this,"value-changed",{value:e})}catch(t){this._note=`Couldn't keep that picture: ${t.message}`}this._busy=!1}}constructor(...t){super(...t),this.kind="area",this.name="",this.value=null,this.instant=!1,this._fallback=null,this._staged=null,this._words="",this._tiles=[],this._making=!1,this._finding=!1,this._note="",this._busy=!1,this._tok=0,this._picked=!1,this._openedFor=""}}tW.styles=c`
+    :host {
+      display: block;
+    }
+    .lbl {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #8c909b;
+      margin: 0 0 8px;
+    }
+    .prev {
+      position: relative;
+      height: 150px;
+      border-radius: 12px;
+      background: #1a1b21 center / cover no-repeat;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .none {
+      color: #8c909b;
+      font-size: 13px;
+    }
+    /* 1.0's .ps-making: the whole preview says it is coming */
+    .making {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: inherit;
+      animation: psPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes psPulse {
+      0%,
+      100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.6;
+      }
+    }
+    .gen {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      box-sizing: border-box;
+      background: #1a1b21;
+      border: 1px solid #2a2c33;
+      border-radius: 12px;
+      height: 48px;
+      padding: 0 14px;
+      color: #fff;
+      font: 14px inherit;
+      font-family: inherit;
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 0 16px;
+      height: 44px;
+      font: 600 14px inherit;
+      font-family: inherit;
+      background: #1a1b21;
+      color: #fff;
+      cursor: pointer;
+    }
+    button.find,
+    button.p {
+      background: #4d63ff;
+      height: 48px;
+      padding: 0 20px;
+    }
+    button[disabled] {
+      opacity: 0.6;
+    }
+    /* 1.0's .ra-note: its line is always there, so nothing below it moves */
+    .note {
+      color: #8c909b;
+      font-size: 12px;
+      margin-top: 7px;
+      min-height: 17px;
+      line-height: 1.4;
+    }
+    .acts {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    button.own {
+      flex: 1;
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      background: #1e1f25;
+    }
+    button.rm {
+      background: transparent;
+      color: #ff8a70;
+    }
+    .or {
+      color: #8c909b;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    /* 1.0's .ra-styles / .ra-style: three across, 16:10 */
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+      min-height: 60px;
+    }
+    .tile {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      padding: 0;
+      border-radius: 10px;
+      background: #1a1b21 center / cover no-repeat;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .tile.made {
+      outline: 2px solid #4d63ff;
+    }
+    .tile span {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+    .save {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .save button {
+      flex: 1;
+    }
+  `,t([tu({attribute:!1})],tW.prototype,"hass",void 0),t([tu()],tW.prototype,"kind",void 0),t([tu()],tW.prototype,"name",void 0),t([tu()],tW.prototype,"value",void 0),t([tu({type:Boolean})],tW.prototype,"instant",void 0),t([tv()],tW.prototype,"_fallback",void 0),t([tv()],tW.prototype,"_staged",void 0),t([tv()],tW.prototype,"_words",void 0),t([tv()],tW.prototype,"_tiles",void 0),t([tv()],tW.prototype,"_making",void 0),t([tv()],tW.prototype,"_finding",void 0),t([tv()],tW.prototype,"_note",void 0),t([tv()],tW.prototype,"_busy",void 0),tW=t([th("proos-picture-field")],tW)})();
