@@ -44,7 +44,7 @@ import time
 
 # Bumped ONLY when the integration's own code below changes — a Core
 # update that leaves the door alone must not ask for a restart.
-DOOR_BUILD = "2.0.16"
+DOOR_BUILD = "2.0.17"
 # CORE 2.0 (register 2087): the integration Core 2.0 writes is the door alone. Each part the 1.0 door also carried comes
 # back with its own feature, by adding its name here, with Dave's yes:
 #   "sensor" rooms' states as entities (rooms/activities) · "conversation" + "llm_tools" ProOS Assist (Assist) ·

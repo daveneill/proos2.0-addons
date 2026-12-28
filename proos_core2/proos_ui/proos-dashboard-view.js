@@ -3,8 +3,9 @@
    1.0's Homeowner View brought across (pro.html, registers 1418 / 1491 / 1492):
    - the homeowner's page is drawn at THIS screen's own size and scaled to fit the width and the height left, centred
      ("an iPad on an iPad and a mobile on a mobile");
-   - held in a box with rounded corners and a thin line round it; a live picture — nothing in it can be tapped (1492);
-   - the page's own back button is not shown inside it; above it, only Pro's back pill.
+   - held in a box with rounded corners and a thin line round it; above it, only Pro's back pill.
+   2203c (Dave 09:40 "I would prefer it be a usable dashboard"): unlike 1.0's still picture (1492), it can be tapped and
+   used, with its own back button.
    Delivered by Core (/proos_ui), shown by the platform's own custom page (panel_custom, registered by the door). */
 (function () {
   if (customElements.get("proos-dashboard-view")) return;
@@ -27,21 +28,20 @@
           .back svg { width: 20px; height: 20px; }
           .box { position: relative; overflow: hidden; margin: 0 auto; border-radius: 18px;
             box-shadow: 0 0 0 1px var(--divider-color, rgba(255,255,255,0.12));
-            background: var(--primary-background-color, #0b0c10); pointer-events: none; }
+            background: var(--primary-background-color, #0b0c10); }
           iframe { position: absolute; left: 0; top: 0; display: block; border: 0;
             background: var(--primary-background-color, #0b0c10); transform-origin: top left; }
           @media (max-width: 700px) { :host { padding: 14px 18px 40px; } }
         </style>
         <div class="head"><button class="back" type="button" aria-label="Back to Home">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>Home</button></div>
-        <div class="box"><iframe title="Homeowner Dashboard" tabindex="-1"></iframe></div>`;
+        <div class="box"><iframe title="Homeowner Dashboard"></iframe></div>`;
       this._box = root.querySelector(".box");
       this._frame = root.querySelector("iframe");
       root.querySelector(".back").addEventListener("click", () => {
         history.pushState(null, "", "/");
         window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
       });
-      this._frame.addEventListener("load", () => this._still());
     }
 
     connectedCallback() {
@@ -62,19 +62,6 @@
     set narrow(_v) {}
     set route(_v) {}
     set panel(_v) {}
-
-    // 1.0's 1491 still(): the page's own back button is not shown inside the picture
-    _still() {
-      try {
-        const d = this._frame.contentDocument;
-        if (d && d.head && !d.getElementById("px-still")) {
-          const s = d.createElement("style");
-          s.id = "px-still";
-          s.textContent = ".nx-back{display:none!important}";
-          d.head.appendChild(s);
-        }
-      } catch (_e) { /* not readable: leave it */ }
-    }
 
     // 1.0's 1491/1492 fit(): this screen's size, scaled to the width and the height left
     _fit() {
