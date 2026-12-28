@@ -15086,6 +15086,33 @@ def _engine2_main(cfg):
                         except Exception as _lx:                 # noqa: BLE001
                             print(f"  first run · attempt {n} failed: {_lx}", flush=True)
                 threading.Thread(target=_setup_loop, name="first-run-2", daemon=True).start()
+        # 2204b: a box always keeps an installer — in 2.0's start-up (2204 put it in 1.0's, which 2.0 does not run).
+        # Tried until the platform answers; the result is written where it can be read without a sign-in
+        # (/local/proos_installer_check.json — a result only, never a name or password).
+        if provision and users:
+            def _installer_loop():
+                for _n in range(20):
+                    time.sleep(20 if _n == 0 else 30)
+                    try:
+                        _ki = users.keep_an_installer(_ws_call, provision.installer_user_id())
+                    except Exception as _ke:                     # noqa: BLE001
+                        _ki = {"error": str(_ke)[:200]}
+                    _rec = {"core": CORE_VERSION, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "attempt": _n + 1,
+                            "result": ("restored" if _ki.get("restored") else "ok" if _ki.get("ok") else "error"),
+                            "error": _ki.get("error")}
+                    print(f"  installer check · {_rec}", flush=True)
+                    try:
+                        _www = os.path.join("/homeassistant" if os.path.isdir("/homeassistant") else "/config", "www")
+                        os.makedirs(_www, exist_ok=True)
+                        _tmp = os.path.join(_www, ".proos_installer_check.json")
+                        with open(_tmp, "w", encoding="utf-8") as _fh:
+                            json.dump(_rec, _fh)
+                        os.replace(_tmp, os.path.join(_www, "proos_installer_check.json"))
+                    except Exception:                            # noqa: BLE001
+                        pass
+                    if not _ki.get("error"):
+                        return
+            threading.Thread(target=_installer_loop, name="installer-check", daemon=True).start()
         try:
             from proos import firstboot2 as _fb2
             # 2149: on ProOS's own system the platform runs ProOS's own image, its screens built in — nothing to put in
@@ -15685,16 +15712,6 @@ def main():
                     print(f"  auto-onboard \u00b7 FAILED: {_ob}")
             except Exception as _oe:
                 print(f"  auto-onboard skipped: {_oe}")
-            # 2204: a box always keeps an installer (Dave 29 Dec 07:43)
-            try:
-                if users:
-                    _ki = users.keep_an_installer(_ws_call, provision.installer_user_id())
-                    if _ki.get("restored"):
-                        print(f"  installer · none left: the box's Installer account is Installer again ({_ki['restored']})")
-                    elif _ki.get("error"):
-                        print(f"  installer · check failed: {_ki['error']}")
-            except Exception as _ke:
-                print(f"  installer check skipped: {_ke}")
             try:
                 provision.ensure_dashboard_helper(ws_call=_ws_call)
             except Exception:

@@ -466,5 +466,9 @@ check(_last and _ul[1]["group_ids"] == ["system-admin"], "2204 · the last insta
 _ul.append({"id": "inst2", "group_ids": ["system-admin"], "is_active": True})
 _ws, _c = _mkws(_ul); _r = _u2204.set_role(_ws, "inst", "homeowner", caller_id="inst2")
 check(_r.get("admin") is False and _ul[1]["group_ids"] == ["system-users"], "2204 · with another installer, an installer can still be made a Homeowner")
+_srv2204 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
+_e2 = _srv2204[_srv2204.index("def _engine2_main("):]
+_e2 = _e2[:_e2.index("\ndef ", 10)]
+check("users.keep_an_installer(" in _e2 and "proos_installer_check.json" in _e2, "2204b · the installer check runs in 2.0's own start-up and writes its result where it can be read")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
