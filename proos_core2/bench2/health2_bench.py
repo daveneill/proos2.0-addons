@@ -526,5 +526,12 @@ check("/proos_ui/menu.json" in _pg2205, "2205b · ProOS's own pages (Areas' tabs
 # 2207 (Dave 29 Dec 13:19, real iPhone simulator): ProOS's own pages clear the phone's top edge like every other page
 check(_pg2205.count("safe-area-inset-top") >= 10, "2207 · ProOS's own pages (Areas, Assist, Connect…) put the page head below the phone's top edge (safe area), level with every other page")
 check("proos-assist-own-bar" in _pg2205, "2207 · Assist's own page hides the floating Ask bar while it is open (one ask bar, not two)")
+# 2207c: the shipped screens carry the sideways-phone rules (checked in the screens' bundle when it is in this tree)
+import glob as _g
+_ap = [f for f in _g.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "p2", "fe", "hass_frontend", "frontend_latest", "app.*.js"))]
+if _ap:
+    _apj = open(_ap[0]).read()
+    check("proos-safe-l" in _apj, "2207c · a phone held sideways: every page starts right of the camera side once (names and lists line up)")
+    check("duo-bottom" in _apj, "2207c · the closed Duo held sideways: the bar's tabs spread above the camera at its foot (1.0's 1506f)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
