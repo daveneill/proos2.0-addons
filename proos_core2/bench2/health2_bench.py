@@ -570,5 +570,6 @@ _pg=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","proos_ui"
 check("proos-home" in _pg and "Rooms Lit" in _pg, "2217 · Core delivers the Home page")
 check("--r-ph-room-hero-h: 200px" in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","proos_ui","proos-rules.css")).read() and _pg.count("r-ph-room-hero-h")>=2,
       "2218 · a room's and Home's picture on a phone are 1.0's phone height (200), from the rulebook")
+check("min-height:calc(100% + 1px)" in _pg.replace(" ","").replace("calc(100%+1px)","calc(100% + 1px)") or "calc(100% + 1px)" in _pg, "2219 · every ProOS page keeps a swipe to itself (never drags the whole app on a short page)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

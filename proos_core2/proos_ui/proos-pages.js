@@ -410,6 +410,10 @@
   .page {
     padding: 22px 32px 40px;
     box-sizing: border-box;
+    /* 2219 (Dave 29 Dec 22:26, Home on his closed Duo: "the entire screen moves up and down including the side menu"):
+       a page shorter than the screen gave the phone nothing of its own to scroll, so a swipe dragged the whole app,
+       menu and all. One pixel more than the page's own height keeps every swipe in the page. */
+    min-height: calc(100% + 1px);
   }
   a {
     color: inherit;
