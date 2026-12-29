@@ -382,7 +382,6 @@
       /* register 2085: the round + carries no words (read on the box: "Add Room" wrapped inside the circle) */
       font-size: 0 !important;
       gap: 0 !important;
-      box-shadow: 0 6px 20px rgba(33, 57, 240, 0.35);
     }
   }
 
