@@ -15042,6 +15042,26 @@ class _Door2Handler(Handler):
 def _engine2_main(cfg):
     port = int(cfg.get("port", 8770))
     print(f"  CORE 2.0 · engine only · on: {', '.join(ENGINE_2_ON) or 'nothing'} · 1.0's start-up does not run")
+    # 2229 (Dave 30 Dec 07:42: AV Setup "found no AV devices" with a TV, Apple TV and Shield in the Family Room): 1.0's
+    # start-up synced ProOS's integration catalog; 2.0's engine start never did, so the box had no catalog (v0) and an
+    # installer was shown no device at all (visibility.py: certified always, others only if published). Synced here,
+    # tried again every minute until it lands, then daily.
+    if catalog:
+        def _catalog_keep():
+            ok = False
+            while True:
+                try:
+                    c2 = catalog.sync()
+                    if c2.get("synced") and not ok:
+                        print(f"  catalog · v{c2.get('version','?')} ({len(c2.get('integrations',{}))} integrations)", flush=True)
+                    elif not c2.get("synced"):
+                        print(f"  catalog · not synced: {c2.get('sync_error','')[:160]}", flush=True)
+                    ok = bool(c2.get("synced"))
+                except Exception as _ce:                                    # noqa: BLE001
+                    ok = False
+                    print(f"  catalog · sync failed: {_ce}", flush=True)
+                time.sleep(86400 if ok else 60)
+        threading.Thread(target=_catalog_keep, name="catalog-keep", daemon=True).start()
     _fb_restart = []          # 2131: what the platform's next start must load (screens, theme, door, drivers)
     if "firstboot" in ENGINE_2_ON:
         # 2131: a new box sets itself up — 1.0's provisioning unchanged (272-273, 449, 942), then 2.0's own screens.
@@ -15960,23 +15980,7 @@ def main():
             _cat = catalog.sync()
             print(f"  catalog \u00b7 v{_cat.get('version','?')} ({len(_cat.get('integrations',{}))} integrations, synced={_cat.get('synced')})")
         except Exception as _e:
-            _cat = {}
             print(f"  catalog sync skipped: {_e}")
-        # 2229 (Dave 30 Dec 07:42: AV Setup "found no AV devices" with a TV, Apple TV and Shield in the room): the one sync at
-        # start failed on the Pi (catalog v0, stale) and was never tried again, so every integration was withheld from an
-        # installer (visibility.py: certified always, others only if published). Tried again until it lands, then daily.
-        def _catalog_keep(first_ok):
-            ok = first_ok
-            while True:
-                time.sleep(60 if not ok else 86400)
-                try:
-                    c2 = catalog.sync()
-                    if c2.get("synced") and not ok:
-                        print(f"  catalog \u00b7 v{c2.get('version','?')} ({len(c2.get('integrations',{}))} integrations) — synced on retry", flush=True)
-                    ok = bool(c2.get("synced"))
-                except Exception:                                           # noqa: BLE001
-                    ok = False
-        threading.Thread(target=_catalog_keep, args=(bool(_cat.get("synced")),), name="catalog-keep", daemon=True).start()
     if users:
         try:
             _chk = users.manage_check(_ws_call)
