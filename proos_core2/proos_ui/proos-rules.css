@@ -45,3 +45,9 @@
   --r-sh-title-lh: 29px;
   --r-sh-btn-top: 27px;
 }
+:root {
+  /* the page's round/square buttons (•••, refresh, search): glass, corners */
+  --r-btn-r: 12px;
+  --r-btn-bg: rgba(255, 255, 255, 0.08);
+  --r-ph-btn-r: 21px;
+}
