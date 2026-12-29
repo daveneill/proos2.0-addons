@@ -589,5 +589,13 @@ check("proos-channels" in _pg and "remove_list" in _pg and "undo_remove" in _pg 
 check("proos-tiles" in _pg and "apps/art/list" in _pg, "2228 · Core delivers Dashboard › App Tiles (1.0's read-only view of Connect's tiles)")
 _srv2229 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
 check('name="catalog-keep"' in _srv2229[_srv2229.index("def _engine2_main"):] and "time.sleep(86400 if ok else 60)" in _srv2229, "2229 · 2.0's engine start syncs the integration catalog (1.0's start-up did) and keeps trying until it lands (a failed first sync no longer hides every device from an installer)")
+from proos import visibility as _vz2230, catalog as _cz2230
+_doc2230 = {"integrations": {"samsungtv_smart": {"tier": "certified"}, "sonos": {"tier": "native"}, "bad": {"tier": "hidden"}}}
+_g2230 = _vz2230.gate_from_catalog(_doc2230, [], ["zha"])
+check(_g2230("samsungtv_smart") and _g2230("sonos") and _g2230("hue") and not _g2230("bad") and not _g2230("zha"),
+      "2230 · B: an installer sees every integration but the Hidden tier and what a Tech unpublished")
+check([_cz2230.band(_doc2230, d) for d in ("samsungtv_smart", "sonos", "hue", "bad")] == ["certified", "known", "other", "hidden"],
+      "2230 · three bands: Certified, Known (in ProOS's list), Other; Hidden never shown")
+check("proos2.0-addons" in _cz2230.DEFAULT_URL, "2230 · 2.0 reads its own catalog (the 2.0 repository)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

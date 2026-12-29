@@ -20,7 +20,8 @@ import urllib.request
 _LOG = logging.getLogger("proos.catalog")
 
 CACHE = os.path.join(os.environ.get("PROOS_DATA_DIR", "/data"), "integration_catalog.json")
-DEFAULT_URL = ("https://raw.githubusercontent.com/daveneill/proos-addons/"
+# 2230 (Dave 30 Dec 08:30: "2.0 its own copy as remember plan is to not have 1.0 eventually"): 2.0's own catalog
+DEFAULT_URL = ("https://raw.githubusercontent.com/daveneill/proos2.0-addons/"
                "main/proos-integration-catalog.json")
 
 
@@ -103,3 +104,43 @@ def save_published(domains) -> list:
     except Exception as exc:
         _LOG.warning("published save failed: %s", exc)
         return load_published()
+
+
+# ── 2230 (Dave 30 Dec 08:33 "B - with 3 bands"): 2.0 SHOWS every integration to an installer, in three bands —
+# Certified (supported), Known (the platform integrations ProOS's catalog lists as native), Other (everything else,
+# not supported). A Tech hides one on a box by UNPUBLISHING it; the catalog's Hidden tier is never shown. This list
+# holds the domains a Tech has unpublished on this box (the 1.0 published list above is kept, unread by 2.0's gate).
+UNPUB = os.path.join(os.environ.get("PROOS_DATA_DIR", "/data"), "catalog_unpublished.json")
+
+
+def load_unpublished() -> list:
+    try:
+        with open(UNPUB, encoding="utf-8") as fh:
+            d = json.load(fh)
+        return sorted({str(x) for x in d}) if isinstance(d, list) else []
+    except Exception:
+        return []
+
+
+def save_unpublished(domains) -> list:
+    try:
+        clean = sorted({str(x) for x in domains}) if isinstance(domains, list) else []
+        os.makedirs(os.path.dirname(UNPUB), exist_ok=True)
+        with open(UNPUB, "w", encoding="utf-8") as fh:
+            json.dump(clean, fh)
+        return clean
+    except Exception as exc:
+        _LOG.warning("unpublished save failed: %s", exc)
+        return load_unpublished()
+
+
+def band(doc: dict, domain: str) -> str:
+    """certified | known | other | hidden — the 2.0 band of one integration."""
+    t = (((doc or {}).get("integrations") or {}).get(domain) or {}).get("tier", "").lower()
+    if t == "certified":
+        return "certified"
+    if t == "hidden":
+        return "hidden"
+    if t:
+        return "known"
+    return "other"

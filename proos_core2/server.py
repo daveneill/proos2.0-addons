@@ -543,7 +543,8 @@ def _installer_gate():
         return lambda dom: False
     doc = catalog.load() if catalog else {}
     pub = catalog.load_published() if catalog else []
-    return _visibility.gate_from_catalog(doc, pub)
+    unpub = catalog.load_unpublished() if catalog and hasattr(catalog, "load_unpublished") else None
+    return _visibility.gate_from_catalog(doc, pub, unpub)   # 2230: 2.0 — every integration but the unpublished
 
 
 def _platform_resolver():
@@ -10021,9 +10022,13 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:  # noqa: BLE001
                     pass
                 _cat = dict(_cat); _cat["last_sync"] = dict(catalog.LAST) if catalog and hasattr(catalog, "LAST") else {"error": "catalog module not loaded"}
+                _cat["model"] = "show_all"                                   # 2230: three bands, unpublish hides
+                _cat["unpublished"] = catalog.load_unpublished() if catalog else []
                 return self._send(200, _cat)
             if parts == ["catalog", "published"]:
                 return self._send(200, catalog.load_published() if catalog else [])
+            if parts == ["catalog", "unpublished"]:
+                return self._send(200, catalog.load_unpublished() if catalog else [])
             if parts == ["assist", "memory"]:
                 # WHAT PRO ASSIST REMEMBERS (register 428). Your own, always.
                 # Somebody else's — a homeowner's, for the installer who is
@@ -14543,6 +14548,11 @@ class Handler(BaseHTTPRequestHandler):
                 if not (catalog and users and u and (users.is_tech(u.get("id")) or u.get("is_owner"))):
                     return self._send(403, {"error": "tech access required"})
                 return self._send(200, catalog.save_published(self._body() or []))
+            if parts == ["catalog", "unpublished"]:
+                u = getattr(self, "_user", None)
+                if not (catalog and users and u and (users.is_tech(u.get("id")) or u.get("is_owner"))):
+                    return self._send(403, {"error": "tech access required"})
+                return self._send(200, catalog.save_unpublished(self._body() or []))
             return self._send(404, {"error": "not found"})
         except MaAuthFailed as e:
             return self._send(401, {"error": str(e)})

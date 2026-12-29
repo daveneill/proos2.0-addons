@@ -30,12 +30,14 @@ import copy
 _MEMBER_LISTS = ("sources", "audio", "speakers")
 
 
-def gate_from_catalog(catalog_doc: dict, published) -> "callable":
+def gate_from_catalog(catalog_doc: dict, published, unpublished=None) -> "callable":
     """Build is_visible(domain) from Core's catalog and the published list —
     the same rule Pro's _catVisible applies on the Integrations page:
     certified → always; hidden → never; anything else → only if published."""
     tiers = ((catalog_doc or {}).get("integrations") or {})
     pub = set(published or [])
+
+    unpub = None if unpublished is None else set(unpublished)
 
     def is_visible(dom) -> bool:
         if not dom:
@@ -45,6 +47,8 @@ def gate_from_catalog(catalog_doc: dict, published) -> "callable":
             return True
         if t == "hidden":
             return False
+        if unpub is not None:            # 2230: 2.0 shows everything a Tech has not unpublished
+            return dom not in unpub
         return dom in pub
     return is_visible
 
