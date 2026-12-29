@@ -58,4 +58,5 @@
   --r-home-tile-h: 150px;      /* the Home tile only (1.0's height) */
   --r-ph-home-tile-h: 112px;
   --r-room-hero-h: 230px;
+  --r-ph-room-hero-h: 200px;   /* a room's / Home's picture on a phone (1.0's, 2218) */
 }

@@ -568,5 +568,7 @@ if _ap:
     check('"proos-home"' in _apall and '"data/repairs"' in _apall, "2217 · the Home panel opens ProOS's own Home (1.0's), and the kit carries what it reads")
 _pg=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","proos_ui","proos-pages.js")).read()
 check("proos-home" in _pg and "Rooms Lit" in _pg, "2217 · Core delivers the Home page")
+check("--r-ph-room-hero-h: 200px" in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","proos_ui","proos-rules.css")).read() and _pg.count("r-ph-room-hero-h")>=2,
+      "2218 · a room's and Home's picture on a phone are 1.0's phone height (200), from the rulebook")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
