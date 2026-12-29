@@ -571,5 +571,8 @@ check("proos-home" in _pg and "Rooms Lit" in _pg, "2217 · Core delivers the Hom
 check("--r-ph-room-hero-h: 200px" in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","proos_ui","proos-rules.css")).read() and _pg.count("r-ph-room-hero-h")>=2,
       "2218 · a room's and Home's picture on a phone are 1.0's phone height (200), from the rulebook")
 check("min-height:calc(100% + 1px)" in _pg.replace(" ","").replace("calc(100%+1px)","calc(100% + 1px)") or "calc(100% + 1px)" in _pg, "2219 · every ProOS page keeps a swipe to itself (never drags the whole app on a short page)")
+if _ap:
+    _all2220="".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "*.js")))
+    check("pro-htabs" not in _all2220, "2220 · Maintenance shows the one shared tab row only (its own second row is gone)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
