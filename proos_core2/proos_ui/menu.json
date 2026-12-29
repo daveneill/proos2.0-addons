@@ -76,8 +76,7 @@
           "href": "/config/proos-channels",
           "match": [
             "/config/proos-channels"
-          ],
-          "hide": true
+          ]
         },
         {
           "label": "App Tiles",
@@ -88,8 +87,7 @@
           "tiers": [
             "developer",
             "tech"
-          ],
-          "hide": true
+          ]
         }
       ]
     },

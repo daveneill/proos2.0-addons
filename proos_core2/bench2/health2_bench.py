@@ -585,5 +585,7 @@ if _ap:
     check('"proos-screens"' in "".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "*.js"))), "2224 · the screens give Dashboard › Screens its address")
 check("auth.data.access_token" not in _pg and _pg.count("fetchWithAuth") >= 6, "2225 · ProOS's pages reach Core through the platform's own fetch, which renews an expired sign-in (no stale token)")
 check("proos-dash-rooms" in _pg and "Dashboard Icons" in _pg and "shortcuts/" in _pg and "nxview=" in _pg, "2226 · Core delivers Dashboard › Rooms (1.0's Homeowner View, Dashboard Icons, App Shortcuts, Channels)")
+check("proos-channels" in _pg and "remove_list" in _pg and "undo_remove" in _pg and "/confirm" in _pg, "2227 · Core delivers Dashboard › Channels (1.0's Channel Lists: lists, To Check, Send, Confirm, Used By, delete + undo)")
+check("proos-tiles" in _pg and "apps/art/list" in _pg, "2228 · Core delivers Dashboard › App Tiles (1.0's read-only view of Connect's tiles)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
