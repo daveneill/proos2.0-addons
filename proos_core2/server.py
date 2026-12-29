@@ -15167,6 +15167,14 @@ def _engine2_main(cfg):
                         print(f"  core update · pass failed: {_cue}", flush=True)
                     time.sleep(900)
             threading.Thread(target=_coreupd_loop, name="core-update", daemon=True).start()
+
+            # 2215: the platform's apps come in with a ProOS Core update — the first start of each new Core version
+            # updates every other app with a newer version waiting (Dave 29 Dec 19:13).
+            def _appupd_once():
+                from proos import appupdates as _au
+                time.sleep(240)
+                print(f"  app updates · {_au.check()}", flush=True)
+            threading.Thread(target=_appupd_once, name="app-updates", daemon=True).start()
             if _fe.get("installed"):
                 print(f"  screens · Pro 2.0 build {_fe['shipped']} installed (was {_fe.get('installed_before') or 'none'})")
                 _fb_restart.append("screens")

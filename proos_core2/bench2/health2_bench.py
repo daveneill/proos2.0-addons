@@ -546,5 +546,19 @@ if _ap:
     check('"developer"===' in _apj.replace(" ", "") or "===\"developer\"" in _apj.replace(" ", ""), "2213 · a page Core's list keeps from a login is refused, not only left off the menu (1.0's tiers, register 721)")
 if _ap:
     check('startsWith("update.proos_core")' in "".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "*.js"))), "2214 · every update list, count and card shows only ProOS's own update (one ProOS update carrying the platform)")
+from proos import appupdates as _au2215
+_calls=[]
+def _fs(m,p,payload=None,timeout=30):
+    _calls.append((m,p))
+    if p=="/addons/self/info": return {"version":"9.9","slug":"me_core"}
+    if p=="/addons": return {"addons":[{"slug":"me_core","update_available":True},{"slug":"mcp","name":"MCP","update_available":True,"version":"1","version_latest":"2"},{"slug":"whisper","update_available":False}]}
+    return {}
+import tempfile as _tf2215
+_mk=os.path.join(_tf2215.mkdtemp(),"m")
+_r1=_au2215.check(sup=_fs, read_list=lambda:{"proos_apps_with_core":True}, mark=_mk)
+_r2=_au2215.check(sup=_fs, read_list=lambda:{"proos_apps_with_core":True}, mark=_mk)
+_r3=_au2215.check(sup=_fs, read_list=lambda:{}, mark=_mk+"x")
+check(("POST","/addons/mcp/update") in _calls and ("POST","/addons/me_core/update") not in _calls and _r1["updated"]==["MCP 1→2"] and "already" in _r2.get("why","") and not _r3["updated"],
+      "2215 · a new Core's first start updates the other apps (never itself, once per Core version, only while ProOS's list allows)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
