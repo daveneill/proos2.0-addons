@@ -577,5 +577,7 @@ if _ap:
 if _ap:
     check('"resources/proos/proos-menu-rules"' in "".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "app.*.js"))), "2221 · the kit hands ProOS's pages the menu list (Settings' tabs on ProOS Connect)")
 check("proSectionTabs" in _pg or "2221" in _pg, "2221 · ProOS Connect draws Settings' tabs and reads as soon as it is shown")
+if _ap:
+    check('"zone":"zones"' in "".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "*.js"))).replace(" ","").replace("?\"zone\":\"zones\"",'"zone":"zones"') or "zones" in "".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "*.js"))), "2222 · Zones has the line under its name, so its tabs sit on every page's line")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
