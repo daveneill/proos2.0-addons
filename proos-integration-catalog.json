@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "updated": "2026-12-30",
   "notes": "ProOS 2.0 integration catalog (own copy, Dave 30 Dec 2026). Tiers: certified = ProOS supports it (badge); native = platform integration ProOS knows (shown, not certified); hidden = never shown. Anything not listed is shown, found by search, not certified. A Tech can unpublish any integration per box. 'suite' groups a suite into one row.",
   "defaults": {
@@ -188,6 +188,13 @@
       "addon": null,
       "monitoring": true,
       "notes": "ProOS's own integration (Core). Certified by definition."
+    },
+    "marketplace": {
+      "tier": "certified",
+      "label": "ProOS First Boot",
+      "addon": null,
+      "monitoring": false,
+      "notes": "ProOS's own first-boot component (domain 'marketplace'). Certified by definition."
     }
   }
 }
