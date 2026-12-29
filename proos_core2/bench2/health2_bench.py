@@ -523,5 +523,7 @@ check(_vis["home"] == ["Overview"] and _vis["dashboard"] == ["Dashboard"] and _v
 check(all(k in _vis for k in ("home", "areas", "devices", "automations")), "2205 · the phone bar's four (Home, Areas, Devices, Automations) are sections")
 _pg2205 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos_ui", "proos-pages.js")).read()
 check("/proos_ui/menu.json" in _pg2205, "2205b · ProOS's own pages (Areas' tabs) read Core's list, so a hidden item (Labels) is not a tab there")
+# 2207 (Dave 29 Dec 13:19, real iPhone simulator): ProOS's own pages clear the phone's top edge like every other page
+check(_pg2205.count("safe-area-inset-top") >= 10, "2207 · ProOS's own pages (Areas, Assist, Connect…) put the page head below the phone's top edge (safe area), level with every other page")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
