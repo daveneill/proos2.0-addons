@@ -525,5 +525,6 @@ _pg2205 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "p
 check("/proos_ui/menu.json" in _pg2205, "2205b · ProOS's own pages (Areas' tabs) read Core's list, so a hidden item (Labels) is not a tab there")
 # 2207 (Dave 29 Dec 13:19, real iPhone simulator): ProOS's own pages clear the phone's top edge like every other page
 check(_pg2205.count("safe-area-inset-top") >= 10, "2207 · ProOS's own pages (Areas, Assist, Connect…) put the page head below the phone's top edge (safe area), level with every other page")
+check("proos-assist-own-bar" in _pg2205, "2207 · Assist's own page hides the floating Ask bar while it is open (one ask bar, not two)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
