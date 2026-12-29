@@ -54,7 +54,8 @@
 :root {
   /* Areas and a room's page (2212, Dave 29 Dec 17:31 — 1.0's sizes): the Home tile and every room tile one height;
      a room's picture across the top */
-  --r-area-tile-h: 150px;
-  --r-ph-area-tile-h: 112px;
+  --r-room-tile-h: 112px;      /* every room tile */
+  --r-home-tile-h: 150px;      /* the Home tile only (1.0's height) */
+  --r-ph-home-tile-h: 112px;
   --r-room-hero-h: 230px;
 }

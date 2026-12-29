@@ -350,15 +350,17 @@
   }
   /* 2212 (Dave 29 Dec 17:31, 1.0 pictures): 1.0's tile size — the Home tile and every room tile the same height
      (150 on an iPad or Mac, read from the rulebook file); a phone keeps the rulebook's phone tile */
-  .tile,
-  .tile.hero {
-    height: var(--r-area-tile-h, 150px) !important;
+  .tile {
+    height: var(--r-room-tile-h, 112px) !important;
     border-radius: 16px !important;
   }
+  /* 2212b (Dave 17:51 "I said the home area tile not all of them"): only the Home tile takes 1.0's height */
+  .tile.hero {
+    height: var(--r-home-tile-h, 150px) !important;
+  }
   @media (max-width: 767px), (max-height: 500px) {
-    .tile,
     .tile.hero {
-      height: var(--r-ph-area-tile-h, 112px) !important;
+      height: var(--r-ph-home-tile-h, 112px) !important;
     }
   }
   /* register 2074 (measured, C1): 4 across on a Mac and an iPad held sideways, 2 on anything narrower */
