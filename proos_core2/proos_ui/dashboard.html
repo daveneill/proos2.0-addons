@@ -56,11 +56,19 @@ the platform's own sign-in first. */
   var M=document.querySelector('meta[name="viewport"]'); if(!M) return;
   var BASE=M.getAttribute('content'), K=0.84, on=false;
   try{ var s=parseFloat(window.localStorage.getItem('proos_duo_scale')); if(s>=0.6&&s<=1) K=s; }catch(e){}
-  var open=function(ua,w,h){ return /iPhone/.test(String(ua||''))&&Math.min(w,h)>=500; };
+  /* 2216 (Dave 29 Dec 19:19/19:26, Home 2 on his Duo): the page's own width read through a scale is not the same in every
+     app's web view — in the 2.0 app the CLOSED Duo was taken for the open one (the whole page drawn at 0.84: 37 from the edge
+     where 1.0 has 18, a 71 bar where 1.0 has 84), and open, the page was laid out at the glass's width while drawn at 0.84, so a
+     white strip showed past its edge. Now the SCREEN's size decides (no scale touches it), and the page is told the width it
+     is to lay out at (the glass's width / 0.84), so it reaches the edge. */
+  var lastW=0;
+  var real=function(){ var sw=screen.width||0, sh=screen.height||0, land=window.innerWidth>window.innerHeight;
+    return land?Math.max(sw,sh):Math.min(sw,sh); };
+  var open=function(ua){ return /iPhone/.test(String(ua||''))&&Math.min(screen.width||0,screen.height||0)>=500; };
   var go=function(){ try{
-    var k=on?K:1, want=K<1&&open(window.navigator.userAgent, window.innerWidth*k, window.innerHeight*k);   // the page's REAL size, whatever scale is on
-    if(want===on) return; on=want;
-    M.setAttribute('content', on?('width=device-width, initial-scale='+K+', minimum-scale='+K+', maximum-scale='+K+', user-scalable=no, viewport-fit=cover'):BASE);
+    var want=K<1&&open(window.navigator.userAgent), lw=want?Math.round(real()/K):0;
+    if(want===on&&lw===lastW) return; on=want; lastW=lw;
+    M.setAttribute('content', on?('width='+lw+', initial-scale='+K+', minimum-scale='+K+', maximum-scale='+K+', user-scalable=no, viewport-fit=cover'):BASE);
     document.documentElement.classList.toggle('duo-open',on);
   }catch(e){} };
   go(); window.addEventListener('resize',go); window.addEventListener('orientationchange',function(){ window.setTimeout(go,80); });

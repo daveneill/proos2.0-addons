@@ -560,5 +560,8 @@ _r2=_au2215.check(sup=_fs, read_list=lambda:{"proos_apps_with_core":True}, mark=
 _r3=_au2215.check(sup=_fs, read_list=lambda:{}, mark=_mk+"x")
 check(("POST","/addons/mcp/update") in _calls and ("POST","/addons/me_core/update") not in _calls and _r1["updated"]==["MCP 1→2"] and "already" in _r2.get("why","") and not _r3["updated"],
       "2215 · a new Core's first start updates the other apps (never itself, once per Core version, only while ProOS's list allows)")
+_dh=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","proos_ui","dashboard.html")).read()
+check("Math.min(screen.width||0,screen.height||0)>=500" in _dh and "'width='+lw+'" in _dh and "window.innerWidth*k" not in _dh,
+      "2216 · the open Duo is told by the screen's size, never through the page's scale, and lays out to the glass's edge")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
