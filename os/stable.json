@@ -7,7 +7,7 @@
     "qemux86-64": "2026.12.2",
     "qemuarm": "2025.11.3",
     "qemuarm-64": "2026.12.2",
-    "generic-x86-64": "2026.12.2-11o",
+    "generic-x86-64": "2026.12.2-11p",
     "intel-nuc": "2026.12.2",
     "khadas-vim3": "2026.12.2",
     "raspberrypi": "2025.11.3",
@@ -16,7 +16,7 @@
     "raspberrypi3-64": "2026.12.2",
     "raspberrypi4": "2025.11.3",
     "raspberrypi4-64": "2026.12.2",
-    "raspberrypi5-64": "2026.12.2-11o",
+    "raspberrypi5-64": "2026.12.2-11p",
     "yellow": "2026.12.2",
     "green": "2026.12.2",
     "tinker": "2025.11.3",
@@ -74,7 +74,7 @@
     "multicast": "ghcr.io/home-assistant/{arch}-hassio-multicast",
     "proos_core": "ghcr.io/daveneill/{arch}-proos-core2"
   },
-  "proos_core": "2.0.112",
+  "proos_core": "2.0.113",
   "proos": {
     "note": "ProOS version file \u2014 the approved platform release and ProOS's own images (register 2149, ledger W18).",
     "approved_platform": "2026.12.2"
