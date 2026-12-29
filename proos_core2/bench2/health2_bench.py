@@ -583,5 +583,6 @@ if _ap:
 check("proos-screens" in _pg and "Update All Dashboards" in _pg and "panels/shot?screen=" in _pg, "2224 · Core delivers Dashboard › Screens (1.0's wall panels, remotes, app dashboards, control)")
 if _ap:
     check('"proos-screens"' in "".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "*.js"))), "2224 · the screens give Dashboard › Screens its address")
+check("auth.data.access_token" not in _pg and _pg.count("fetchWithAuth") >= 6, "2225 · ProOS's pages reach Core through the platform's own fetch, which renews an expired sign-in (no stale token)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
