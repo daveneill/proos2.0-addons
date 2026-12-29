@@ -321,7 +321,7 @@
   .titlerow > .btn,
   .titlerow > .add {
     margin-top: calc(var(--pro-btn-top, 93px) - var(--pro-title-top, 68px));
-    height: 37px;
+    height: var(--pro-btn-h, 37px);
     padding: 0 18px;
     border-radius: 12px;
     font-size: 14px;
@@ -373,8 +373,8 @@
   @media (max-width: 767px), (max-height: 500px) {
     .titlerow > .add,
     .titlerow > .btn:not(.quiet) {
-      width: 42px !important;
-      height: 42px !important;
+      width: var(--pro-btn-h, 42px) !important;
+      height: var(--pro-btn-h, 42px) !important;
       padding: 0 !important;
       border-radius: 21px !important;
       margin-top: calc(var(--pro-btn-top, 29px) - var(--pro-title-top, 26px)) !important;
@@ -732,7 +732,7 @@
   .titlerow > .btn,
   .titlerow > .add {
     margin-top: calc(var(--pro-btn-top, 93px) - var(--pro-title-top, 68px));
-    height: 37px;
+    height: var(--pro-btn-h, 37px);
     padding: 0 18px;
     border-radius: 12px;
     font-size: 14px;
@@ -780,8 +780,8 @@
   @media (max-width: 767px), (max-height: 500px) {
     .titlerow > .add,
     .titlerow > .btn:not(.quiet) {
-      width: 42px !important;
-      height: 42px !important;
+      width: var(--pro-btn-h, 42px) !important;
+      height: var(--pro-btn-h, 42px) !important;
       padding: 0 !important;
       border-radius: 21px !important;
       margin-top: calc(var(--pro-btn-top, 29px) - var(--pro-title-top, 26px)) !important;

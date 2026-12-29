@@ -1,0 +1,47 @@
+/* PROOS RULEBOOK — the ONE source of every page head's spacing in Pro 2 (register 2072, made the one source by 2211,
+   Dave 29 Dec 2026 16:22: "a standardise spacing … that all headers etc need to meet").
+   Every page head (Integrations, Devices, Settings pages, Activity/History/Energy, the integration pages, ProOS's own
+   pages, Home) reads these through the screens' --pro-* names. Change a number here = every page changes, as a Core
+   update. The head check (LIVE/tests/head_check.js) measures every page at every size and must agree before a release.
+   wide  = iPad sideways, Mac, anything wider than 900
+   mid   = 900 and narrower (iPad upright)
+   ph    = a phone (the bottom bar)
+   sh    = a phone 500 high or less                                                                                   */
+:root {
+  /* wide */
+  --r-gutter: 34px;          /* page edge */
+  --r-title-top: 68px;       /* page name's top */
+  --r-title-fs: 34px;        /* page name size */
+  --r-title-lh: 41px;
+  --r-sub-fs: 15px;          /* the line under the name */
+  --r-sub-lh: 19px;
+  --r-tabs-gap: 14px;        /* line under the name → tabs */
+  --r-tabs-after: 15px;      /* tab line → first card */
+  --r-btn-top: 93px;         /* the page's buttons: top */
+  --r-btn-h: 37px;           /* the page's buttons: height */
+  --r-assist-top: 25px;      /* "How can I assist?" bar */
+  --r-assist-w: 270px;
+  --r-content-gap: 18px;
+  /* mid */
+  --r-mid-gutter: 16px;
+  --r-mid-title-top: 62px;
+  --r-mid-btn-top: 87px;
+  --r-mid-assist-top: 19px;
+  --r-mid-assist-w: 230px;
+  /* phone */
+  --r-ph-gutter: 16px;
+  --r-ph-title-top: 26px;
+  --r-ph-title-fs: 28px;
+  --r-ph-title-lh: 34px;
+  --r-ph-sub-fs: 13.5px;
+  --r-ph-sub-lh: 16px;
+  --r-ph-tabs-gap: 10px;
+  --r-ph-tabs-after: 15px;
+  --r-ph-btn-top: 29px;
+  --r-ph-btn-h: 42px;
+  --r-ph-content-gap: 14px;
+  /* short phone */
+  --r-sh-title-fs: 24px;
+  --r-sh-title-lh: 29px;
+  --r-sh-btn-top: 27px;
+}
