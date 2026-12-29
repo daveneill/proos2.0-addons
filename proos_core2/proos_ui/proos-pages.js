@@ -1,5 +1,5 @@
-(()=>{"use strict";function t(t,e,i,s){var a,o=arguments.length,r=o<3?e:null===s?s=Object.getOwnPropertyDescriptor(e,i):s;if("object"==typeof Reflect&&"function"==typeof Reflect.decorate)r=Reflect.decorate(t,e,i,s);else for(var n=t.length-1;n>=0;n--)(a=t[n])&&(r=(o<3?a(r):o>3?a(e,i,r):a(e,i))||r);return o>3&&r&&Object.defineProperty(e,i,r),r}var e="M12,2L1,21H23M12,6L19.53,19H4.47M11,10V14H13V10M11,16V18H13V16",i="M6,22H18L12,16M21,3H3A2,2 0 0,0 1,5V17A2,2 0 0,0 3,19H7V17H3V5H21V17H17V19H21A2,2 0 0,0 23,17V5A2,2 0 0,0 21,3Z",s="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z",a="M21 9V7C21 5.35 19.65 4 18 4H14C13.23 4 12.53 4.3 12 4.78C11.47 4.3 10.77 4 10 4H6C4.35 4 3 5.35 3 7V9C1.35 9 0 10.35 0 12V17C0 18.65 1.35 20 3 20V22H5V20H19V22H21V20C22.65 20 24 18.65 24 17V12C24 10.35 22.65 9 21 9M14 6H18C18.55 6 19 6.45 19 7V9.78C18.39 10.33 18 11.12 18 12V14H13V7C13 6.45 13.45 6 14 6M5 7C5 6.45 5.45 6 6 6H10C10.55 6 11 6.45 11 7V14H6V12C6 11.12 5.61 10.33 5 9.78V7M22 17C22 17.55 21.55 18 21 18H3C2.45 18 2 17.55 2 17V12C2 11.45 2.45 11 3 11S4 11.45 4 12V16H20V12C20 11.45 20.45 11 21 11S22 11.45 22 12V17Z",o="M12,12A3,3 0 0,0 9,15A3,3 0 0,0 12,18A3,3 0 0,0 15,15A3,3 0 0,0 12,12M12,20A5,5 0 0,1 7,15A5,5 0 0,1 12,10A5,5 0 0,1 17,15A5,5 0 0,1 12,20M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8C10.89,8 10,7.1 10,6C10,4.89 10.89,4 12,4M17,2H7C5.89,2 5,2.89 5,4V20A2,2 0 0,0 7,22H17A2,2 0 0,0 19,20V4C19,2.89 18.1,2 17,2Z",r="M21,17H3V5H21M21,3H3A2,2 0 0,0 1,5V17A2,2 0 0,0 3,19H8V21H16V19H21A2,2 0 0,0 23,17V5A2,2 0 0,0 21,3Z";let n=globalThis,l=n.ShadowRoot&&(void 0===n.ShadyCSS||n.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,p=Symbol(),d=new WeakMap;class h{constructor(t,e,i){if(this._$cssResult$=!0,i!==p)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e}get styleSheet(){let t=this.o,e=this.t;if(l&&void 0===t){let i=void 0!==e&&1===e.length;i&&(t=d.get(e)),void 0===t&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),i&&d.set(e,t))}return t}toString(){return this.cssText}}let c=(t,...e)=>new h(1===t.length?t[0]:e.reduce((e,i,s)=>e+(t=>{if(!0===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+t[s+1],t[0]),t,p),u=l?t=>t:t=>t instanceof CSSStyleSheet?(t=>{let e,i="";for(let e of t.cssRules)i+=e.cssText;return new h("string"==typeof(e=i)?e:e+"",void 0,p)})(t):t,{is:g,defineProperty:v,getOwnPropertyDescriptor:m,getOwnPropertyNames:f,getOwnPropertySymbols:b,getPrototypeOf:_}=Object,x=globalThis,y=x.trustedTypes,w=y?y.emptyScript:"",$=x.reactiveElementPolyfillSupport,k={toAttribute(t,e){switch(e){case Boolean:t=t?w:null;break;case Object:case Array:t=null==t?t:JSON.stringify(t)}return t},fromAttribute(t,e){let i=t;switch(e){case Boolean:i=null!==t;break;case Number:i=null===t?null:Number(t);break;case Object:case Array:try{i=JSON.parse(t)}catch(t){i=null}}return i}},A=(t,e)=>!g(t,e),C={attribute:!0,type:String,converter:k,reflect:!1,useDefault:!1,hasChanged:A};Symbol.metadata??=Symbol("metadata"),x.litPropertyMetadata??=new WeakMap;class S extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,e=C){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(t)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(t,e),!e.noAccessor){let i=Symbol(),s=this.getPropertyDescriptor(t,i,e);void 0!==s&&v(this.prototype,t,s)}}static getPropertyDescriptor(t,e,i){let{get:s,set:a}=m(this.prototype,t)??{get(){return this[e]},set(t){this[e]=t}};return{get:s,set(e){let o=s?.call(this);a?.call(this,e),this.requestUpdate(t,o,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(t){return this.elementProperties.get(t)??C}static _$Ei(){if(this.hasOwnProperty("elementProperties"))return;let t=_(this);t.finalize(),void 0!==t.l&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties)}static finalize(){if(this.hasOwnProperty("finalized"))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty("properties")){let t=this.properties;for(let e of[...f(t),...b(t)])this.createProperty(e,t[e])}let t=this[Symbol.metadata];if(null!==t){let e=litPropertyMetadata.get(t);if(void 0!==e)for(let[t,i]of e)this.elementProperties.set(t,i)}for(let[t,e]of(this._$Eh=new Map,this.elementProperties)){let i=this._$Eu(t,e);void 0!==i&&this._$Eh.set(i,t)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(t){let e=[];if(Array.isArray(t))for(let i of new Set(t.flat(1/0).reverse()))e.unshift(u(i));else void 0!==t&&e.push(u(t));return e}static _$Eu(t,e){let i=e.attribute;return!1===i?void 0:"string"==typeof i?i:"string"==typeof t?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this))}addController(t){(this._$EO??=new Set).add(t),void 0!==this.renderRoot&&this.isConnected&&t.hostConnected?.()}removeController(t){this._$EO?.delete(t)}_$E_(){let t=new Map;for(let e of this.constructor.elementProperties.keys())this.hasOwnProperty(e)&&(t.set(e,this[e]),delete this[e]);t.size>0&&(this._$Ep=t)}createRenderRoot(){let t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return((t,e)=>{if(l)t.adoptedStyleSheets=e.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(let i of e){let e=document.createElement("style"),s=n.litNonce;void 0!==s&&e.setAttribute("nonce",s),e.textContent=i.cssText,t.appendChild(e)}})(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(t=>t.hostConnected?.())}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.())}attributeChangedCallback(t,e,i){this._$AK(t,i)}_$ET(t,e){let i=this.constructor.elementProperties.get(t),s=this.constructor._$Eu(t,i);if(void 0!==s&&!0===i.reflect){let a=(void 0!==i.converter?.toAttribute?i.converter:k).toAttribute(e,i.type);this._$Em=t,null==a?this.removeAttribute(s):this.setAttribute(s,a),this._$Em=null}}_$AK(t,e){let i=this.constructor,s=i._$Eh.get(t);if(void 0!==s&&this._$Em!==s){let t=i.getPropertyOptions(s),a="function"==typeof t.converter?{fromAttribute:t.converter}:void 0!==t.converter?.fromAttribute?t.converter:k;this._$Em=s;let o=a.fromAttribute(e,t.type);this[s]=o??this._$Ej?.get(s)??o,this._$Em=null}}requestUpdate(t,e,i,s=!1,a){if(void 0!==t){let o=this.constructor;if(!1===s&&(a=this[t]),!(((i??=o.getPropertyOptions(t)).hasChanged??A)(a,e)||i.useDefault&&i.reflect&&a===this._$Ej?.get(t)&&!this.hasAttribute(o._$Eu(t,i))))return;this.C(t,e,i)}!1===this.isUpdatePending&&(this._$ES=this._$EP())}C(t,e,{useDefault:i,reflect:s,wrapped:a},o){i&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,o??e??this[t]),!0!==a||void 0!==o)||(this._$AL.has(t)||(this.hasUpdated||i||(e=void 0),this._$AL.set(t,e)),!0===s&&this._$Em!==t&&(this._$Eq??=new Set).add(t))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(t){Promise.reject(t)}let t=this.scheduleUpdate();return null!=t&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[t,e]of this._$Ep)this[t]=e;this._$Ep=void 0}let t=this.constructor.elementProperties;if(t.size>0)for(let[e,i]of t){let{wrapped:t}=i,s=this[e];!0!==t||this._$AL.has(e)||void 0===s||this.C(e,void 0,i,s)}}let t=!1,e=this._$AL;try{(t=this.shouldUpdate(e))?(this.willUpdate(e),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(e)):this._$EM()}catch(e){throw t=!1,this._$EM(),e}t&&this._$AE(e)}willUpdate(t){}_$AE(t){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(t)),this.updated(t)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return!0}update(t){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM()}updated(t){}firstUpdated(t){}}S.elementStyles=[],S.shadowRootOptions={mode:"open"},S.elementProperties=new Map,S.finalized=new Map,$?.({ReactiveElement:S}),(x.reactiveElementVersions??=[]).push("2.1.2");let O=globalThis,H=t=>t,E=O.trustedTypes,V=E?E.createPolicy("lit-html",{createHTML:t=>t}):void 0,z="$lit$",M=`lit$${Math.random().toFixed(9).slice(2)}$`,P="?"+M,R=`<${P}>`,L=document,D=()=>L.createComment(""),T=t=>null===t||"object"!=typeof t&&"function"!=typeof t,j=Array.isArray,I="[ 	\n\f\r]",U=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,N=/--\x3e/g,B=/>/g,W=RegExp(`>|${I}(?:([^\\s"'>=/]+)(${I}*=${I}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,"g"),K=/'/g,q=/"/g,Z=/^(?:script|style|textarea|title)$/i,F=(t,...e)=>({_$litType$:1,strings:t,values:e}),Y=Symbol.for("lit-noChange"),Q=Symbol.for("lit-nothing"),G=new WeakMap,J=L.createTreeWalker(L,129);function X(t,e){if(!j(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==V?V.createHTML(e):e}class tt{constructor({strings:t,_$litType$:e},i){let s;this.parts=[];let a=0,o=0,r=t.length-1,n=this.parts,[l,p]=((t,e)=>{let i=t.length-1,s=[],a,o=2===e?"<svg>":3===e?"<math>":"",r=U;for(let e=0;e<i;e++){let i=t[e],n,l,p=-1,d=0;for(;d<i.length&&(r.lastIndex=d,null!==(l=r.exec(i)));)d=r.lastIndex,r===U?"!--"===l[1]?r=N:void 0!==l[1]?r=B:void 0!==l[2]?(Z.test(l[2])&&(a=RegExp("</"+l[2],"g")),r=W):void 0!==l[3]&&(r=W):r===W?">"===l[0]?(r=a??U,p=-1):void 0===l[1]?p=-2:(p=r.lastIndex-l[2].length,n=l[1],r=void 0===l[3]?W:'"'===l[3]?q:K):r===q||r===K?r=W:r===N||r===B?r=U:(r=W,a=void 0);let h=r===W&&t[e+1].startsWith("/>")?" ":"";o+=r===U?i+R:p>=0?(s.push(n),i.slice(0,p)+z+i.slice(p)+M+h):i+M+(-2===p?e:h)}return[X(t,o+(t[i]||"<?>")+(2===e?"</svg>":3===e?"</math>":"")),s]})(t,e);if(this.el=tt.createElement(l,i),J.currentNode=this.el.content,2===e||3===e){let t=this.el.content.firstChild;t.replaceWith(...t.childNodes)}for(;null!==(s=J.nextNode())&&n.length<r;){if(1===s.nodeType){if(s.hasAttributes())for(let t of s.getAttributeNames())if(t.endsWith(z)){let e=p[o++],i=s.getAttribute(t).split(M),r=/([.?@])?(.*)/.exec(e);n.push({type:1,index:a,name:r[2],strings:i,ctor:"."===r[1]?to:"?"===r[1]?tr:"@"===r[1]?tn:ta}),s.removeAttribute(t)}else t.startsWith(M)&&(n.push({type:6,index:a}),s.removeAttribute(t));if(Z.test(s.tagName)){let t=s.textContent.split(M),e=t.length-1;if(e>0){s.textContent=E?E.emptyScript:"";for(let i=0;i<e;i++)s.append(t[i],D()),J.nextNode(),n.push({type:2,index:++a});s.append(t[e],D())}}}else if(8===s.nodeType)if(s.data===P)n.push({type:2,index:a});else{let t=-1;for(;-1!==(t=s.data.indexOf(M,t+1));)n.push({type:7,index:a}),t+=M.length-1}a++}}static createElement(t,e){let i=L.createElement("template");return i.innerHTML=t,i}}function te(t,e,i=t,s){if(e===Y)return e;let a=void 0!==s?i._$Co?.[s]:i._$Cl,o=T(e)?void 0:e._$litDirective$;return a?.constructor!==o&&(a?._$AO?.(!1),void 0===o?a=void 0:(a=new o(t))._$AT(t,i,s),void 0!==s?(i._$Co??=[])[s]=a:i._$Cl=a),void 0!==a&&(e=te(t,a._$AS(t,e.values),a,s)),e}class ti{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){let{el:{content:e},parts:i}=this._$AD,s=(t?.creationScope??L).importNode(e,!0);J.currentNode=s;let a=J.nextNode(),o=0,r=0,n=i[0];for(;void 0!==n;){if(o===n.index){let e;2===n.type?e=new ts(a,a.nextSibling,this,t):1===n.type?e=new n.ctor(a,n.name,n.strings,this,t):6===n.type&&(e=new tl(a,this,t)),this._$AV.push(e),n=i[++r]}o!==n?.index&&(a=J.nextNode(),o++)}return J.currentNode=L,s}p(t){let e=0;for(let i of this._$AV)void 0!==i&&(void 0!==i.strings?(i._$AI(t,i,e),e+=i.strings.length-2):i._$AI(t[e])),e++}}class ts{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,i,s){this.type=2,this._$AH=Q,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=i,this.options=s,this._$Cv=s?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode,e=this._$AM;return void 0!==e&&11===t?.nodeType&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){let i;T(t=te(this,t,e))?t===Q||null==t||""===t?(this._$AH!==Q&&this._$AR(),this._$AH=Q):t!==this._$AH&&t!==Y&&this._(t):void 0!==t._$litType$?this.$(t):void 0!==t.nodeType?this.T(t):j(i=t)||"function"==typeof i?.[Symbol.iterator]?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==Q&&T(this._$AH)?this._$AA.nextSibling.data=t:this.T(L.createTextNode(t)),this._$AH=t}$(t){let{values:e,_$litType$:i}=t,s="number"==typeof i?this._$AC(t):(void 0===i.el&&(i.el=tt.createElement(X(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===s)this._$AH.p(e);else{let t=new ti(s,this),i=t.u(this.options);t.p(e),this.T(i),this._$AH=t}}_$AC(t){let e=G.get(t.strings);return void 0===e&&G.set(t.strings,e=new tt(t)),e}k(t){j(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,i,s=0;for(let a of t)s===e.length?e.push(i=new ts(this.O(D()),this.O(D()),this,this.options)):i=e[s],i._$AI(a),s++;s<e.length&&(this._$AR(i&&i._$AB.nextSibling,s),e.length=s)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){let e=H(t).nextSibling;H(t).remove(),t=e}}setConnected(t){void 0===this._$AM&&(this._$Cv=t,this._$AP?.(t))}}class ta{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,i,s,a){this.type=1,this._$AH=Q,this._$AN=void 0,this.element=t,this.name=e,this._$AM=s,this.options=a,i.length>2||""!==i[0]||""!==i[1]?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=Q}_$AI(t,e=this,i,s){let a=this.strings,o=!1;if(void 0===a)(o=!T(t=te(this,t,e,0))||t!==this._$AH&&t!==Y)&&(this._$AH=t);else{let s,r,n=t;for(t=a[0],s=0;s<a.length-1;s++)(r=te(this,n[i+s],e,s))===Y&&(r=this._$AH[s]),o||=!T(r)||r!==this._$AH[s],r===Q?t=Q:t!==Q&&(t+=(r??"")+a[s+1]),this._$AH[s]=r}o&&!s&&this.j(t)}j(t){t===Q?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}}class to extends ta{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===Q?void 0:t}}class tr extends ta{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==Q)}}class tn extends ta{constructor(t,e,i,s,a){super(t,e,i,s,a),this.type=5}_$AI(t,e=this){if((t=te(this,t,e,0)??Q)===Y)return;let i=this._$AH,s=t===Q&&i!==Q||t.capture!==i.capture||t.once!==i.once||t.passive!==i.passive,a=t!==Q&&(i===Q||s);s&&this.element.removeEventListener(this.name,this,i),a&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}}class tl{constructor(t,e,i){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(t){te(this,t)}}let tp=O.litHtmlPolyfillSupport;tp?.(tt,ts),(O.litHtmlVersions??=[]).push("3.3.3");let td=globalThis;class th extends S{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=((t,e,i)=>{let s=i?.renderBefore??e,a=s._$litPart$;if(void 0===a){let t=i?.renderBefore??null;s._$litPart$=a=new ts(e.insertBefore(D(),t),t,void 0,i??{})}return a._$AI(t),a})(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return Y}}th._$litElement$=!0,th.finalized=!0,td.litElementHydrateSupport?.({LitElement:th});let tc=td.litElementPolyfillSupport;tc?.({LitElement:th}),(td.litElementVersions??=[]).push("4.2.2");let tu=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}):customElements.define(t,e)},tg={attribute:!0,type:String,converter:k,reflect:!1,hasChanged:A};function tv(t){return(e,i)=>{let s;return"object"==typeof i?((t=tg,e,i)=>{let{kind:s,metadata:a}=i,o=globalThis.litPropertyMetadata.get(a);if(void 0===o&&globalThis.litPropertyMetadata.set(a,o=new Map),"setter"===s&&((t=Object.create(t)).wrapped=!0),o.set(i.name,t),"accessor"===s){let{name:s}=i;return{set(i){let a=e.get.call(this);e.set.call(this,i),this.requestUpdate(s,a,t,!0,i)},init(e){return void 0!==e&&this.C(s,void 0,t,e),e}}}if("setter"===s){let{name:s}=i;return function(i){let a=this[s];e.call(this,i),this.requestUpdate(s,a,t,!0,i)}}throw Error("Unsupported decorator location: "+s)})(t,e,i):(s=e.hasOwnProperty(i),e.constructor.createProperty(i,t),s?Object.getOwnPropertyDescriptor(e,i):void 0)}}function tm(t){return tv({...t,state:!0,attribute:!1})}let tf=(t,e,i)=>(i.configurable=!0,i.enumerable=!0,Reflect.decorate&&"object"!=typeof e&&Object.defineProperty(t,e,i),i);function tb(t,e){return(i,s,a)=>{let o=e=>e.renderRoot?.querySelector(t)??null;if(e){let t,{get:e,set:r}="object"==typeof s?i:a??(t=Symbol(),{get(){return this[t]},set(e){this[t]=e}});return tf(i,s,{get(){let t=e.call(this);return void 0===t&&(null!==(t=o(this))||this.hasUpdated)&&r.call(this,t),t}})}return tf(i,s,{get(){return o(this)}})}}window.__proosKit["components/ha-icon"],window.__proosKit["components/ha-svg-icon"];let t_=window.__proosKit["dialogs/voice-command-dialog/show-ha-voice-command-dialog"],tx=window.__proosKit["panels/config/areas/show-dialog-area-registry-detail"],ty=window.__proosKit["data/area/area_registry"],tw=window.__proosKit["common/areas/areas-floor-hierarchy"],t$=window.__proosKit["panels/config/areas/show-dialog-areas-floors-order"],tk=window.__proosKit["common/config/can_show_page"],tA=window.__proosKit["panels/config/config-sections"];class tC extends th{firstUpdated(){fetch("/api/proos/rooms/photos",{headers:{Authorization:`Bearer ${this.hass.auth.data.access_token}`}}).then(t=>t.ok?t.json():null).then(t=>{t&&(this._cat={catalog:t.catalog||[],default:"string"==typeof t.default?t.default:""})}).catch(()=>void 0)}_photo(t,e){if(e)return e;if(!this._cat)return null;let i=String(t||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ");for(let t of this._cat.catalog)for(let e of t.keywords||[])if(e&&i.includes(e))return t.url;return this._cat.default||null}_rooms(){let{areas:t,devices:e,entities:i,states:s}=this.hass,a=(0,tw.getAreasOrder)((0,tw.getAreasFloorHierarchy)(Object.values(this.hass.floors||{}),Object.values(t))),o={};for(let e of Object.values(t))o[e.area_id]={id:e.area_id,name:e.name,picture:e.picture,icon:e.icon,devices:0,line:"",lit:0,site:Array.isArray(e.labels)&&e.labels.includes("dashboard_system")};for(let t of Object.values(e))t.area_id&&o[t.area_id]&&!t.disabled_by&&"service"!==t.entry_type&&o[t.area_id].devices++;for(let t of Object.values(i)){if(t.hidden||t.entity_category)continue;let i=t.area_id??(t.device_id?e[t.device_id]?.area_id:void 0),a=i?o[i]:void 0,r=s[t.entity_id];if(!a||!r)continue;let n=t.entity_id.split(".")[0];"light"===n&&"on"===r.state&&a.lit++,"media_player"!==n||["off","unavailable","unknown","standby"].includes(r.state)||a.media&&"playing"!==r.state||(a.media=this.hass.formatEntityState(r))}return Object.values(o).map(t=>({...t,line:t.lit?1===t.lit?"Lights On":`${t.lit} Lights On`:t.media||"Off"})).sort((t,e)=>a.indexOf(t.id)-a.indexOf(e.id))}updated(){document.title="Areas – ProOS"}connectedCallback(){super.connectedCallback(),fetch("/proos_ui/menu.json",{cache:"no-store"}).then(t=>t.ok?t.json():null).then(t=>{let e=[];for(let i of t&&t.sections||[])for(let t of i.subs||[])t&&t.hide&&e.push(...[t.href,...t.match||[]].filter(t=>"string"==typeof t&&t.length>1));this._hidden=e}).catch(()=>void 0)}render(){if(!this.hass)return Q;let t=this._rooms(),e=t.find(t=>t.site),i=t.filter(t=>!t.site),s=i.reduce((t,e)=>t+e.devices,0),o=e?e.picture:null;return F`<div class="page">
+(()=>{"use strict";function t(t,e,s,i){var a,o=arguments.length,r=o<3?e:null===i?i=Object.getOwnPropertyDescriptor(e,s):i;if("object"==typeof Reflect&&"function"==typeof Reflect.decorate)r=Reflect.decorate(t,e,s,i);else for(var n=t.length-1;n>=0;n--)(a=t[n])&&(r=(o<3?a(r):o>3?a(e,s,r):a(e,s))||r);return o>3&&r&&Object.defineProperty(e,s,r),r}var e="M12,2L1,21H23M12,6L19.53,19H4.47M11,10V14H13V10M11,16V18H13V16",s="M6,22H18L12,16M21,3H3A2,2 0 0,0 1,5V17A2,2 0 0,0 3,19H7V17H3V5H21V17H17V19H21A2,2 0 0,0 23,17V5A2,2 0 0,0 21,3Z",i="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z",a="M21 9V7C21 5.35 19.65 4 18 4H14C13.23 4 12.53 4.3 12 4.78C11.47 4.3 10.77 4 10 4H6C4.35 4 3 5.35 3 7V9C1.35 9 0 10.35 0 12V17C0 18.65 1.35 20 3 20V22H5V20H19V22H21V20C22.65 20 24 18.65 24 17V12C24 10.35 22.65 9 21 9M14 6H18C18.55 6 19 6.45 19 7V9.78C18.39 10.33 18 11.12 18 12V14H13V7C13 6.45 13.45 6 14 6M5 7C5 6.45 5.45 6 6 6H10C10.55 6 11 6.45 11 7V14H6V12C6 11.12 5.61 10.33 5 9.78V7M22 17C22 17.55 21.55 18 21 18H3C2.45 18 2 17.55 2 17V12C2 11.45 2.45 11 3 11S4 11.45 4 12V16H20V12C20 11.45 20.45 11 21 11S22 11.45 22 12V17Z",o="M12,12A3,3 0 0,0 9,15A3,3 0 0,0 12,18A3,3 0 0,0 15,15A3,3 0 0,0 12,12M12,20A5,5 0 0,1 7,15A5,5 0 0,1 12,10A5,5 0 0,1 17,15A5,5 0 0,1 12,20M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8C10.89,8 10,7.1 10,6C10,4.89 10.89,4 12,4M17,2H7C5.89,2 5,2.89 5,4V20A2,2 0 0,0 7,22H17A2,2 0 0,0 19,20V4C19,2.89 18.1,2 17,2Z",r="M21,17H3V5H21M21,3H3A2,2 0 0,0 1,5V17A2,2 0 0,0 3,19H8V21H16V19H21A2,2 0 0,0 23,17V5A2,2 0 0,0 21,3Z";let n=globalThis,l=n.ShadowRoot&&(void 0===n.ShadyCSS||n.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,p=Symbol(),d=new WeakMap;class h{constructor(t,e,s){if(this._$cssResult$=!0,s!==p)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e}get styleSheet(){let t=this.o,e=this.t;if(l&&void 0===t){let s=void 0!==e&&1===e.length;s&&(t=d.get(e)),void 0===t&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),s&&d.set(e,t))}return t}toString(){return this.cssText}}let c=(t,...e)=>new h(1===t.length?t[0]:e.reduce((e,s,i)=>e+(t=>{if(!0===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+t[i+1],t[0]),t,p),u=l?t=>t:t=>t instanceof CSSStyleSheet?(t=>{let e,s="";for(let e of t.cssRules)s+=e.cssText;return new h("string"==typeof(e=s)?e:e+"",void 0,p)})(t):t,{is:g,defineProperty:v,getOwnPropertyDescriptor:m,getOwnPropertyNames:_,getOwnPropertySymbols:f,getPrototypeOf:b}=Object,y=globalThis,x=y.trustedTypes,w=x?x.emptyScript:"",$=y.reactiveElementPolyfillSupport,k={toAttribute(t,e){switch(e){case Boolean:t=t?w:null;break;case Object:case Array:t=null==t?t:JSON.stringify(t)}return t},fromAttribute(t,e){let s=t;switch(e){case Boolean:s=null!==t;break;case Number:s=null===t?null:Number(t);break;case Object:case Array:try{s=JSON.parse(t)}catch(t){s=null}}return s}},A=(t,e)=>!g(t,e),C={attribute:!0,type:String,converter:k,reflect:!1,useDefault:!1,hasChanged:A};Symbol.metadata??=Symbol("metadata"),y.litPropertyMetadata??=new WeakMap;class S extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,e=C){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(t)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(t,e),!e.noAccessor){let s=Symbol(),i=this.getPropertyDescriptor(t,s,e);void 0!==i&&v(this.prototype,t,i)}}static getPropertyDescriptor(t,e,s){let{get:i,set:a}=m(this.prototype,t)??{get(){return this[e]},set(t){this[e]=t}};return{get:i,set(e){let o=i?.call(this);a?.call(this,e),this.requestUpdate(t,o,s)},configurable:!0,enumerable:!0}}static getPropertyOptions(t){return this.elementProperties.get(t)??C}static _$Ei(){if(this.hasOwnProperty("elementProperties"))return;let t=b(this);t.finalize(),void 0!==t.l&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties)}static finalize(){if(this.hasOwnProperty("finalized"))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty("properties")){let t=this.properties;for(let e of[..._(t),...f(t)])this.createProperty(e,t[e])}let t=this[Symbol.metadata];if(null!==t){let e=litPropertyMetadata.get(t);if(void 0!==e)for(let[t,s]of e)this.elementProperties.set(t,s)}for(let[t,e]of(this._$Eh=new Map,this.elementProperties)){let s=this._$Eu(t,e);void 0!==s&&this._$Eh.set(s,t)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(t){let e=[];if(Array.isArray(t))for(let s of new Set(t.flat(1/0).reverse()))e.unshift(u(s));else void 0!==t&&e.push(u(t));return e}static _$Eu(t,e){let s=e.attribute;return!1===s?void 0:"string"==typeof s?s:"string"==typeof t?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this))}addController(t){(this._$EO??=new Set).add(t),void 0!==this.renderRoot&&this.isConnected&&t.hostConnected?.()}removeController(t){this._$EO?.delete(t)}_$E_(){let t=new Map;for(let e of this.constructor.elementProperties.keys())this.hasOwnProperty(e)&&(t.set(e,this[e]),delete this[e]);t.size>0&&(this._$Ep=t)}createRenderRoot(){let t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return((t,e)=>{if(l)t.adoptedStyleSheets=e.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(let s of e){let e=document.createElement("style"),i=n.litNonce;void 0!==i&&e.setAttribute("nonce",i),e.textContent=s.cssText,t.appendChild(e)}})(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(t=>t.hostConnected?.())}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.())}attributeChangedCallback(t,e,s){this._$AK(t,s)}_$ET(t,e){let s=this.constructor.elementProperties.get(t),i=this.constructor._$Eu(t,s);if(void 0!==i&&!0===s.reflect){let a=(void 0!==s.converter?.toAttribute?s.converter:k).toAttribute(e,s.type);this._$Em=t,null==a?this.removeAttribute(i):this.setAttribute(i,a),this._$Em=null}}_$AK(t,e){let s=this.constructor,i=s._$Eh.get(t);if(void 0!==i&&this._$Em!==i){let t=s.getPropertyOptions(i),a="function"==typeof t.converter?{fromAttribute:t.converter}:void 0!==t.converter?.fromAttribute?t.converter:k;this._$Em=i;let o=a.fromAttribute(e,t.type);this[i]=o??this._$Ej?.get(i)??o,this._$Em=null}}requestUpdate(t,e,s,i=!1,a){if(void 0!==t){let o=this.constructor;if(!1===i&&(a=this[t]),!(((s??=o.getPropertyOptions(t)).hasChanged??A)(a,e)||s.useDefault&&s.reflect&&a===this._$Ej?.get(t)&&!this.hasAttribute(o._$Eu(t,s))))return;this.C(t,e,s)}!1===this.isUpdatePending&&(this._$ES=this._$EP())}C(t,e,{useDefault:s,reflect:i,wrapped:a},o){s&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,o??e??this[t]),!0!==a||void 0!==o)||(this._$AL.has(t)||(this.hasUpdated||s||(e=void 0),this._$AL.set(t,e)),!0===i&&this._$Em!==t&&(this._$Eq??=new Set).add(t))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(t){Promise.reject(t)}let t=this.scheduleUpdate();return null!=t&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[t,e]of this._$Ep)this[t]=e;this._$Ep=void 0}let t=this.constructor.elementProperties;if(t.size>0)for(let[e,s]of t){let{wrapped:t}=s,i=this[e];!0!==t||this._$AL.has(e)||void 0===i||this.C(e,void 0,s,i)}}let t=!1,e=this._$AL;try{(t=this.shouldUpdate(e))?(this.willUpdate(e),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(e)):this._$EM()}catch(e){throw t=!1,this._$EM(),e}t&&this._$AE(e)}willUpdate(t){}_$AE(t){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(t)),this.updated(t)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return!0}update(t){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM()}updated(t){}firstUpdated(t){}}S.elementStyles=[],S.shadowRootOptions={mode:"open"},S.elementProperties=new Map,S.finalized=new Map,$?.({ReactiveElement:S}),(y.reactiveElementVersions??=[]).push("2.1.2");let H=globalThis,O=t=>t,V=H.trustedTypes,E=V?V.createPolicy("lit-html",{createHTML:t=>t}):void 0,R="$lit$",P=`lit$${Math.random().toFixed(9).slice(2)}$`,M="?"+P,z=`<${M}>`,L=document,T=()=>L.createComment(""),D=t=>null===t||"object"!=typeof t&&"function"!=typeof t,j=Array.isArray,U="[ 	\n\f\r]",I=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,N=/--\x3e/g,B=/>/g,W=RegExp(`>|${U}(?:([^\\s"'>=/]+)(${U}*=${U}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),K=/'/g,Z=/"/g,q=/^(?:script|style|textarea|title)$/i,F=(t,...e)=>({_$litType$:1,strings:t,values:e}),Y=Symbol.for("lit-noChange"),G=Symbol.for("lit-nothing"),Q=new WeakMap,J=L.createTreeWalker(L,129);function X(t,e){if(!j(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==E?E.createHTML(e):e}class tt{constructor({strings:t,_$litType$:e},s){let i;this.parts=[];let a=0,o=0,r=t.length-1,n=this.parts,[l,p]=((t,e)=>{let s=t.length-1,i=[],a,o=2===e?"<svg>":3===e?"<math>":"",r=I;for(let e=0;e<s;e++){let s=t[e],n,l,p=-1,d=0;for(;d<s.length&&(r.lastIndex=d,null!==(l=r.exec(s)));)d=r.lastIndex,r===I?"!--"===l[1]?r=N:void 0!==l[1]?r=B:void 0!==l[2]?(q.test(l[2])&&(a=RegExp("</"+l[2],"g")),r=W):void 0!==l[3]&&(r=W):r===W?">"===l[0]?(r=a??I,p=-1):void 0===l[1]?p=-2:(p=r.lastIndex-l[2].length,n=l[1],r=void 0===l[3]?W:'"'===l[3]?Z:K):r===Z||r===K?r=W:r===N||r===B?r=I:(r=W,a=void 0);let h=r===W&&t[e+1].startsWith("/>")?" ":"";o+=r===I?s+z:p>=0?(i.push(n),s.slice(0,p)+R+s.slice(p)+P+h):s+P+(-2===p?e:h)}return[X(t,o+(t[s]||"<?>")+(2===e?"</svg>":3===e?"</math>":"")),i]})(t,e);if(this.el=tt.createElement(l,s),J.currentNode=this.el.content,2===e||3===e){let t=this.el.content.firstChild;t.replaceWith(...t.childNodes)}for(;null!==(i=J.nextNode())&&n.length<r;){if(1===i.nodeType){if(i.hasAttributes())for(let t of i.getAttributeNames())if(t.endsWith(R)){let e=p[o++],s=i.getAttribute(t).split(P),r=/([.?@])?(.*)/.exec(e);n.push({type:1,index:a,name:r[2],strings:s,ctor:"."===r[1]?to:"?"===r[1]?tr:"@"===r[1]?tn:ta}),i.removeAttribute(t)}else t.startsWith(P)&&(n.push({type:6,index:a}),i.removeAttribute(t));if(q.test(i.tagName)){let t=i.textContent.split(P),e=t.length-1;if(e>0){i.textContent=V?V.emptyScript:"";for(let s=0;s<e;s++)i.append(t[s],T()),J.nextNode(),n.push({type:2,index:++a});i.append(t[e],T())}}}else if(8===i.nodeType)if(i.data===M)n.push({type:2,index:a});else{let t=-1;for(;-1!==(t=i.data.indexOf(P,t+1));)n.push({type:7,index:a}),t+=P.length-1}a++}}static createElement(t,e){let s=L.createElement("template");return s.innerHTML=t,s}}function te(t,e,s=t,i){if(e===Y)return e;let a=void 0!==i?s._$Co?.[i]:s._$Cl,o=D(e)?void 0:e._$litDirective$;return a?.constructor!==o&&(a?._$AO?.(!1),void 0===o?a=void 0:(a=new o(t))._$AT(t,s,i),void 0!==i?(s._$Co??=[])[i]=a:s._$Cl=a),void 0!==a&&(e=te(t,a._$AS(t,e.values),a,i)),e}class ts{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){let{el:{content:e},parts:s}=this._$AD,i=(t?.creationScope??L).importNode(e,!0);J.currentNode=i;let a=J.nextNode(),o=0,r=0,n=s[0];for(;void 0!==n;){if(o===n.index){let e;2===n.type?e=new ti(a,a.nextSibling,this,t):1===n.type?e=new n.ctor(a,n.name,n.strings,this,t):6===n.type&&(e=new tl(a,this,t)),this._$AV.push(e),n=s[++r]}o!==n?.index&&(a=J.nextNode(),o++)}return J.currentNode=L,i}p(t){let e=0;for(let s of this._$AV)void 0!==s&&(void 0!==s.strings?(s._$AI(t,s,e),e+=s.strings.length-2):s._$AI(t[e])),e++}}class ti{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,s,i){this.type=2,this._$AH=G,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=s,this.options=i,this._$Cv=i?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode,e=this._$AM;return void 0!==e&&11===t?.nodeType&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){let s;D(t=te(this,t,e))?t===G||null==t||""===t?(this._$AH!==G&&this._$AR(),this._$AH=G):t!==this._$AH&&t!==Y&&this._(t):void 0!==t._$litType$?this.$(t):void 0!==t.nodeType?this.T(t):j(s=t)||"function"==typeof s?.[Symbol.iterator]?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==G&&D(this._$AH)?this._$AA.nextSibling.data=t:this.T(L.createTextNode(t)),this._$AH=t}$(t){let{values:e,_$litType$:s}=t,i="number"==typeof s?this._$AC(t):(void 0===s.el&&(s.el=tt.createElement(X(s.h,s.h[0]),this.options)),s);if(this._$AH?._$AD===i)this._$AH.p(e);else{let t=new ts(i,this),s=t.u(this.options);t.p(e),this.T(s),this._$AH=t}}_$AC(t){let e=Q.get(t.strings);return void 0===e&&Q.set(t.strings,e=new tt(t)),e}k(t){j(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,s,i=0;for(let a of t)i===e.length?e.push(s=new ti(this.O(T()),this.O(T()),this,this.options)):s=e[i],s._$AI(a),i++;i<e.length&&(this._$AR(s&&s._$AB.nextSibling,i),e.length=i)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){let e=O(t).nextSibling;O(t).remove(),t=e}}setConnected(t){void 0===this._$AM&&(this._$Cv=t,this._$AP?.(t))}}class ta{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,s,i,a){this.type=1,this._$AH=G,this._$AN=void 0,this.element=t,this.name=e,this._$AM=i,this.options=a,s.length>2||""!==s[0]||""!==s[1]?(this._$AH=Array(s.length-1).fill(new String),this.strings=s):this._$AH=G}_$AI(t,e=this,s,i){let a=this.strings,o=!1;if(void 0===a)(o=!D(t=te(this,t,e,0))||t!==this._$AH&&t!==Y)&&(this._$AH=t);else{let i,r,n=t;for(t=a[0],i=0;i<a.length-1;i++)(r=te(this,n[s+i],e,i))===Y&&(r=this._$AH[i]),o||=!D(r)||r!==this._$AH[i],r===G?t=G:t!==G&&(t+=(r??"")+a[i+1]),this._$AH[i]=r}o&&!i&&this.j(t)}j(t){t===G?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}}class to extends ta{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===G?void 0:t}}class tr extends ta{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==G)}}class tn extends ta{constructor(t,e,s,i,a){super(t,e,s,i,a),this.type=5}_$AI(t,e=this){if((t=te(this,t,e,0)??G)===Y)return;let s=this._$AH,i=t===G&&s!==G||t.capture!==s.capture||t.once!==s.once||t.passive!==s.passive,a=t!==G&&(s===G||i);i&&this.element.removeEventListener(this.name,this,s),a&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}}class tl{constructor(t,e,s){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=s}get _$AU(){return this._$AM._$AU}_$AI(t){te(this,t)}}let tp=H.litHtmlPolyfillSupport;tp?.(tt,ti),(H.litHtmlVersions??=[]).push("3.3.3");let td=globalThis;class th extends S{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=((t,e,s)=>{let i=s?.renderBefore??e,a=i._$litPart$;if(void 0===a){let t=s?.renderBefore??null;i._$litPart$=a=new ti(e.insertBefore(T(),t),t,void 0,s??{})}return a._$AI(t),a})(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return Y}}th._$litElement$=!0,th.finalized=!0,td.litElementHydrateSupport?.({LitElement:th});let tc=td.litElementPolyfillSupport;tc?.({LitElement:th}),(td.litElementVersions??=[]).push("4.2.2");let tu=t=>(e,s)=>{void 0!==s?s.addInitializer(()=>{customElements.define(t,e)}):customElements.define(t,e)},tg={attribute:!0,type:String,converter:k,reflect:!1,hasChanged:A};function tv(t){return(e,s)=>{let i;return"object"==typeof s?((t=tg,e,s)=>{let{kind:i,metadata:a}=s,o=globalThis.litPropertyMetadata.get(a);if(void 0===o&&globalThis.litPropertyMetadata.set(a,o=new Map),"setter"===i&&((t=Object.create(t)).wrapped=!0),o.set(s.name,t),"accessor"===i){let{name:i}=s;return{set(s){let a=e.get.call(this);e.set.call(this,s),this.requestUpdate(i,a,t,!0,s)},init(e){return void 0!==e&&this.C(i,void 0,t,e),e}}}if("setter"===i){let{name:i}=s;return function(s){let a=this[i];e.call(this,s),this.requestUpdate(i,a,t,!0,s)}}throw Error("Unsupported decorator location: "+i)})(t,e,s):(i=e.hasOwnProperty(s),e.constructor.createProperty(s,t),i?Object.getOwnPropertyDescriptor(e,s):void 0)}}function tm(t){return tv({...t,state:!0,attribute:!1})}let t_=(t,e,s)=>(s.configurable=!0,s.enumerable=!0,Reflect.decorate&&"object"!=typeof e&&Object.defineProperty(t,e,s),s);function tf(t,e){return(s,i,a)=>{let o=e=>e.renderRoot?.querySelector(t)??null;if(e){let t,{get:e,set:r}="object"==typeof i?s:a??(t=Symbol(),{get(){return this[t]},set(e){this[t]=e}});return t_(s,i,{get(){let t=e.call(this);return void 0===t&&(null!==(t=o(this))||this.hasUpdated)&&r.call(this,t),t}})}return t_(s,i,{get(){return o(this)}})}}window.__proosKit["components/ha-icon"],window.__proosKit["components/ha-svg-icon"];let tb=window.__proosKit["dialogs/voice-command-dialog/show-ha-voice-command-dialog"],ty=window.__proosKit["panels/config/areas/show-dialog-area-registry-detail"],tx=window.__proosKit["data/area/area_registry"],tw=window.__proosKit["common/areas/areas-floor-hierarchy"],t$=window.__proosKit["panels/config/areas/show-dialog-areas-floors-order"],tk=window.__proosKit["common/config/can_show_page"],tA=window.__proosKit["panels/config/config-sections"];class tC extends th{firstUpdated(){fetch("/api/proos/rooms/photos",{headers:{Authorization:`Bearer ${this.hass.auth.data.access_token}`}}).then(t=>t.ok?t.json():null).then(t=>{t&&(this._cat={catalog:t.catalog||[],default:"string"==typeof t.default?t.default:""})}).catch(()=>void 0)}_photo(t,e){if(e)return e;if(!this._cat)return null;let s=String(t||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ");for(let t of this._cat.catalog)for(let e of t.keywords||[])if(e&&s.includes(e))return t.url;return this._cat.default||null}_rooms(){let{areas:t,devices:e,entities:s,states:i}=this.hass,a=(0,tw.getAreasOrder)((0,tw.getAreasFloorHierarchy)(Object.values(this.hass.floors||{}),Object.values(t))),o={};for(let e of Object.values(t))o[e.area_id]={id:e.area_id,name:e.name,picture:e.picture,icon:e.icon,devices:0,line:"",lit:0,site:Array.isArray(e.labels)&&e.labels.includes("dashboard_system")};for(let t of Object.values(e))t.area_id&&o[t.area_id]&&!t.disabled_by&&"service"!==t.entry_type&&o[t.area_id].devices++;for(let t of Object.values(s)){if(t.hidden||t.entity_category)continue;let s=t.area_id??(t.device_id?e[t.device_id]?.area_id:void 0),a=s?o[s]:void 0,r=i[t.entity_id];if(!a||!r)continue;let n=t.entity_id.split(".")[0];"light"===n&&"on"===r.state&&a.lit++,"media_player"!==n||["off","unavailable","unknown","standby"].includes(r.state)||a.media&&"playing"!==r.state||(a.media=this.hass.formatEntityState(r))}return Object.values(o).map(t=>({...t,line:t.lit?1===t.lit?"Lights On":`${t.lit} Lights On`:t.media||"Off"})).sort((t,e)=>a.indexOf(t.id)-a.indexOf(e.id))}updated(){document.title="Areas – ProOS"}connectedCallback(){super.connectedCallback(),fetch("/proos_ui/menu.json",{cache:"no-store"}).then(t=>t.ok?t.json():null).then(t=>{let e=[];for(let s of t&&t.sections||[])for(let t of s.subs||[])t&&t.hide&&e.push(...[t.href,...t.match||[]].filter(t=>"string"==typeof t&&t.length>1));this._hidden=e}).catch(()=>void 0)}render(){if(!this.hass)return G;let t=this._rooms(),e=t.find(t=>t.site),s=t.filter(t=>!t.site),i=s.reduce((t,e)=>t+e.devices,0),o=e?e.picture:null;return F`<div class="page">
       <div class="top">
         <button class="assist" @click=${this._assist}>
           ${this.hass.localize("ui.dialogs.voice_command.how_can_i_help")}
@@ -8,7 +8,7 @@
       <div class="titlerow">
         <div>
           <h1>Areas</h1>
-          <div class="sub">${i.length} rooms · ${s} devices</div>
+          <div class="sub">${s.length} rooms · ${i} devices</div>
         </div>
         <button class="add" @click=${this._addRoom}>
           <ha-svg-icon .path=${"M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"}></ha-svg-icon> Add Room
@@ -29,10 +29,10 @@
               ><span class="n">${e.name}</span
               ><span class="s">The whole house · ${"Off"===e.line?"Idle":e.line}</span></span
             >
-          </a>`:Q}
+          </a>`:G}
       <div class="head">Rooms</div>
       <div class="grid">
-        ${i.map(t=>F`<a class="tile" href=${`/config/areas/area/${t.id}`}>
+        ${s.map(t=>F`<a class="tile" href=${`/config/areas/area/${t.id}`}>
             ${this._photo(t.name,t.picture)?F`<img class="pic" src=${this._photo(t.name,t.picture)} alt="" />`:F`<span class="noimg"
                   >${t.icon?F`<ha-icon .icon=${t.icon}></ha-icon>`:F`<ha-svg-icon .path=${a}></ha-svg-icon>`}</span
                 >`}
@@ -41,7 +41,7 @@
             <span class="label"><span class="n">${t.name}</span><span class="s">${t.line}</span></span>
           </a>`)}
       </div>
-    </div>`}_assist(){(0,t_.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}_addRoom(){(0,tx.showAreaRegistryDetailDialog)(this,{createEntry:async t=>{await (0,ty.createAreaRegistryEntry)(this.hass,t)}})}constructor(...t){super(...t),this.narrow=!1,this._cat=null,this._hidden=[],this._proOrder=t=>{t.preventDefault(),(0,t$.showAreasFloorsOrderDialog)(this,{})}}}tC.styles=c`
+    </div>`}_assist(){(0,tb.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}_addRoom(){(0,ty.showAreaRegistryDetailDialog)(this,{createEntry:async t=>{await (0,tx.createAreaRegistryEntry)(this.hass,t)}})}constructor(...t){super(...t),this.narrow=!1,this._cat=null,this._hidden=[],this._proOrder=t=>{t.preventDefault(),(0,t$.showAreasFloorsOrderDialog)(this,{})}}}tC.styles=c`
     /* register 2074 (measured, C1 phones): no scroll bar takes room from the page */
     :host {
       scrollbar-width: none;
@@ -396,7 +396,7 @@
     }
   }
 
-  `,t([tv({attribute:!1})],tC.prototype,"hass",void 0),t([tv({type:Boolean})],tC.prototype,"narrow",void 0),t([tm()],tC.prototype,"_cat",void 0),t([tm()],tC.prototype,"_hidden",void 0),tC=t([tu("proos-areas")],tC);let tS=window.__proosKit["common/navigate"],tO=window.__proosKit["data/repairs"],tH=window.__proosKit["data/update"],tE=c`
+  `,t([tv({attribute:!1})],tC.prototype,"hass",void 0),t([tv({type:Boolean})],tC.prototype,"narrow",void 0),t([tm()],tC.prototype,"_cat",void 0),t([tm()],tC.prototype,"_hidden",void 0),tC=t([tu("proos-areas")],tC);let tS=window.__proosKit["common/navigate"],tH=window.__proosKit["data/repairs"],tO=window.__proosKit["data/update"],tV=c`
   :host {
     display: block;
     height: 100%;
@@ -896,7 +896,7 @@
       box-shadow: 0 0 16px rgba(240, 178, 77, 0.45);
     }
   }
-`;class tV extends th{connectedCallback(){super.connectedCallback(),this._subscribe()}willUpdate(){this._subscribe()}_subscribe(){this.hass&&!this._unsub&&(this._unsub=Promise.resolve((0,tO.subscribeRepairsIssueRegistry)(this.hass.connection,t=>{this._issues=t.issues.filter(t=>!t.ignored),this.hass.loadBackendTranslation("issues",[...new Set(this._issues.map(t=>t.domain))])})))}disconnectedCallback(){super.disconnectedCallback(),this._unsub?.then(t=>t()),this._unsub=void 0}_isSite(t){let e=this.hass.areas[t];return!!e&&Array.isArray(e.labels)&&e.labels.includes("dashboard_system")}_rooms(){let{areas:t,entities:e,devices:i,states:s}=this.hass,a={};for(let e of Object.values(t))this._isSite(e.area_id)||(a[e.area_id]={id:e.area_id,name:e.name,lit:0,playing:!1,line:""});let o={};for(let t of Object.values(e)){if(t.hidden||t.entity_category)continue;let e=t.area_id??(t.device_id?i[t.device_id]?.area_id:void 0),r=e?a[e]:void 0,n=s[t.entity_id];if(!r||!n)continue;let l=t.entity_id.split(".")[0];if("light"===l&&"on"===n.state&&r.lit++,"media_player"===l&&"playing"===n.state){r.playing=!0;let t=n.attributes.media_title;o[r.id]=t?`Playing \xb7 ${t}`:"Playing"}}for(let t of Object.values(a)){let e=[];o[t.id]&&e.push(o[t.id]),t.lit&&e.push(1===t.lit?"Lights On":`${t.lit} Lights On`),t.line=e.join(" · ")}return Object.values(a)}_sitePicture(){let t=Object.values(this.hass.areas).find(t=>this._isSite(t.area_id));return t?.picture||null}_core(){let t=Object.keys(this.hass.states).find(t=>t.startsWith("update.proos_core"));return t?this.hass.states[t]:void 0}_issueTitle(t){return this.hass.localize(`component.${t.issue_domain||t.domain}.issues.${t.translation_key}.title`,t.translation_placeholders||void 0)||t.issue_id}updated(){document.title="Home – ProOS"}render(){if(!this.hass)return Q;let t=this._rooms(),i=t.filter(t=>t.line).sort((t,e)=>t.name.localeCompare(e.name)),a=i.length,o=i.filter(t=>!t.playing).length,r=this._core(),n=r?.attributes.installed_version,l=[...r&&(0,tH.updateCanInstall)(r)?[{title:"ProOS Core update available",text:`${r.attributes.installed_version??""} → ${r.attributes.latest_version??""}`,action:"Update",go:"/config/updates"}]:[],...this._issues.map(t=>({title:this._issueTitle(t),text:"critical"===t.severity?"Critical":"error"===t.severity?"Error":"Warning",action:t.is_fixable?"Fix":"Open",go:"/config/repairs"}))],p=this._sitePicture(),d=[`${t.length} ${1===t.length?"room":"rooms"}`,n?`ProOS Core ${n}`:""].filter(Boolean).join(" · "),h=this._issues.length;return F`<div class="page">
+`;class tE extends th{connectedCallback(){super.connectedCallback(),this._subscribe()}willUpdate(){this._subscribe()}_subscribe(){this.hass&&!this._unsub&&(this._unsub=Promise.resolve((0,tH.subscribeRepairsIssueRegistry)(this.hass.connection,t=>{this._issues=t.issues.filter(t=>!t.ignored),this.hass.loadBackendTranslation("issues",[...new Set(this._issues.map(t=>t.domain))])})))}disconnectedCallback(){super.disconnectedCallback(),this._unsub?.then(t=>t()),this._unsub=void 0}_isSite(t){let e=this.hass.areas[t];return!!e&&Array.isArray(e.labels)&&e.labels.includes("dashboard_system")}_rooms(){let{areas:t,entities:e,devices:s,states:i}=this.hass,a={};for(let e of Object.values(t))this._isSite(e.area_id)||(a[e.area_id]={id:e.area_id,name:e.name,lit:0,playing:!1,line:""});let o={};for(let t of Object.values(e)){if(t.hidden||t.entity_category)continue;let e=t.area_id??(t.device_id?s[t.device_id]?.area_id:void 0),r=e?a[e]:void 0,n=i[t.entity_id];if(!r||!n)continue;let l=t.entity_id.split(".")[0];if("light"===l&&"on"===n.state&&r.lit++,"media_player"===l&&"playing"===n.state){r.playing=!0;let t=n.attributes.media_title;o[r.id]=t?`Playing \xb7 ${t}`:"Playing"}}for(let t of Object.values(a)){let e=[];o[t.id]&&e.push(o[t.id]),t.lit&&e.push(1===t.lit?"Lights On":`${t.lit} Lights On`),t.line=e.join(" · ")}return Object.values(a)}_sitePicture(){let t=Object.values(this.hass.areas).find(t=>this._isSite(t.area_id));return t?.picture||null}_core(){let t=Object.keys(this.hass.states).find(t=>t.startsWith("update.proos_core"));return t?this.hass.states[t]:void 0}_issueTitle(t){return this.hass.localize(`component.${t.issue_domain||t.domain}.issues.${t.translation_key}.title`,t.translation_placeholders||void 0)||t.issue_id}updated(){document.title="Home – ProOS"}render(){if(!this.hass)return G;let t=this._rooms(),s=t.filter(t=>t.line).sort((t,e)=>t.name.localeCompare(e.name)),a=s.length,o=s.filter(t=>!t.playing).length,r=this._core(),n=r?.attributes.installed_version,l=[...r&&(0,tO.updateCanInstall)(r)?[{title:"ProOS Core update available",text:`${r.attributes.installed_version??""} → ${r.attributes.latest_version??""}`,action:"Update",go:"/config/updates"}]:[],...this._issues.map(t=>({title:this._issueTitle(t),text:"critical"===t.severity?"Critical":"error"===t.severity?"Error":"Warning",action:t.is_fixable?"Fix":"Open",go:"/config/repairs"}))],p=this._sitePicture(),d=[`${t.length} ${1===t.length?"room":"rooms"}`,n?`ProOS Core ${n}`:""].filter(Boolean).join(" · "),h=this._issues.length;return F`<div class="page">
       <div class="top">
         <button class="assist" @click=${this._assist}>
           ${this.hass.localize("ui.dialogs.voice_command.how_can_i_help")}
@@ -924,19 +924,19 @@
         <div class="tile"><div class="v">${a}</div><div class="l">Rooms Active</div></div>
         <div class="tile"><div class="v">${o}</div><div class="l">Rooms Lit</div></div>
       </div>
-      ${i.length||l.length?F`<div class=${i.length&&l.length?"cols":"one"}>
-            ${i.length?F`<div>
+      ${s.length||l.length?F`<div class=${s.length&&l.length?"cols":"one"}>
+            ${s.length?F`<div>
                   <div class="head"><span>On Now</span><a href="/config/areas/dashboard">All Rooms</a></div>
                   <div class="list">
-                    ${i.map(t=>F`<a class="row" href=${`/config/areas/area/${t.id}`}>
+                    ${s.map(t=>F`<a class="row" href=${`/config/areas/area/${t.id}`}>
                         <span class="ricon ${t.playing?"blue":"lit"}"
                           ><ha-svg-icon .path=${t.playing?"M8,5.14V19.14L19,12.14L8,5.14Z":"M12,2A7,7 0 0,1 19,9C19,11.38 17.81,13.47 16,14.74V17A1,1 0 0,1 15,18H9A1,1 0 0,1 8,17V14.74C6.19,13.47 5,11.38 5,9A7,7 0 0,1 12,2M9,21V20H15V21A1,1 0 0,1 14,22H10A1,1 0 0,1 9,21M12,4A5,5 0 0,0 7,9C7,11.05 8.23,12.81 10,13.58V16H14V13.58C15.77,12.81 17,11.05 17,9A5,5 0 0,0 12,4Z"}></ha-svg-icon
                         ></span>
                         <span class="rtext"><span class="rname">${t.name}</span><span class="rline">${t.line}</span></span>
-                        <ha-svg-icon class="chev" .path=${s}></ha-svg-icon>
+                        <ha-svg-icon class="chev" .path=${i}></ha-svg-icon>
                       </a>`)}
                   </div>
-                </div>`:Q}
+                </div>`:G}
             ${l.length?F`<div>
                   <div class="head"><span>Needs Attention</span><a href="/config/repairs">Open Repairs</a></div>
                   <div class="list">
@@ -946,9 +946,9 @@
                         <button class="btn small" @click=${e=>this._go(e,t.go)}>${t.action}</button>
                       </a>`)}
                   </div>
-                </div>`:Q}
-          </div>`:Q}
-    </div>`}_go(t,e){t.preventDefault(),t.stopPropagation(),(0,tS.navigate)(e)}_assist(){(0,t_.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}constructor(...t){super(...t),this.narrow=!1,this._issues=[]}}tV.styles=[tE,c`
+                </div>`:G}
+          </div>`:G}
+    </div>`}_go(t,e){t.preventDefault(),t.stopPropagation(),(0,tS.navigate)(e)}_assist(){(0,tb.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}constructor(...t){super(...t),this.narrow=!1,this._issues=[]}}tE.styles=[tV,c`
       /* 1.0's Home hero: the Home area's picture at 1.0's height (the room page's rulebook height) */
       .hero {
         position: relative;
@@ -1054,10 +1054,351 @@
           font-size: 13px;
         }
       }
-    `],t([tv({attribute:!1})],tV.prototype,"hass",void 0),t([tv({type:Boolean})],tV.prototype,"narrow",void 0),t([tm()],tV.prototype,"_issues",void 0),tV=t([tu("proos-home")],tV),window.__proosKit["components/ha-dialog"],window.__proosKit["components/ha-dialog-footer"],window.__proosKit["components/ha-button"],window.__proosKit["components/ha-spinner"];class tz extends th{_roomPhoto(t,e){if(e)return e;if(!this._catAsked&&this.hass&&(this._catAsked=!0,fetch("/api/proos/rooms/photos",{headers:{Authorization:`Bearer ${this.hass.auth.data.access_token}`}}).then(t=>t.ok?t.json():null).then(t=>{t&&(this._cat={catalog:t.catalog||[],default:"string"==typeof t.default?t.default:""})}).catch(()=>void 0)),!this._cat)return null;let i=String(t||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ");for(let t of this._cat.catalog)for(let e of t.keywords||[])if(e&&i.includes(e))return t.url;return this._cat.default||null}_avRole(t){let e=new Set;Object.values(this.hass.entities).filter(e=>e.device_id===t).forEach(t=>(t.labels||[]).forEach(t=>e.add(t)));let i=[...e].find(t=>t.startsWith("proos_input_")),s=i?i.slice(12).replace(/_/g," ").toUpperCase():"";if(e.has("proos_display"))return"Display";if(e.has("proos_source"))return["Source",s].filter(Boolean).join(" · ");let a=e.has("proos_tvaudio"),o=e.has("proos_speaker");return a&&o?"TV audio and speakers":a?"TV audio":o?"Speakers":void 0}get _areaId(){return decodeURIComponent(this.areaId||"")}updated(){let t=this.hass?.areas[this._areaId];t&&(document.title=`${t.name} – ProOS`)}render(){if(!this.hass)return Q;let t=this.hass.areas[this._areaId];if(!t)return F`<div class="page">
+    `],t([tv({attribute:!1})],tE.prototype,"hass",void 0),t([tv({type:Boolean})],tE.prototype,"narrow",void 0),t([tm()],tE.prototype,"_issues",void 0),tE=t([tu("proos-home")],tE);let tR=window.__proosKit["resources/proos/proos-menu-rules"],tP=["home","lights","climate","access","security","irrigation","cameras","media","music","scenes"],tM=[[null,"Panel's Own"],[30,"30 Sec"],[60,"1 Min"],[120,"2 Min"],[300,"5 Min"],[0,"Never"]];class tz extends th{connectedCallback(){super.connectedCallback(),this._timer=window.setInterval(()=>this._refresh(),5e3)}disconnectedCallback(){super.disconnectedCallback(),this._timer&&window.clearInterval(this._timer)}willUpdate(){this.hass&&!this._first&&(this._first=!0,this._load(!0))}updated(){document.title="Screens – ProOS"}async _core(t,e){let s=await fetch(`/api/proos/${t}`,{method:void 0===e?"GET":"POST",headers:{Authorization:`Bearer ${this.hass.auth.data.access_token}`,"Content-Type":"application/json"},body:void 0===e?void 0:JSON.stringify(e)}),i=await s.json().catch(()=>({}));if(!s.ok||i&&i.error)throw Error(i&&i.error||`ProOS Core answered ${s.status}`);return i}async _load(t){await Promise.all([this._loadPanels(t),this._loadRemotes(),this._refresh()]),this._read=!0}async _loadPanels(t){try{let e=await this._core("layouts?summary=1"),s={};Object.entries(e&&e.screens||{}).forEach(([t,e])=>{"wall"===e.kind&&(s[t]=e)}),this._panels=s,t&&Object.keys(s).forEach(t=>s[t].shot&&this._shot(t))}catch(t){}}async _shot(t){let e;try{let s=await fetch(`/api/proos/panels/shot?screen=${encodeURIComponent(t)}`,{headers:{Authorization:`Bearer ${this.hass.auth.data.access_token}`}}),i=s.headers.get("content-type")||"";if(s.ok&&i.startsWith("image/"))e={url:URL.createObjectURL(await s.blob()),at:new Date};else{let t=await s.json().catch(()=>({}));e={why:t.why||t.error||"No picture came back"}}}catch(t){e={why:"ProOS Core did not answer"}}let s=this._shots[t];s?.url&&URL.revokeObjectURL(s.url),this._shots={...this._shots,[t]:e}}async _loadRemotes(){try{let t=await this._core("remotes");this._remotes=t.remotes||[],this._waiting=t.waiting||[]}catch(t){}}async _refresh(){if(this.hass){try{let t=await this._core("dashboard/clients");this._clients=(t.clients||[]).filter(t=>"box-kiosk"!==t.device),this._ver=t.version||0,this._seenEver=t.seen_ever||0}catch(t){}this._waiting.length&&this._loadRemotes()}}_area(t){return t&&this.hass.areas[t]?.name||""}_online(t){return null!=t.seen_ago&&t.seen_ago<150}_seen(t){if(this._online(t))return"Online";if(null==t.seen_ago)return"Not seen since ProOS Core started";let e=Math.round(t.seen_ago/60);return`Last seen ${e<60?`${e} min`:`${Math.round(e/60)} h`} ago`}_time(t){try{return t?t.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):""}catch(t){return""}}_pic(t,e=!1){let s=this._shots[t],i=this._panels[t];return F`<div class="pic ${e?"big":""}">
+      ${s?.url?F`<img src=${s.url} alt="" /><span class="at">${this._time(s.at)}</span>`:F`<span class="nopic">${i?.shot?s?.why?s.why:"Taking a picture…":"No picture from this panel"}</span>`}
+    </div>`}_say(t){this._note=t,window.setTimeout(()=>{this._note===t&&(this._note="")},4e3)}async _post(t){try{return await this._core("layouts",t)}catch(t){return this._say(t.message||"Could not save"),null}}async _micToRoom(t,e){if(t&&e)try{let s=await this.hass.callWS({type:"config/entity_registry/get",entity_id:t});s?.device_id&&await this.hass.callWS({type:"config/device_registry/update",device_id:s.device_id,area_id:e})}catch(t){}}async _set(t,e){let s=this._sel,i=this._panels[s]?.settings||{};await this._post({screen:s,settings:{[t]:e}})&&("home_room"===t&&e&&i.mic&&await this._micToRoom(i.mic,e),"mic"===t&&e&&i.home_room&&await this._micToRoom(e,i.home_room),await this._loadPanels(!1),this._say("rooms"===t||"rest"===t?"Saved — the panel picks it up within a minute":"Saved"))}async _rename(){let t=this.shadowRoot?.getElementById("wp-name")?.value.trim();t&&this._sel&&await this._post({rename:!0,screen:this._sel,name:t})&&(await this._loadPanels(!1),this._say("Renamed"))}async _forget(){if(!this._forgetArm){this._forgetArm=!0;return}await this._post({forget:!0,screen:this._sel})&&(this._forgetArm=!1,this._sel=null,await this._loadPanels(!1),this._say("Panel forgotten"))}async _accept(t){try{await this._core("remotes",{accept:t}),this._say("Accepted — the remote signs in within a few seconds"),this._loadRemotes()}catch(t){this._say(t.message||"Could not accept")}}async _cmd(t,e=""){try{await this.hass.callService("input_text","set_value",{value:`${t}|${e}|${Date.now()}`},{entity_id:"input_text.proos_dashboard_cmd"}),this._say("Sent to the dashboards")}catch(t){this._say("Could not send")}}async _publish(){let t=0;try{t=(await this._core("dashboard/publish",{})).version||0}catch(t){this._say(`Dashboards not updated — ${t.message}`);return}try{await this.hass.callService("input_text","set_value",{value:`dashupdate|${t}|${Date.now()}`},{entity_id:"input_text.proos_dashboard_cmd"})}catch(t){}this._say(`Updating dashboards to v${t}`),this._refresh()}render(){return this.hass?this._sel?this._renderPanel(this._sel):this._renderList():G}_tabs(){let t=(0,tR.proSectionTabs)(window.location.pathname);return t&&t.length?F`<div class="tabs">${t.map(t=>F`<a class=${t.on?"on":""} href=${t.href}>${t.label}</a>`)}</div>`:G}_renderList(){let t=Object.keys(this._panels).sort((t,e)=>!!this._online(this._panels[e])-!!this._online(this._panels[t])),e=this._clients.filter(t=>t.online).length,s={};return F`<div class="page">
+      <div class="top">
+        <button class="assist" @click=${this._assist}>${this.hass.localize("ui.dialogs.voice_command.how_can_i_help")}</button>
+      </div>
+      <div class="titlerow">
+        <div>
+          <h1>Screens</h1>
+          <div class="sub">
+            ${t.length} ${1===t.length?"wall panel":"wall panels"} · ${this._remotes.length}
+            ${1===this._remotes.length?"remote":"remotes"} · ${this._clients.length}
+            ${1===this._clients.length?"app dashboard":"app dashboards"}
+          </div>
+        </div>
+      </div>
+      ${this._tabs()} ${this._note?F`<div class="note">${this._note}</div>`:G}
+
+      <div class="head">Wall Panels</div>
+      <div class="list">
+        ${!this._read?F`<div class="empty">Looking for wall panels…</div>`:t.length?t.map(t=>{let e=this._panels[t],s=e.settings||{},a=this._area(s.home_room);return F`<a class="row tall" href="#" @click=${e=>this._open(e,t)}>
+                  ${this._pic(t)}
+                  <span class="rtext"
+                    ><span class="rname">${e.name||"Wall Panel"}</span
+                    ><span class="rline ${this._online(e)?"ok":""}">${this._seen(e)}</span
+                    ><span class="chips"
+                      >${a?F`<span class="chip">${a}</span>`:F`<span class="chip amber">No Home Room</span>`}
+                      ${s.mic?F`<span class="chip green">Mic: ${this.hass.states[s.mic]?.attributes.friendly_name||s.mic}</span>`:F`<span class="chip">No Mic</span>`}
+                      <span class="chip"
+                        >${e.pages&&e.pages.length?`Own layout for ${e.pages.length} ${1===e.pages.length?"page":"pages"}`:"Shared layout"}</span
+                      ></span
+                    ></span
+                  >
+                  <ha-svg-icon class="chev" .path=${i}></ha-svg-icon>
+                </a>`}):F`<div class="empty">No wall panels yet</div>`}
+      </div>
+
+      <div class="head">Remotes<span class="hint">ProOS Remote on the Astrion HA100</span></div>
+      <div class="list">
+        ${this._waiting.map(t=>F`<div class="row waiting">
+            <span class="code">${t.code}</span>
+            <span class="rtext"
+              ><span class="rname">New Remote Waiting</span
+              ><span class="rline">${t.model||"HA100"} · ${t.serial} — accept it only if the remote in your hand shows this code</span></span
+            >
+            <button class="btn small blue" @click=${()=>this._accept(t.serial)}>Accept</button>
+          </div>`)}
+        ${this._remotes.map(t=>{let e=this._area(t.home_room);return F`<div class="row">
+            <span class="ricon blue"><ha-svg-icon .path=${"M9,2C7.89,2 7,2.89 7,4V20C7,21.11 7.89,22 9,22H15C16.11,22 17,21.11 17,20V4C17,2.89 16.11,2 15,2H13V4H11V2H9M11,6H13V8H15V10H13V12H11V10H9V8H11V6M9,14H11V16H9V14M13,14H15V16H13V14M9,18H11V20H9V18M13,18H15V20H13V18Z"}></ha-svg-icon></span>
+            <span class="rtext"
+              ><span class="rname">${t.name||"Remote"}</span
+              ><span class="rline ${t.online?"ok":""}">${t.online?"Online":t.last_seen?"Not online":"Not seen yet"}</span
+              ><span class="chips"
+                >${e?F`<span class="chip">${e}</span>`:F`<span class="chip amber">No Home Room</span>`}
+                <span class="chip">${"all"===t.rooms?"All Rooms":"Only This Room"}</span>
+                ${null!=t.battery?F`<span class="chip ${t.battery<20?"red":""}">${t.battery}%${t.docked?" · On the Dock":""}</span>`:G}
+              </span></span
+            >
+          </div>`})}
+        ${!this._waiting.length&&!this._remotes.length?F`<div class="empty">No remote yet</div>`:G}
+      </div>
+
+      <div class="head">App Dashboards<span class="hint">${this._clients.length?`${e} connected`:""}</span></div>
+      <div class="list">
+        ${this._clients.length?this._clients.map(t=>{let e=t.name||"Dashboard";s[e]=(s[e]||0)+1;let i=e+(s[e]>1?` (${s[e]})`:""),a=t.online?t.version===this._ver?"Up to date":"Updating…":"Asleep · updates on wake";return F`<div class="row">
+                <span class="ricon"><ha-svg-icon .path=${"M19,18H5V6H19M21,4H3C1.89,4 1,4.89 1,6V18A2,2 0 0,0 3,20H21A2,2 0 0,0 23,18V6C23,4.89 22.1,4 21,4M7,8H13V13H7V8M14,8H17V10H14V8M17,11V16H14V11H17M7,14H13V16H7V14Z"}></ha-svg-icon></span>
+                <span class="rtext"><span class="rname">${i}</span></span>
+                <span class="chip ${!t.online?"":t.version===this._ver?"green":"amber"}">${a}</span>
+              </div>`}):F`<div class="empty">
+              ${this._seenEver?"Screens have connected before but none are linked right now — they re-link within a few seconds of a dashboard being opened or woken.":"No screen has linked to this ProOS Core yet. A dashboard links itself when it opens."}
+            </div>`}
+        <div class="row actions"><button class="btn blue" @click=${this._publish}>Update All Dashboards</button></div>
+      </div>
+
+      <div class="head">Control a Screen</div>
+      <div class="list form">
+        <div class="frow">
+          <select id="cs-page">
+            ${tP.map(t=>F`<option value=${t}>Go to ${t.charAt(0).toUpperCase()+t.slice(1)}</option>`)}
+          </select>
+          <button class="btn" @click=${()=>this._cmd("goto",(this.shadowRoot?.getElementById("cs-page")).value)}>Send</button>
+        </div>
+        <div class="frow">
+          <input id="cs-room" type="text" placeholder="…or a room name" @keydown=${this._roomKey} />
+        </div>
+        <div class="frow">
+          <input id="cs-msg" type="text" placeholder="Show a message — e.g. Commissioning complete" />
+          <button class="btn" @click=${this._message}>Send</button>
+        </div>
+        <div class="frow"><button class="btn" @click=${()=>this._cmd("reload")}>Reload the dashboard app</button></div>
+      </div>
+
+      <div class="head">Re-discover Devices</div>
+      <div class="list form"><div class="frow"><button class="btn" @click=${()=>this._cmd("rediscover")}>Send</button></div></div>
+    </div>`}_open(t,e){t.preventDefault(),this._sel=e,this._forgetArm=!1,this._panels[e]?.shot&&this._shot(e),this.scrollTop=0}_renderPanel(t){let e=this._panels[t];if(!e)return F`<div class="page">
+        <div class="top"><a class="pill" href="#" @click=${this._back}>‹ Screens</a></div>
+        <div class="list"><div class="empty">This panel is no longer listed.</div></div>
+      </div>`;let s=e.settings||{},i=this._area(s.home_room),a=this._shots[t],o=Object.values(this.hass.areas).filter(t=>!(t.labels||[]).includes("dashboard_system")),r=Object.keys(this.hass.states).filter(t=>t.startsWith("assist_satellite."));return F`<div class="page">
+      <div class="top"><a class="pill" href="#" @click=${this._back}>‹ Screens</a></div>
+      <div class="titlerow"><div><h1>${e.name||"Wall Panel"}</h1><div class="sub">${this._seen(e)}</div></div></div>
+      ${this._note?F`<div class="note">${this._note}</div>`:G}
+
+      <div class="head">Actual Screen</div>
+      <div class="list form">
+        <div class="shotrow">
+          ${this._pic(t,!0)}
+          <div class="rtext">
+            <span class="rline wrap"
+              >${a?.url?`Taken ${this._time(a.at)}, when you opened this page. A new one is taken each time you come back.`:e.shot?"Taking a picture of the screen…":"This panel cannot send a picture of itself."}</span
+            >
+            ${e.shot?F`<button class="btn small" @click=${()=>this._shot(t)}>Take Another</button>`:G}
+          </div>
+        </div>
+      </div>
+
+      <div class="head">Name</div>
+      <div class="list form">
+        <div class="hint2">What it is called in Pro and in Health.</div>
+        <div class="frow">
+          <input id="wp-name" type="text" .value=${e.name||"Wall Panel"} @keydown=${t=>"Enter"===t.key&&this._rename()} />
+          <button class="btn" @click=${this._rename}>Save</button>
+        </div>
+      </div>
+
+      <div class="head">Home Room</div>
+      <div class="list form">
+        <div class="hint2">Where the panel is. It wakes on this room, and "turn on the lights" said to its microphone means this room.</div>
+        <div class="frow">
+          <select @change=${t=>this._set("home_room",t.target.value||null)}>
+            <option value="">Not set</option>
+            ${o.map(t=>F`<option value=${t.area_id} ?selected=${t.area_id===s.home_room}>${t.name}</option>`)}
+          </select>
+        </div>
+        <div class="hint2">${this._micLine(s)}</div>
+      </div>
+
+      <div class="head">Microphone</div>
+      <div class="list form">
+        <div class="frow">
+          <select @change=${t=>this._set("mic",t.target.value||null)}>
+            <option value="">No microphone — touch only</option>
+            ${r.map(t=>F`<option value=${t} ?selected=${t===s.mic}>
+                ${this.hass.states[t].attributes.friendly_name||t} · ${this.hass.states[t].state}
+              </option>`)}
+          </select>
+        </div>
+        <div class="hint2">Replies are spoken through the speaker in ${i||"the panel's room"}.</div>
+      </div>
+
+      <div class="head">Screen</div>
+      <div class="list form">
+        <div class="setrow">
+          <div class="rtext"><span class="rname">Rooms It Can Show</span><span class="rline">${"home"===s.rooms&&i?`${i} only`:`Every room${i?`, waking on ${i}`:""}`}</span></div>
+          <div class="seg">
+            ${[["all","Every Room"],["home",`${i||"Home Room"} Only`]].map(([t,e])=>F`<button class=${(s.rooms||"all")===t?"on":""} @click=${()=>this._set("rooms",t)}>${e}</button>`)}
+          </div>
+        </div>
+        <div class="setrow">
+          <div class="rtext"><span class="rname">Resting Screen</span><span class="rline">The photo and clock, after the panel is left untouched</span></div>
+          <div class="seg">
+            ${tM.map(([t,e])=>{let i="number"==typeof s.rest?s.rest:null;return F`<button class=${i===t?"on":""} @click=${()=>this._set("rest",t)}>${e}</button>`})}
+          </div>
+        </div>
+        <div class="setrow">
+          <div class="rtext"><span class="rname">Locked</span><span class="rline">The homeowner uses it but can't change it — everything is set here</span></div>
+          <span class="chip green">Always</span>
+        </div>
+      </div>
+
+      <div class="head">Forget This Panel</div>
+      <div class="list form">
+        <div class="frow"><button class="btn ${this._forgetArm?"red":""}" @click=${this._forget}>${this._forgetArm?"Tap Again to Forget":"Forget"}</button></div>
+      </div>
+    </div>`}_micLine(t){if(!t.mic)return"No microphone chosen for this panel yet.";let e=this.hass.entities[t.mic],s=e?.device_id?this.hass.devices[e.device_id]?.area_id:void 0;if(!s)return"The microphone is not in a room yet.";let i=s===t.home_room;return`The microphone hears for ${this._area(s)||s}${i?" ✓":t.home_room?" — not the home room; choose the room again to move it":""}.`}_assist(){(0,tb.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}constructor(...t){super(...t),this.narrow=!1,this._panels={},this._shots={},this._remotes=[],this._waiting=[],this._clients=[],this._ver=0,this._seenEver=0,this._read=!1,this._sel=null,this._forgetArm=!1,this._note="",this._first=!1,this._roomKey=t=>{if("Enter"!==t.key)return;let e=t.target;this._cmd("goto",e.value),e.value=""},this._message=()=>{let t=this.shadowRoot?.getElementById("cs-msg");this._cmd("message",t.value),t.value=""},this._back=t=>{t.preventDefault(),this._sel=null}}}tz.styles=[tV,c`
+      .head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+      .hint {
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--secondary-text-color);
+      }
+      .hint2 {
+        font-size: 13px;
+        color: var(--secondary-text-color);
+        padding: 12px 14px 0;
+      }
+      .note {
+        margin: 0 0 12px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: rgba(77, 99, 255, 0.14);
+        font-size: 14px;
+      }
+      .row.tall {
+        align-items: center;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .rline.ok {
+        color: #3ec77e;
+      }
+      .chev {
+        color: var(--secondary-text-color);
+        flex: none;
+      }
+      .pic {
+        width: 150px;
+        height: 84px;
+        border-radius: 10px;
+        overflow: hidden;
+        flex: none;
+        background: #0b0b0d;
+        box-shadow:
+          0 0 0 3px #0b0b0d,
+          0 0 0 4px rgba(255, 255, 255, 0.14);
+        display: grid;
+        place-items: center;
+        position: relative;
+      }
+      .pic.big {
+        width: min(400px, 100%);
+        height: auto;
+        aspect-ratio: 16 / 9;
+      }
+      .pic img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .pic .at {
+        position: absolute;
+        right: 6px;
+        bottom: 5px;
+        font-size: 10px;
+        background: rgba(0, 0, 0, 0.6);
+        border-radius: 6px;
+        padding: 1px 5px;
+      }
+      .nopic {
+        font-size: 11px;
+        color: var(--secondary-text-color);
+        padding: 6px;
+        text-align: center;
+      }
+      .waiting {
+        background: linear-gradient(90deg, rgba(91, 108, 255, 0.18), rgba(91, 108, 255, 0.04));
+      }
+      .code {
+        font-size: 30px;
+        font-weight: 300;
+        letter-spacing: 6px;
+        font-variant-numeric: tabular-nums;
+        flex: none;
+      }
+      .row.actions {
+        justify-content: flex-start;
+      }
+      .form {
+        padding-bottom: 12px;
+      }
+      .frow {
+        display: flex;
+        gap: 8px;
+        padding: 12px 14px 0;
+      }
+      .frow input,
+      .frow select {
+        flex: 1;
+        min-width: 0;
+        box-sizing: border-box;
+        background: rgba(255, 255, 255, 0.06);
+        border: 0.5px solid rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        padding: 10px 12px;
+        color: var(--primary-text-color);
+        font: inherit;
+        font-size: 14px;
+      }
+      .shotrow {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 14px;
+      }
+      .shotrow .rtext {
+        flex: 1;
+        min-width: 200px;
+        gap: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .setrow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 12px 14px 0;
+      }
+      .seg {
+        display: inline-flex;
+        flex-wrap: wrap;
+        background: rgba(255, 255, 255, 0.07);
+        border-radius: 10px;
+        padding: 3px;
+        gap: 2px;
+      }
+      .seg button {
+        border: 0;
+        cursor: pointer;
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 11px;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--secondary-text-color);
+      }
+      .seg button.on {
+        background: rgba(255, 255, 255, 0.18);
+        color: #fff;
+        font-weight: 600;
+      }
+      .btn.red {
+        background: #5a1f22;
+      }
+      @media (max-width: 600px) {
+        .pic {
+          width: 110px;
+          height: 62px;
+        }
+      }
+    `],t([tv({attribute:!1})],tz.prototype,"hass",void 0),t([tv({type:Boolean})],tz.prototype,"narrow",void 0),t([tm()],tz.prototype,"_panels",void 0),t([tm()],tz.prototype,"_shots",void 0),t([tm()],tz.prototype,"_remotes",void 0),t([tm()],tz.prototype,"_waiting",void 0),t([tm()],tz.prototype,"_clients",void 0),t([tm()],tz.prototype,"_ver",void 0),t([tm()],tz.prototype,"_seenEver",void 0),t([tm()],tz.prototype,"_read",void 0),t([tm()],tz.prototype,"_sel",void 0),t([tm()],tz.prototype,"_forgetArm",void 0),t([tm()],tz.prototype,"_note",void 0),tz=t([tu("proos-screens")],tz),window.__proosKit["components/ha-dialog"],window.__proosKit["components/ha-dialog-footer"],window.__proosKit["components/ha-button"],window.__proosKit["components/ha-spinner"];class tL extends th{_roomPhoto(t,e){if(e)return e;if(!this._catAsked&&this.hass&&(this._catAsked=!0,fetch("/api/proos/rooms/photos",{headers:{Authorization:`Bearer ${this.hass.auth.data.access_token}`}}).then(t=>t.ok?t.json():null).then(t=>{t&&(this._cat={catalog:t.catalog||[],default:"string"==typeof t.default?t.default:""})}).catch(()=>void 0)),!this._cat)return null;let s=String(t||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ");for(let t of this._cat.catalog)for(let e of t.keywords||[])if(e&&s.includes(e))return t.url;return this._cat.default||null}_avRole(t){let e=new Set;Object.values(this.hass.entities).filter(e=>e.device_id===t).forEach(t=>(t.labels||[]).forEach(t=>e.add(t)));let s=[...e].find(t=>t.startsWith("proos_input_")),i=s?s.slice(12).replace(/_/g," ").toUpperCase():"";if(e.has("proos_display"))return"Display";if(e.has("proos_source"))return["Source",i].filter(Boolean).join(" · ");let a=e.has("proos_tvaudio"),o=e.has("proos_speaker");return a&&o?"TV audio and speakers":a?"TV audio":o?"Speakers":void 0}get _areaId(){return decodeURIComponent(this.areaId||"")}updated(){let t=this.hass?.areas[this._areaId];t&&(document.title=`${t.name} – ProOS`)}render(){if(!this.hass)return G;let t=this.hass.areas[this._areaId];if(!t)return F`<div class="page">
         <a class="pill" href="/config/areas/dashboard">‹ Areas</a>
         <h1>Room not found</h1>
-      </div>`;let{devices:e,entities:a,states:n}=this.hass,l=Object.values(e).filter(e=>e.area_id===t.area_id&&!e.disabled_by).sort((t,e)=>(t.name_by_user||t.name||"").localeCompare(e.name_by_user||e.name||"")),p=Object.keys(n).filter(i=>{let s=a[i];return!!s&&(s.area_id??(s.device_id?e[s.device_id]?.area_id:void 0))===t.area_id}),d=p.filter(t=>t.startsWith("scene.")),h=p.filter(t=>t.startsWith("automation.")),c=p.filter(t=>t.startsWith("script.")).sort((t,e)=>String(n[t].attributes.friendly_name||t).localeCompare(String(n[e].attributes.friendly_name||e))),u=p.filter(t=>t.startsWith("light.")&&"on"===n[t].state).length,g=p.filter(t=>t.startsWith("media_player.")).map(t=>n[t]).find(t=>!["off","unavailable","unknown","standby"].includes(t.state)),v=u?1===u?"Lights On":`${u} Lights On`:g?this.hass.formatEntityState(g):"Off",m=t=>{let e=Object.values(a).find(e=>e.device_id===t&&!e.entity_category&&!e.hidden&&n[e.entity_id]);return e?{kind:e.entity_id.split(".")[0].replace("_"," "),text:this.hass.formatEntityState(n[e.entity_id]),on:["on","playing","open"].includes(n[e.entity_id].state)}:void 0};return F`<div class="page">
+      </div>`;let{devices:e,entities:a,states:n}=this.hass,l=Object.values(e).filter(e=>e.area_id===t.area_id&&!e.disabled_by).sort((t,e)=>(t.name_by_user||t.name||"").localeCompare(e.name_by_user||e.name||"")),p=Object.keys(n).filter(s=>{let i=a[s];return!!i&&(i.area_id??(i.device_id?e[i.device_id]?.area_id:void 0))===t.area_id}),d=p.filter(t=>t.startsWith("scene.")),h=p.filter(t=>t.startsWith("automation.")),c=p.filter(t=>t.startsWith("script.")).sort((t,e)=>String(n[t].attributes.friendly_name||t).localeCompare(String(n[e].attributes.friendly_name||e))),u=p.filter(t=>t.startsWith("light.")&&"on"===n[t].state).length,g=p.filter(t=>t.startsWith("media_player.")).map(t=>n[t]).find(t=>!["off","unavailable","unknown","standby"].includes(t.state)),v=u?1===u?"Lights On":`${u} Lights On`:g?this.hass.formatEntityState(g):"Off",m=t=>{let e=Object.values(a).find(e=>e.device_id===t&&!e.entity_category&&!e.hidden&&n[e.entity_id]);return e?{kind:e.entity_id.split(".")[0].replace("_"," "),text:this.hass.formatEntityState(n[e.entity_id]),on:["on","playing","open"].includes(n[e.entity_id].state)}:void 0};return F`<div class="page">
       <div class="top">
         <a class="pill" href="/config/areas/dashboard">‹ Areas</a>
         <button class="assist" @click=${this._assist}>
@@ -1075,8 +1416,8 @@
           <div class="name">${t.name}</div>
           <div class="chips">
             <span class="hchip">${l.length} ${1===l.length?"device":"devices"}</span>
-            ${t.floor_id&&this.hass.floors[t.floor_id]?F`<span class="hchip">${this.hass.floors[t.floor_id].name}</span>`:Q}
-            ${v?F`<span class="hchip">${v}</span>`:Q}
+            ${t.floor_id&&this.hass.floors[t.floor_id]?F`<span class="hchip">${this.hass.floors[t.floor_id].name}</span>`:G}
+            ${v?F`<span class="hchip">${v}</span>`:G}
           </div>
         </div>
         <button class="btn edit" @click=${this._edit}>
@@ -1089,7 +1430,7 @@
             <span>Devices</span>
           </div>
           <div class="list">
-            ${l.length?l.map(t=>{let e=m(t.id),a=this._avRole(t.id),n=a?.startsWith("Display")?r:a?.startsWith("Source")?i:a?o:"M3 6H21V4H3C1.9 4 1 4.9 1 6V18C1 19.1 1.9 20 3 20H7V18H3V6M13 12H9V13.78C8.39 14.33 8 15.11 8 16C8 16.89 8.39 17.67 9 18.22V20H13V18.22C13.61 17.67 14 16.88 14 16S13.61 14.33 13 13.78V12M11 17.5C10.17 17.5 9.5 16.83 9.5 16S10.17 14.5 11 14.5 12.5 15.17 12.5 16 11.83 17.5 11 17.5M22 8H16C15.5 8 15 8.5 15 9V19C15 19.5 15.5 20 16 20H22C22.5 20 23 19.5 23 19V9C23 8.5 22.5 8 22 8M21 18H17V10H21V18Z";return F`<a
+            ${l.length?l.map(t=>{let e=m(t.id),a=this._avRole(t.id),n=a?.startsWith("Display")?r:a?.startsWith("Source")?s:a?o:"M3 6H21V4H3C1.9 4 1 4.9 1 6V18C1 19.1 1.9 20 3 20H7V18H3V6M13 12H9V13.78C8.39 14.33 8 15.11 8 16C8 16.89 8.39 17.67 9 18.22V20H13V18.22C13.61 17.67 14 16.88 14 16S13.61 14.33 13 13.78V12M11 17.5C10.17 17.5 9.5 16.83 9.5 16S10.17 14.5 11 14.5 12.5 15.17 12.5 16 11.83 17.5 11 17.5M22 8H16C15.5 8 15 8.5 15 9V19C15 19.5 15.5 20 16 20H22C22.5 20 23 19.5 23 19V9C23 8.5 22.5 8 22 8M21 18H17V10H21V18Z";return F`<a
                       class="row"
                       href=${`/config/proos-device/${t.id}`}
                     >
@@ -1102,10 +1443,10 @@
                           >${(a?[a,a.startsWith("Source")?void 0:t.manufacturer||t.model]:[e?.kind,t.model]).filter(Boolean).join(" · ")}</span
                         ></span
                       >
-                      ${e?F`<span class="chip ${e.on?"green":""}">${e.text}</span>`:Q}
+                      ${e?F`<span class="chip ${e.on?"green":""}">${e.text}</span>`:G}
                       <ha-svg-icon
                         class="chev"
-                        .path=${s}
+                        .path=${i}
                       ></ha-svg-icon>
                     </a>`}):F`<div class="empty">No devices in this room yet.</div>`}
           </div>
@@ -1125,7 +1466,7 @@
                       >
                       <ha-svg-icon
                         class="chev"
-                        .path=${s}
+                        .path=${i}
                       ></ha-svg-icon>
                     </button>
                     ${l.some(t=>(this._avRole(t.id)||"").startsWith("Display"))?F`<button
@@ -1146,9 +1487,9 @@
                             >
                             <ha-svg-icon
                               class="chev"
-                              .path=${s}
+                              .path=${i}
                             ></ha-svg-icon>
-                          </button>`:Q}`:Q}
+                          </button>`:G}`:G}
             <a class="row" href="/config/scene/dashboard">
               <span class="ricon blue"
                 ><ha-svg-icon .path=${"M12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2C17.5,2 22,6 22,11A6,6 0 0,1 16,17H14.2C13.9,17 13.7,17.2 13.7,17.5C13.7,17.6 13.8,17.7 13.8,17.8C14.2,18.3 14.4,18.9 14.4,19.5C14.5,20.9 13.4,22 12,22M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C12.3,20 12.5,19.8 12.5,19.5C12.5,19.3 12.4,19.2 12.4,19.1C12,18.6 11.8,18.1 11.8,17.5C11.8,16.1 12.9,15 14.3,15H16A4,4 0 0,0 20,11C20,7.1 16.4,4 12,4M6.5,10C7.3,10 8,10.7 8,11.5C8,12.3 7.3,13 6.5,13C5.7,13 5,12.3 5,11.5C5,10.7 5.7,10 6.5,10M9.5,6C10.3,6 11,6.7 11,7.5C11,8.3 10.3,9 9.5,9C8.7,9 8,8.3 8,7.5C8,6.7 8.7,6 9.5,6M14.5,6C15.3,6 16,6.7 16,7.5C16,8.3 15.3,9 14.5,9C13.7,9 13,8.3 13,7.5C13,6.7 13.7,6 14.5,6M17.5,10C18.3,10 19,10.7 19,11.5C19,12.3 18.3,13 17.5,13C16.7,13 16,12.3 16,11.5C16,10.7 16.7,10 17.5,10Z"}></ha-svg-icon
@@ -1160,7 +1501,7 @@
                 ></span
               >
               <span class="count">${d.length}</span>
-              <ha-svg-icon class="chev" .path=${s}></ha-svg-icon>
+              <ha-svg-icon class="chev" .path=${i}></ha-svg-icon>
             </a>
             <a class="row" href="/config/script/dashboard">
               <span class="ricon"
@@ -1174,7 +1515,7 @@
                 ></span
               >
               <span class="count">${c.length}</span>
-              <ha-svg-icon class="chev" .path=${s}></ha-svg-icon>
+              <ha-svg-icon class="chev" .path=${i}></ha-svg-icon>
             </a>
             <a class="row" href="/config/automation/dashboard">
               <span class="ricon"
@@ -1187,7 +1528,7 @@
                 ></span
               >
               <span class="count">${h.length}</span>
-              <ha-svg-icon class="chev" .path=${s}></ha-svg-icon>
+              <ha-svg-icon class="chev" .path=${i}></ha-svg-icon>
             </a>
             <a class="row" href=${`/history?area_id=${t.area_id}&back=1`}>
               <span class="ricon"
@@ -1200,13 +1541,13 @@
                   >What this room's devices have been doing</span
                 ></span
               >
-              <ha-svg-icon class="chev" .path=${s}></ha-svg-icon>
+              <ha-svg-icon class="chev" .path=${i}></ha-svg-icon>
             </a>
           </div>
         </div>
       </div>
       ${this._renderAv(t.name)} ${this._renderTest(t.name)}
-    </div>`}disconnectedCallback(){super.disconnectedCallback(),this._tStop()}_tStop(){this._tTimer&&window.clearTimeout(this._tTimer),this._tTimer=void 0}async _tRead(){try{this._tRun=await this._core(`rooms/${encodeURIComponent(this._areaId)}/prove`),this._tErr=""}catch(t){this._tErr=t.message}this._tStop(),this._tOpen&&this._tRun?.state==="running"&&(this._tTimer=window.setTimeout(()=>this._tRead(),1500))}_tOpenDialog(){this._tOpen=!0,this._tRun=void 0,this._tErr="",this._tRead()}_tClose(){this._tOpen=!1,this._tStop()}async _tStart(){this._tBusy=!0,this._tErr="";try{await this._core(`rooms/${encodeURIComponent(this._areaId)}/prove`,{}),await this._tRead()}catch(t){this._tErr=t.message}this._tBusy=!1}async _tAnswer(t){let e=this._tRun?.asking;if(e){try{await this._core(`rooms/${encodeURIComponent(this._areaId)}/prove/answer`,{id:e.id,yes:t})}catch(t){this._tErr=t.message}this._tRead()}}_renderTest(t){if(!this._tOpen)return Q;let e=this._tRun,i=e?.state==="running",s=e?.steps||[],a=e?.plan||[],o=s.map(t=>({alias:t.alias,step:t}));i&&(e.current&&!s.some(t=>t.alias===e.current)&&o.push({alias:e.current,now:!0}),a.filter(t=>!o.some(e=>e.alias.startsWith(t))).forEach(t=>o.push({alias:t})));let r=e?i?"ProOS is running each activity and reading every device back. The room ends off.":"done"===e.state?`${e.passed??0} of ${e.total??s.length} passed. The room was left off.`:"error"===e.state?e.error:"ProOS runs each of this room's activities and reads every device back, then turns the room off. The TV and speakers in this room will turn on and change while it runs.":"Asking ProOS…";return F`<ha-dialog
+    </div>`}disconnectedCallback(){super.disconnectedCallback(),this._tStop()}_tStop(){this._tTimer&&window.clearTimeout(this._tTimer),this._tTimer=void 0}async _tRead(){try{this._tRun=await this._core(`rooms/${encodeURIComponent(this._areaId)}/prove`),this._tErr=""}catch(t){this._tErr=t.message}this._tStop(),this._tOpen&&this._tRun?.state==="running"&&(this._tTimer=window.setTimeout(()=>this._tRead(),1500))}_tOpenDialog(){this._tOpen=!0,this._tRun=void 0,this._tErr="",this._tRead()}_tClose(){this._tOpen=!1,this._tStop()}async _tStart(){this._tBusy=!0,this._tErr="";try{await this._core(`rooms/${encodeURIComponent(this._areaId)}/prove`,{}),await this._tRead()}catch(t){this._tErr=t.message}this._tBusy=!1}async _tAnswer(t){let e=this._tRun?.asking;if(e){try{await this._core(`rooms/${encodeURIComponent(this._areaId)}/prove/answer`,{id:e.id,yes:t})}catch(t){this._tErr=t.message}this._tRead()}}_renderTest(t){if(!this._tOpen)return G;let e=this._tRun,s=e?.state==="running",i=e?.steps||[],a=e?.plan||[],o=i.map(t=>({alias:t.alias,step:t}));s&&(e.current&&!i.some(t=>t.alias===e.current)&&o.push({alias:e.current,now:!0}),a.filter(t=>!o.some(e=>e.alias.startsWith(t))).forEach(t=>o.push({alias:t})));let r=e?s?"ProOS is running each activity and reading every device back. The room ends off.":"done"===e.state?`${e.passed??0} of ${e.total??i.length} passed. The room was left off.`:"error"===e.state?e.error:"ProOS runs each of this room's activities and reads every device back, then turns the room off. The TV and speakers in this room will turn on and change while it runs.":"Asking ProOS…";return F`<ha-dialog
       .open=${this._tOpen}
       header-title="Test the Room"
       header-subtitle=${t}
@@ -1228,11 +1569,11 @@
             ></ha-svg-icon>`})(t)}</span>
                       <span class="rtext"
                         ><span class="rname">${t.alias}</span
-                        ><span class="rline">${(t=>{if(t.now)return"Testing now";if(!t.step)return"Waiting";let e=t.step.status||(t.step.ok?"passed":"unconfirmed"),i=t.step.final?.error;return[tz._T_WORDS[e]||e,null!=t.step.seconds?`${t.step.seconds}s`:"","passed"!==e&&i?i:""].filter(t=>!!t).join(" · ")})(t)}</span></span
+                        ><span class="rline">${(t=>{if(t.now)return"Testing now";if(!t.step)return"Waiting";let e=t.step.status||(t.step.ok?"passed":"unconfirmed"),s=t.step.final?.error;return[tL._T_WORDS[e]||e,null!=t.step.seconds?`${t.step.seconds}s`:"","passed"!==e&&s?s:""].filter(t=>!!t).join(" · ")})(t)}</span></span
                       >
                     </div>`)}
-              </div>`:Q}
-        ${i&&e.asking?F`<div class="task">
+              </div>`:G}
+        ${s&&e.asking?F`<div class="task">
                 <div class="taskq">${e.asking.question}</div>
                 <div class="avchips tbtns">
                   <button class="avchip on" @click=${()=>this._tAnswer(!0)}>
@@ -1242,8 +1583,8 @@
                     No
                   </button>
                 </div>
-              </div>`:Q}
-        ${this._tErr?F`<div class="averr">${this._tErr}</div>`:Q}
+              </div>`:G}
+        ${this._tErr?F`<div class="averr">${this._tErr}</div>`:G}
       </div>
       <ha-dialog-footer slot="footer">
         <ha-button
@@ -1255,29 +1596,29 @@
         </ha-button>
         <ha-button
           slot="primaryAction"
-          .disabled=${!e||i||this._tBusy}
+          .disabled=${!e||s||this._tBusy}
           @click=${this._tStart}
         >
           ${e&&"never_run"!==e.state?"Test again":"Start"}
         </ha-button>
       </ha-dialog-footer>
-    </ha-dialog>`}async _core(t,e){let i=await fetch(`/api/proos/${t}`,{method:void 0===e?"GET":"POST",headers:{Authorization:`Bearer ${this.hass.auth.data.access_token}`,"Content-Type":"application/json"},body:void 0===e?void 0:JSON.stringify(e)}),s={};try{s=await i.json()}catch(t){s={}}if(!i.ok)throw Error(s.error||s.message||(502===i.status?"ProOS Core is not answering":`ProOS answered ${i.status}`));return s}async _avOpenDialog(){this._avOpen=!0,this._avRec=void 0,this._avError="",this._avEdit="";try{let t=((await this._core("project/preview",{})).areas||{})[this._areaId];if(!t){this._avRec={none:!0};return}let e={},i={...t.inputs||{}},s=t.candidates||{},a=t=>!!this.hass.states[t];if([s.display,...s.sources||[],...s.audio||[]].filter(Boolean).filter(a).forEach(t=>{e[t]="none"}),t.committed){t.display&&a(t.display)&&(e[t.display]="display"),(t.sources||[]).filter(a).forEach(t=>{e[t]="source"});let i=new Set([...t.speakers||[],...t.audio||[]].filter(a)),s=new Set(t.tvaudio&&a(t.tvaudio)?[t.tvaudio]:[]);new Set([...i,...s]).forEach(t=>{e[t]=s.has(t)?"both":"speaker"})}this._avPick=e,this._avInput=i,this._avRec=t}catch(t){this._avError=t.message||String(t),this._avRec={none:!0}}}_avGroup(t){let e=this._avRec?.candidates||{};return e.display===t||this._avRec?.display===t?"display":(e.sources||[]).includes(t)||(this._avRec?.sources||[]).includes(t)?"source":"audio"}_avInputs(){let t=this._avRec?.candidates?.display||this._avRec?.display,e=t&&this._avRec?.meta?.[t]?.discrete_inputs||[],i=(Array.isArray(e)?e:[]).map(t=>"string"==typeof t?t:t?.name).filter(Boolean);return i.length?i:["HDMI 1","HDMI 2","HDMI 3","HDMI 4"]}_renderAv(t){if(!this._avOpen)return Q;let e=this._avRec,s=Object.keys(this._avPick),a=t=>{let e=this.hass.states[t],i=this.hass.entities[t],s=i?.device_id?this.hass.devices[i.device_id]:void 0;return s?.name_by_user||s?.name||e?.attributes.friendly_name||t},n=t=>{let e=this._avPick[t]||"none",i=tz._ROLE_WORDS[e];return"source"===e?[i,this._avInput[t]||"pick its input"].join(" · "):i},l=t=>{let e=this._avGroup(t);return"display"===e?["display","none"]:"source"===e?["source","none"]:["speaker","both","none"]};return F`<ha-dialog
+    </ha-dialog>`}async _core(t,e){let s=await fetch(`/api/proos/${t}`,{method:void 0===e?"GET":"POST",headers:{Authorization:`Bearer ${this.hass.auth.data.access_token}`,"Content-Type":"application/json"},body:void 0===e?void 0:JSON.stringify(e)}),i={};try{i=await s.json()}catch(t){i={}}if(!s.ok)throw Error(i.error||i.message||(502===s.status?"ProOS Core is not answering":`ProOS answered ${s.status}`));return i}async _avOpenDialog(){this._avOpen=!0,this._avRec=void 0,this._avError="",this._avEdit="";try{let t=((await this._core("project/preview",{})).areas||{})[this._areaId];if(!t){this._avRec={none:!0};return}let e={},s={...t.inputs||{}},i=t.candidates||{},a=t=>!!this.hass.states[t];if([i.display,...i.sources||[],...i.audio||[]].filter(Boolean).filter(a).forEach(t=>{e[t]="none"}),t.committed){t.display&&a(t.display)&&(e[t.display]="display"),(t.sources||[]).filter(a).forEach(t=>{e[t]="source"});let s=new Set([...t.speakers||[],...t.audio||[]].filter(a)),i=new Set(t.tvaudio&&a(t.tvaudio)?[t.tvaudio]:[]);new Set([...s,...i]).forEach(t=>{e[t]=i.has(t)?"both":"speaker"})}this._avPick=e,this._avInput=s,this._avRec=t}catch(t){this._avError=t.message||String(t),this._avRec={none:!0}}}_avGroup(t){let e=this._avRec?.candidates||{};return e.display===t||this._avRec?.display===t?"display":(e.sources||[]).includes(t)||(this._avRec?.sources||[]).includes(t)?"source":"audio"}_avInputs(){let t=this._avRec?.candidates?.display||this._avRec?.display,e=t&&this._avRec?.meta?.[t]?.discrete_inputs||[],s=(Array.isArray(e)?e:[]).map(t=>"string"==typeof t?t:t?.name).filter(Boolean);return s.length?s:["HDMI 1","HDMI 2","HDMI 3","HDMI 4"]}_renderAv(t){if(!this._avOpen)return G;let e=this._avRec,i=Object.keys(this._avPick),a=t=>{let e=this.hass.states[t],s=this.hass.entities[t],i=s?.device_id?this.hass.devices[s.device_id]:void 0;return i?.name_by_user||i?.name||e?.attributes.friendly_name||t},n=t=>{let e=this._avPick[t]||"none",s=tL._ROLE_WORDS[e];return"source"===e?[s,this._avInput[t]||"pick its input"].join(" · "):s},l=t=>{let e=this._avGroup(t);return"display"===e?["display","none"]:"source"===e?["source","none"]:["speaker","both","none"]};return F`<ha-dialog
       .open=${this._avOpen}
       header-title="AV Setup"
       header-subtitle=${t}
       @closed=${this._avClose}
     >
       <div class="avbody">
-        ${!e?F`<div class="avnote">Asking ProOS…</div>`:e.none||!s.length?F`<div class="avnote">
+        ${!e?F`<div class="avnote">Asking ProOS…</div>`:e.none||!i.length?F`<div class="avnote">
                   ${this._avError||"ProOS found no AV devices in this room. Add a TV, a source or a speaker to the room first."}
                 </div>`:F`<div class="avnote avlead">
                     What each device does in this room.
                   </div>
                   <div class="list avlist">
-                    ${s.map(t=>{let e=this._avGroup(t),s=this._avEdit===t;return F`<div class="row avrow ${s?"open":""}">
+                    ${i.map(t=>{let e=this._avGroup(t),i=this._avEdit===t;return F`<div class="row avrow ${i?"open":""}">
                           <span class="ricon"
                             ><ha-svg-icon
-                              .path=${"display"===e?r:"source"===e?i:o}
+                              .path=${"display"===e?r:"source"===e?s:o}
                             ></ha-svg-icon
                           ></span>
                           <span class="rtext"
@@ -1286,19 +1627,19 @@
                           >
                           <button
                             class="btn quiet small"
-                            @click=${()=>this._avEdit=s?"":t}
+                            @click=${()=>this._avEdit=i?"":t}
                           >
-                            ${s?"Done":"Change"}
+                            ${i?"Done":"Change"}
                           </button>
                         </div>
-                        <div class="avpick ${s?"open":""}">
+                        <div class="avpick ${i?"open":""}">
                           <div class="avpick-in">
                             <div class="avchips">
                               ${l(t).map(e=>F`<button
                                     class="avchip ${this._avPick[t]===e?"on":""}"
                                     @click=${()=>this._avPick={...this._avPick,[t]:e}}
                                   >
-                                    ${tz._ROLE_WORDS[e]}
+                                    ${tL._ROLE_WORDS[e]}
                                   </button>`)}
                             </div>
                             ${"source"===this._avPick[t]?F`<div class="avsub">
@@ -1311,14 +1652,14 @@
                                           >
                                             ${e}
                                           </button>`)}
-                                    </div>`:Q}
+                                    </div>`:G}
                           </div>
                         </div>`})}
                   </div>
                   <div class="avnote">
                     Saving tells ProOS what each device does in this room.
                   </div>
-                  ${this._avError?F`<div class="averr">${this._avError}</div>`:Q}`}
+                  ${this._avError?F`<div class="averr">${this._avError}</div>`:G}`}
       </div>
       <ha-dialog-footer slot="footer">
         <ha-button
@@ -1330,13 +1671,13 @@
         </ha-button>
         <ha-button
           slot="primaryAction"
-          .disabled=${!e||!!e.none||!s.length||this._avBusy}
+          .disabled=${!e||!!e.none||!i.length||this._avBusy}
           @click=${this._avSave}
         >
           ${this.hass.localize("ui.common.save")}
         </ha-button>
       </ha-dialog-footer>
-    </ha-dialog>`}_avClose(){this._avOpen=!1,this._avEdit=""}async _avSave(){let t=this._avRec;if(!t||t.none)return;let e=this._avPick,i=Object.keys(e).filter(t=>"display"===e[t]),s=Object.keys(e).filter(t=>"source"===e[t]),a=s.filter(t=>!this._avInput[t]);if(i.length>1){this._avError="A room has one display. Set the others to Not used.";return}if(a.length){this._avError="Pick the input each source uses on the display.",this._avEdit=a[0];return}let o=Object.keys(e).filter(t=>"both"===e[t]),r=Object.keys(e).filter(t=>"speaker"===e[t]||"both"===e[t]);if(o.length>1){this._avError="One device plays the TV's sound. Set the others to Speakers.";return}let n=i.length+s.length+o.length+r.length>0,l={};s.forEach(t=>{l[t]=this._avInput[t]}),this._avBusy=!0,this._avError="";try{let e=await this._core("project"),a={...e.areas||{}};a[this._areaId]={...t,display:i[0]||null,sources:s,inputs:l,tvaudio:o[0]||null,speakers:r,audio:[...r],committed:n},delete a[this._areaId].slots;let p=await this._core("project",{...e,areas:a});if(p.error)throw Error(p.error);this._avClose()}catch(t){this._avError=t.message||String(t)}finally{this._avBusy=!1}}_assist(){(0,t_.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}_edit(){let t=this.hass.areas[this._areaId];t&&(0,tx.showAreaRegistryDetailDialog)(this,{entry:t,updateEntry:async e=>{await (0,ty.updateAreaRegistryEntry)(this.hass.callWS,t.area_id,e)}})}constructor(...t){super(...t),this.narrow=!1,this._cat=null,this._catAsked=!1,this._avOpen=!1,this._avPick={},this._avInput={},this._avEdit="",this._avBusy=!1,this._avError="",this._tOpen=!1,this._tErr="",this._tBusy=!1}}tz._T_WORDS={passed:"Passed",witnessed:"You saw it",failed:"Failed",unconfirmed:"Not confirmed"},tz._ROLE_WORDS={none:"Not used in this room",display:"Display",source:"Source",speaker:"Speakers",both:"TV audio and speakers"},tz.styles=[tE,c`
+    </ha-dialog>`}_avClose(){this._avOpen=!1,this._avEdit=""}async _avSave(){let t=this._avRec;if(!t||t.none)return;let e=this._avPick,s=Object.keys(e).filter(t=>"display"===e[t]),i=Object.keys(e).filter(t=>"source"===e[t]),a=i.filter(t=>!this._avInput[t]);if(s.length>1){this._avError="A room has one display. Set the others to Not used.";return}if(a.length){this._avError="Pick the input each source uses on the display.",this._avEdit=a[0];return}let o=Object.keys(e).filter(t=>"both"===e[t]),r=Object.keys(e).filter(t=>"speaker"===e[t]||"both"===e[t]);if(o.length>1){this._avError="One device plays the TV's sound. Set the others to Speakers.";return}let n=s.length+i.length+o.length+r.length>0,l={};i.forEach(t=>{l[t]=this._avInput[t]}),this._avBusy=!0,this._avError="";try{let e=await this._core("project"),a={...e.areas||{}};a[this._areaId]={...t,display:s[0]||null,sources:i,inputs:l,tvaudio:o[0]||null,speakers:r,audio:[...r],committed:n},delete a[this._areaId].slots;let p=await this._core("project",{...e,areas:a});if(p.error)throw Error(p.error);this._avClose()}catch(t){this._avError=t.message||String(t)}finally{this._avBusy=!1}}_assist(){(0,tb.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}_edit(){let t=this.hass.areas[this._areaId];t&&(0,ty.showAreaRegistryDetailDialog)(this,{entry:t,updateEntry:async e=>{await (0,tx.updateAreaRegistryEntry)(this.hass.callWS,t.area_id,e)}})}constructor(...t){super(...t),this.narrow=!1,this._cat=null,this._catAsked=!1,this._avOpen=!1,this._avPick={},this._avInput={},this._avEdit="",this._avBusy=!1,this._avError="",this._tOpen=!1,this._tErr="",this._tBusy=!1}}tL._T_WORDS={passed:"Passed",witnessed:"You saw it",failed:"Failed",unconfirmed:"Not confirmed"},tL._ROLE_WORDS={none:"Not used in this room",display:"Display",source:"Source",speaker:"Speakers",both:"TV audio and speakers"},tL.styles=[tV,c`
       .hero {
         position: relative;
         height: var(--r-room-hero-h, 230px); /* 2212 (Dave 29 Dec 17:31): 1.0's room hero height, from the rulebook file */
@@ -1576,7 +1917,7 @@
           animation: none;
         }
       }
-    `],t([tv({attribute:!1})],tz.prototype,"hass",void 0),t([tv({type:Boolean})],tz.prototype,"narrow",void 0),t([tv({attribute:!1})],tz.prototype,"areaId",void 0),t([tm()],tz.prototype,"_cat",void 0),t([tm()],tz.prototype,"_avOpen",void 0),t([tm()],tz.prototype,"_avRec",void 0),t([tm()],tz.prototype,"_avPick",void 0),t([tm()],tz.prototype,"_avInput",void 0),t([tm()],tz.prototype,"_avEdit",void 0),t([tm()],tz.prototype,"_avBusy",void 0),t([tm()],tz.prototype,"_avError",void 0),t([tm()],tz.prototype,"_tOpen",void 0),t([tm()],tz.prototype,"_tRun",void 0),t([tm()],tz.prototype,"_tErr",void 0),t([tm()],tz.prototype,"_tBusy",void 0),tz=t([tu("proos-room")],tz);let tM="conversation.proos_assist";class tP extends th{connectedCallback(){super.connectedCallback();let t=document.querySelector("home-assistant")?.shadowRoot?.querySelector("home-assistant-main")?.shadowRoot;if(t&&!t.getElementById("proos-assist-own-bar")){let e=document.createElement("style");e.id="proos-assist-own-bar",e.textContent=".pro-assist,.pro-assist-fade{display:none!important}",t.appendChild(e)}}disconnectedCallback(){super.disconnectedCallback(),document.querySelector("home-assistant")?.shadowRoot?.querySelector("home-assistant-main")?.shadowRoot?.getElementById("proos-assist-own-bar")?.remove()}updated(){document.title="Assist – ProOS",this._chat&&(this._chat.scrollTop=this._chat.scrollHeight)}render(){if(!this.hass)return Q;let t=!!this.hass.states[tM];return F`<div class="page">
+    `],t([tv({attribute:!1})],tL.prototype,"hass",void 0),t([tv({type:Boolean})],tL.prototype,"narrow",void 0),t([tv({attribute:!1})],tL.prototype,"areaId",void 0),t([tm()],tL.prototype,"_cat",void 0),t([tm()],tL.prototype,"_avOpen",void 0),t([tm()],tL.prototype,"_avRec",void 0),t([tm()],tL.prototype,"_avPick",void 0),t([tm()],tL.prototype,"_avInput",void 0),t([tm()],tL.prototype,"_avEdit",void 0),t([tm()],tL.prototype,"_avBusy",void 0),t([tm()],tL.prototype,"_avError",void 0),t([tm()],tL.prototype,"_tOpen",void 0),t([tm()],tL.prototype,"_tRun",void 0),t([tm()],tL.prototype,"_tErr",void 0),t([tm()],tL.prototype,"_tBusy",void 0),tL=t([tu("proos-room")],tL);let tT="conversation.proos_assist";class tD extends th{connectedCallback(){super.connectedCallback();let t=document.querySelector("home-assistant")?.shadowRoot?.querySelector("home-assistant-main")?.shadowRoot;if(t&&!t.getElementById("proos-assist-own-bar")){let e=document.createElement("style");e.id="proos-assist-own-bar",e.textContent=".pro-assist,.pro-assist-fade{display:none!important}",t.appendChild(e)}}disconnectedCallback(){super.disconnectedCallback(),document.querySelector("home-assistant")?.shadowRoot?.querySelector("home-assistant-main")?.shadowRoot?.getElementById("proos-assist-own-bar")?.remove()}updated(){document.title="Assist – ProOS",this._chat&&(this._chat.scrollTop=this._chat.scrollHeight)}render(){if(!this.hass)return G;let t=!!this.hass.states[tT];return F`<div class="page">
       <div class="top"></div>
       <div class="titlerow">
         <div>
@@ -1586,7 +1927,7 @@
       </div>
       <div class="chat">
         ${this._lines.length?this._lines.map(t=>F`<div class=${t.who}>${t.text}</div>`):F`<div class="hint">Try “What’s on in the Family Room?” or “Why didn’t the TV come on?”</div>`}
-        ${this._busy?F`<div class="it thinking">…</div>`:Q}
+        ${this._busy?F`<div class="it thinking">…</div>`:G}
       </div>
       <form class="askbar" @submit=${this._send}>
         <input id="ask" autocomplete="off" placeholder="Ask Assist anything…" ?disabled=${this._busy||!t} />
@@ -1595,7 +1936,7 @@
           <ha-svg-icon .path=${"M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 12,14A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2M19,11C19,14.53 16.39,17.44 13,17.93V21H11V17.93C7.61,17.44 5,14.53 5,11H7A5,5 0 0,0 12,16A5,5 0 0,0 17,11H19Z"}></ha-svg-icon>
         </button>
       </form>
-    </div>`}async _send(t){t.preventDefault();let e=(this._ask?.value||"").trim();if(e&&!this._busy){this._ask.value="",this._lines=[...this._lines,{who:"me",text:e}],this._busy=!0;try{let t=await this.hass.callWS({type:"conversation/process",text:e,conversation_id:this._conversationId,language:this.hass.language,agent_id:tM});this._conversationId=t?.conversation_id||this._conversationId;let i=t?.response?.speech?.plain?.speech||"";this._lines=[...this._lines,{who:i?"it":"err",text:i||"Assist gave no answer."}]}catch(t){this._lines=[...this._lines,{who:"err",text:t?.message||"Assist could not be reached."}]}finally{this._busy=!1,this._ask?.focus()}}}_voice(){(0,t_.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"preferred",start_listening:!0})}constructor(...t){super(...t),this.narrow=!1,this._lines=[],this._busy=!1,this._conversationId=null}}tP.styles=[tE,c`
+    </div>`}async _send(t){t.preventDefault();let e=(this._ask?.value||"").trim();if(e&&!this._busy){this._ask.value="",this._lines=[...this._lines,{who:"me",text:e}],this._busy=!0;try{let t=await this.hass.callWS({type:"conversation/process",text:e,conversation_id:this._conversationId,language:this.hass.language,agent_id:tT});this._conversationId=t?.conversation_id||this._conversationId;let s=t?.response?.speech?.plain?.speech||"";this._lines=[...this._lines,{who:s?"it":"err",text:s||"Assist gave no answer."}]}catch(t){this._lines=[...this._lines,{who:"err",text:t?.message||"Assist could not be reached."}]}finally{this._busy=!1,this._ask?.focus()}}}_voice(){(0,tb.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"preferred",start_listening:!0})}constructor(...t){super(...t),this.narrow=!1,this._lines=[],this._busy=!1,this._conversationId=null}}tD.styles=[tV,c`
       .page {
         display: flex;
         flex-direction: column;
@@ -1673,7 +2014,7 @@
         opacity: 0.35;
         cursor: default;
       }
-    `],t([tv({attribute:!1})],tP.prototype,"hass",void 0),t([tv({type:Boolean})],tP.prototype,"narrow",void 0),t([tm()],tP.prototype,"_lines",void 0),t([tm()],tP.prototype,"_busy",void 0),t([tb("#ask")],tP.prototype,"_ask",void 0),t([tb(".chat")],tP.prototype,"_chat",void 0),tP=t([tu("proos-assist")],tP);let tR=window.__proosKit["resources/proos/proos-menu-rules"],tL=window.__proosKit["panels/config/devices/device-detail/integration-elements/proos/proos-core"],tD={trial:"Trial",active:"Active",ended:"Trial ended",suspended:"Suspended"};class tT extends th{connectedCallback(){super.connectedCallback(),this._load(),this._timer=window.setInterval(()=>this._load(),2e4)}willUpdate(){this.hass&&!this._first&&(this._first=!0,this._load())}disconnectedCallback(){super.disconnectedCallback(),this._timer&&window.clearInterval(this._timer)}updated(){document.title="ProOS Connect – ProOS"}async _load(){if(this.hass)try{this._r=await (0,tL.proosCore)(this.hass,"connect"),this._err=void 0}catch(t){this._err=t?.message||"ProOS Core did not answer"}}render(){let t;if(!this.hass)return Q;let e=this._r,i=e?.status==="approved",s=e&&!i&&("pending"===e.status||"pending"===e.enroll),a=e?.remote?.line,o=e?.remote?.app_url||"",r=e?.plan?tD[e.plan]||e.plan:"",n=e?.trial_ends?new Date(1e3*e.trial_ends):void 0,l=n?Math.max(0,Math.ceil((n.getTime()-Date.now())/864e5)):void 0;return F`<div class="page">
+    `],t([tv({attribute:!1})],tD.prototype,"hass",void 0),t([tv({type:Boolean})],tD.prototype,"narrow",void 0),t([tm()],tD.prototype,"_lines",void 0),t([tm()],tD.prototype,"_busy",void 0),t([tf("#ask")],tD.prototype,"_ask",void 0),t([tf(".chat")],tD.prototype,"_chat",void 0),tD=t([tu("proos-assist")],tD);let tj=window.__proosKit["panels/config/devices/device-detail/integration-elements/proos/proos-core"],tU={trial:"Trial",active:"Active",ended:"Trial ended",suspended:"Suspended"};class tI extends th{connectedCallback(){super.connectedCallback(),this._load(),this._timer=window.setInterval(()=>this._load(),2e4)}willUpdate(){this.hass&&!this._first&&(this._first=!0,this._load())}disconnectedCallback(){super.disconnectedCallback(),this._timer&&window.clearInterval(this._timer)}updated(){document.title="ProOS Connect – ProOS"}async _load(){if(this.hass)try{this._r=await (0,tj.proosCore)(this.hass,"connect"),this._err=void 0}catch(t){this._err=t?.message||"ProOS Core did not answer"}}render(){let t;if(!this.hass)return G;let e=this._r,s=e?.status==="approved",i=e&&!s&&("pending"===e.status||"pending"===e.enroll),a=e?.remote?.line,o=e?.remote?.app_url||"",r=e?.plan?tU[e.plan]||e.plan:"",n=e?.trial_ends?new Date(1e3*e.trial_ends):void 0,l=n?Math.max(0,Math.ceil((n.getTime()-Date.now())/864e5)):void 0;return F`<div class="page">
       <div class="top">
         <button class="assist" @click=${this._assist}>${this.hass.localize("ui.dialogs.voice_command.how_can_i_help")}</button>
       </div>
@@ -1684,20 +2025,20 @@
         </div>
       </div>
       ${""}
-      ${(t=(0,tR.proSectionTabs)(window.location.pathname))&&t.length?F`<div class="tabs">${t.map(t=>F`<a class=${t.on?"on":""} href=${t.href}>${t.label}</a>`)}</div>`:Q}
-      ${this._err&&!e?F`<div class="list"><div class="empty">${this._err}</div></div>`:Q}
-      ${!e&&!this._err?F`<div class="list"><div class="empty">Reading…</div></div>`:Q}
+      ${(t=(0,tR.proSectionTabs)(window.location.pathname))&&t.length?F`<div class="tabs">${t.map(t=>F`<a class=${t.on?"on":""} href=${t.href}>${t.label}</a>`)}</div>`:G}
+      ${this._err&&!e?F`<div class="list"><div class="empty">${this._err}</div></div>`:G}
+      ${!e&&!this._err?F`<div class="list"><div class="empty">Reading…</div></div>`:G}
       ${e?F`<div class="head">This Home</div>
             <div class="list">
               <div class="row">
-                <span class="ricon ${i?"green":s?"amber":"red"}"
-                  ><ha-svg-icon .path=${i?"M13 19C13 19.34 13.04 19.67 13.09 20H6.5C5 20 3.69 19.5 2.61 18.43C1.54 17.38 1 16.09 1 14.58C1 13.28 1.39 12.12 2.17 11.1S4 9.43 5.25 9.15C5.67 7.62 6.5 6.38 7.75 5.43S10.42 4 12 4C13.95 4 15.6 4.68 16.96 6.04C18.32 7.4 19 9.05 19 11C20.15 11.13 21.1 11.63 21.86 12.5C22.37 13.07 22.7 13.71 22.86 14.42C21.82 13.54 20.5 13 19 13C18.89 13 18.79 13 18.68 13C18.62 13 18.56 13 18.5 13H17V11C17 9.62 16.5 8.44 15.54 7.46C14.56 6.5 13.38 6 12 6S9.44 6.5 8.46 7.46C7.5 8.44 7 9.62 7 11H6.5C5.53 11 4.71 11.34 4.03 12.03C3.34 12.71 3 13.53 3 14.5S3.34 16.29 4.03 17C4.71 17.66 5.53 18 6.5 18H13.09C13.04 18.33 13 18.66 13 19M17.75 19.43L16.16 17.84L15 19L17.75 22L22.5 17.25L21.34 15.84L17.75 19.43Z":"M19.8 22.6L17.15 20H6.5Q4.2 20 2.6 18.4T1 14.5Q1 12.58 2.19 11.08 3.38 9.57 5.25 9.15 5.33 8.95 5.4 8.76 5.5 8.57 5.55 8.35L1.4 4.2L2.8 2.8L21.2 21.2M6.5 18H15.15L7.1 9.95Q7.05 10.23 7.03 10.5 7 10.73 7 11H6.5Q5.05 11 4.03 12.03 3 13.05 3 14.5 3 15.95 4.03 17 5.05 18 6.5 18M11.13 14M21.6 18.75L20.15 17.35Q20.58 17 20.79 16.54 21 16.08 21 15.5 21 14.45 20.27 13.73 19.55 13 18.5 13H17V11Q17 8.93 15.54 7.46 14.08 6 12 6 11.33 6 10.7 6.16 10.07 6.33 9.5 6.68L8.05 5.23Q8.93 4.63 9.91 4.31 10.9 4 12 4 14.93 4 16.96 6.04 19 8.07 19 11 20.73 11.2 21.86 12.5 23 13.78 23 15.5 23 16.5 22.63 17.31 22.25 18.15 21.6 18.75M14.83 12.03Z"}></ha-svg-icon
+                <span class="ricon ${s?"green":i?"amber":"red"}"
+                  ><ha-svg-icon .path=${s?"M13 19C13 19.34 13.04 19.67 13.09 20H6.5C5 20 3.69 19.5 2.61 18.43C1.54 17.38 1 16.09 1 14.58C1 13.28 1.39 12.12 2.17 11.1S4 9.43 5.25 9.15C5.67 7.62 6.5 6.38 7.75 5.43S10.42 4 12 4C13.95 4 15.6 4.68 16.96 6.04C18.32 7.4 19 9.05 19 11C20.15 11.13 21.1 11.63 21.86 12.5C22.37 13.07 22.7 13.71 22.86 14.42C21.82 13.54 20.5 13 19 13C18.89 13 18.79 13 18.68 13C18.62 13 18.56 13 18.5 13H17V11C17 9.62 16.5 8.44 15.54 7.46C14.56 6.5 13.38 6 12 6S9.44 6.5 8.46 7.46C7.5 8.44 7 9.62 7 11H6.5C5.53 11 4.71 11.34 4.03 12.03C3.34 12.71 3 13.53 3 14.5S3.34 16.29 4.03 17C4.71 17.66 5.53 18 6.5 18H13.09C13.04 18.33 13 18.66 13 19M17.75 19.43L16.16 17.84L15 19L17.75 22L22.5 17.25L21.34 15.84L17.75 19.43Z":"M19.8 22.6L17.15 20H6.5Q4.2 20 2.6 18.4T1 14.5Q1 12.58 2.19 11.08 3.38 9.57 5.25 9.15 5.33 8.95 5.4 8.76 5.5 8.57 5.55 8.35L1.4 4.2L2.8 2.8L21.2 21.2M6.5 18H15.15L7.1 9.95Q7.05 10.23 7.03 10.5 7 10.73 7 11H6.5Q5.05 11 4.03 12.03 3 13.05 3 14.5 3 15.95 4.03 17 5.05 18 6.5 18M11.13 14M21.6 18.75L20.15 17.35Q20.58 17 20.79 16.54 21 16.08 21 15.5 21 14.45 20.27 13.73 19.55 13 18.5 13H17V11Q17 8.93 15.54 7.46 14.08 6 12 6 11.33 6 10.7 6.16 10.07 6.33 9.5 6.68L8.05 5.23Q8.93 4.63 9.91 4.31 10.9 4 12 4 14.93 4 16.96 6.04 19 8.07 19 11 20.73 11.2 21.86 12.5 23 13.78 23 15.5 23 16.5 22.63 17.31 22.25 18.15 21.6 18.75M14.83 12.03Z"}></ha-svg-icon
                 ></span>
                 <span class="rtext"
-                  ><span class="rname">${i?"Linked to ProOS Connect":s?"Waiting for ProOS Connect":"Not linked"}</span
-                  ><span class="rline">${e.name||""}${e.box_id?F` · ${e.box_id}`:Q}${!i&&e.why?F` · ${e.why}`:Q}</span></span
+                  ><span class="rname">${s?"Linked to ProOS Connect":i?"Waiting for ProOS Connect":"Not linked"}</span
+                  ><span class="rline">${e.name||""}${e.box_id?F` · ${e.box_id}`:G}${!s&&e.why?F` · ${e.why}`:G}</span></span
                 >
-                <span class="chip ${i?"green":"amber"}">${i?"Linked":"Not Linked"}</span>
+                <span class="chip ${s?"green":"amber"}">${s?"Linked":"Not Linked"}</span>
               </div>
               ${r?F`<div class="row">
                     <span class="ricon ${"ended"===e.plan||"suspended"===e.plan?"red":"blue"}"
@@ -1709,23 +2050,23 @@
                         >${"trial"===e.plan&&n?`Ends ${n.toLocaleDateString(void 0,{day:"numeric",month:"long",year:"numeric"})} \xb7 ${l} ${1===l?"day":"days"} left`:"ended"===e.plan?"Remote access is closed. The home still works at home.":""}</span
                       ></span
                     >
-                  </div>`:Q}
+                  </div>`:G}
             </div>
             <div class="head">Remote Access</div>
             <div class="list">
               <div class="row">
                 <span class="ricon ${"open"===a?"green":"amber"}"><ha-svg-icon .path=${"M17.9,17.39C17.64,16.59 16.89,16 16,16H15V13A1,1 0 0,0 14,12H8V10H10A1,1 0 0,0 11,9V7H13A2,2 0 0,0 15,5V4.59C17.93,5.77 20,8.64 20,12C20,14.08 19.2,15.97 17.9,17.39M11,19.93C7.05,19.44 4,16.08 4,12C4,11.38 4.08,10.78 4.21,10.21L9,15V16A2,2 0 0,0 11,18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"}></ha-svg-icon></span>
                 <span class="rtext"
-                  ><span class="rname">${"open"===a?"On":i?"Connecting…":"Off"}</span
-                  ><span class="rline wrap">${"open"===a&&o?o:i?"The line to ProOS Connect is opening.":"Opens once this home is linked."}</span></span
+                  ><span class="rname">${"open"===a?"On":s?"Connecting…":"Off"}</span
+                  ><span class="rline wrap">${"open"===a&&o?o:s?"The line to ProOS Connect is opening.":"Opens once this home is linked."}</span></span
                 >
                 ${"open"===a&&o?F`<button class="btn small quiet" @click=${()=>this._copy(o)}>
                       <ha-svg-icon .path=${"M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"}></ha-svg-icon> ${this._copied?"Copied":"Copy"}
-                    </button>`:Q}
+                    </button>`:G}
               </div>
             </div>
-            <div class="foot">Read ${e.at?new Date(1e3*e.at).toLocaleTimeString():"—"} · refreshed every 20 seconds</div>`:Q}
-    </div>`}async _copy(t){try{await navigator.clipboard.writeText(t),this._copied=!0,window.setTimeout(()=>{this._copied=!1},2e3)}catch(t){}}_assist(){(0,t_.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}constructor(...t){super(...t),this.narrow=!1,this._copied=!1,this._first=!1}}tT.styles=[tE,c`
+            <div class="foot">Read ${e.at?new Date(1e3*e.at).toLocaleTimeString():"—"} · refreshed every 20 seconds</div>`:G}
+    </div>`}async _copy(t){try{await navigator.clipboard.writeText(t),this._copied=!0,window.setTimeout(()=>{this._copied=!1},2e3)}catch(t){}}_assist(){(0,tb.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}constructor(...t){super(...t),this.narrow=!1,this._copied=!1,this._first=!1}}tI.styles=[tV,c`
       .foot {
         margin-top: 14px;
         color: var(--secondary-text-color);
@@ -1735,22 +2076,22 @@
         --mdc-icon-size: 16px;
         margin-inline-end: 4px;
       }
-    `],t([tv({attribute:!1})],tT.prototype,"hass",void 0),t([tv({type:Boolean})],tT.prototype,"narrow",void 0),t([tm()],tT.prototype,"_r",void 0),t([tm()],tT.prototype,"_err",void 0),t([tm()],tT.prototype,"_copied",void 0),tT=t([tu("proos-connect")],tT);let tj=window.__proosKit["common/dom/fire_event"],tI=window.__proosKit["data/config_entries"],tU=window.__proosKit["data/device/device_registry"],tN=window.__proosKit["data/integration"],tB=window.__proosKit["util/brands-url"],tW=window.__proosKit["panels/config/devices/device-registry-detail/show-dialog-device-registry-detail"];class tK extends th{get _deviceId(){return decodeURIComponent(window.location.pathname.split("/proos-device/")[1]||"").replace(/\/.*$/,"")}willUpdate(){let t=this._deviceId;this.hass&&this._asked!==t&&this.hass.devices[t]&&(this._asked=t,this._load(t))}updated(){let t=this.hass?.devices[this._deviceId];t&&(document.title=`${t.name_by_user||t.name} – ProOS`)}async _load(t){let e=this.hass.devices[t],[i,s,a]=await Promise.all([(0,tI.getConfigEntries)(this.hass),this.hass.callWS({type:"config/entity_registry/list"}),this.hass.callWS({type:"history/history_during_period",start_time:new Date(Date.now()-1728e5).toISOString(),entity_ids:this._activityIds(t),minimal_response:!0,no_attributes:!0,significant_changes_only:!0}).catch(()=>({}))]),o=e.primary_config_entry||e.config_entries[0];this._entry=i.find(t=>t.entry_id===o),this._entry&&this.hass.loadBackendTranslation("title",[this._entry.domain]),this._disabled=s.filter(e=>e.device_id===t&&e.disabled_by).map(t=>({entity_id:t.entity_id,name:t.name||t.original_name||t.entity_id}));let r=t=>this._short(String(this.hass.states[t]?.attributes.friendly_name||t)),n=t=>t.charAt(0).toUpperCase()+t.slice(1).replace(/_/g," "),l=[];for(let[t,e]of Object.entries(a)){let i=[];for(let t=0;t<e.length;t++){let s=e[t],a=e[t+1],o=i[i.length-1];if("unavailable"===s.s&&a&&a.lu-s.lu<120&&o&&a.s===o.s){t++;continue}o&&o.s===s.s||i.push(s)}for(let e of i.slice(1))l.push({when:1e3*e.lu,name:r(t),state:n(e.s)})}l.sort((t,e)=>e.when-t.when),this._activity=l.slice(0,10)}_activityIds(t){let e=Object.values(this.hass.entities).filter(e=>e.device_id===t),i=e.filter(t=>!t.entity_category);return(i.length?i:e).map(t=>t.entity_id)}_short(t){let e=this.hass.devices[this._deviceId],i=e&&(e.name_by_user||e.name)||"";return i&&t.startsWith(i)&&t.length>i.length?t.slice(i.length).trim():t}_parts(){let t=this._deviceId;return Object.values(this.hass.entities).filter(e=>e.device_id===t&&this.hass.states[e.entity_id]).map(t=>{let e=this.hass.states[t.entity_id],i=t.entity_id.split(".")[0],s=t.entity_category?"diagnostic":["sensor","binary_sensor"].includes(i)?"sensors":"controls";return{id:t.entity_id,name:this._short(String(e.attributes.friendly_name||t.entity_id)),kind:i.replace("_"," "),state:this.hass.formatEntityState(e),on:["on","playing","open","home"].includes(e.state),group:s}}).sort((t,e)=>t.name.localeCompare(e.name))}render(){if(!this.hass)return Q;let t=this.hass.devices[this._deviceId];if(!t)return F`<div class="page"><div class="top"><a class="pill" href="/config/devices/dashboard">‹ Devices</a></div><h1>Device not found</h1></div>`;let e=this._parts(),i=t=>e.filter(e=>e.group===t),a=e.length>0&&e.filter(t=>"diagnostic"!==t.group).every(t=>"unavailable"===this.hass.states[t.id].state),o=this._entry?.domain,r=o?(0,tN.domainToName)(this.hass.localize,o):"",n=t.area_id?this.hass.areas[t.area_id]?.name:void 0,l=(t,e)=>{let s=i(t);return s.length&&("all"===this._filter||this._filter===t)?F`<div class="card">
-        <div class="chead"><span>${e}</span><span class="n">${s.length}</span></div>
-        ${s.map(t=>F`<a class="part" href="#" @click=${e=>this._more(e,t.id)}>
+    `],t([tv({attribute:!1})],tI.prototype,"hass",void 0),t([tv({type:Boolean})],tI.prototype,"narrow",void 0),t([tm()],tI.prototype,"_r",void 0),t([tm()],tI.prototype,"_err",void 0),t([tm()],tI.prototype,"_copied",void 0),tI=t([tu("proos-connect")],tI);let tN=window.__proosKit["common/dom/fire_event"],tB=window.__proosKit["data/config_entries"],tW=window.__proosKit["data/device/device_registry"],tK=window.__proosKit["data/integration"],tZ=window.__proosKit["util/brands-url"],tq=window.__proosKit["panels/config/devices/device-registry-detail/show-dialog-device-registry-detail"];class tF extends th{get _deviceId(){return decodeURIComponent(window.location.pathname.split("/proos-device/")[1]||"").replace(/\/.*$/,"")}willUpdate(){let t=this._deviceId;this.hass&&this._asked!==t&&this.hass.devices[t]&&(this._asked=t,this._load(t))}updated(){let t=this.hass?.devices[this._deviceId];t&&(document.title=`${t.name_by_user||t.name} – ProOS`)}async _load(t){let e=this.hass.devices[t],[s,i,a]=await Promise.all([(0,tB.getConfigEntries)(this.hass),this.hass.callWS({type:"config/entity_registry/list"}),this.hass.callWS({type:"history/history_during_period",start_time:new Date(Date.now()-1728e5).toISOString(),entity_ids:this._activityIds(t),minimal_response:!0,no_attributes:!0,significant_changes_only:!0}).catch(()=>({}))]),o=e.primary_config_entry||e.config_entries[0];this._entry=s.find(t=>t.entry_id===o),this._entry&&this.hass.loadBackendTranslation("title",[this._entry.domain]),this._disabled=i.filter(e=>e.device_id===t&&e.disabled_by).map(t=>({entity_id:t.entity_id,name:t.name||t.original_name||t.entity_id}));let r=t=>this._short(String(this.hass.states[t]?.attributes.friendly_name||t)),n=t=>t.charAt(0).toUpperCase()+t.slice(1).replace(/_/g," "),l=[];for(let[t,e]of Object.entries(a)){let s=[];for(let t=0;t<e.length;t++){let i=e[t],a=e[t+1],o=s[s.length-1];if("unavailable"===i.s&&a&&a.lu-i.lu<120&&o&&a.s===o.s){t++;continue}o&&o.s===i.s||s.push(i)}for(let e of s.slice(1))l.push({when:1e3*e.lu,name:r(t),state:n(e.s)})}l.sort((t,e)=>e.when-t.when),this._activity=l.slice(0,10)}_activityIds(t){let e=Object.values(this.hass.entities).filter(e=>e.device_id===t),s=e.filter(t=>!t.entity_category);return(s.length?s:e).map(t=>t.entity_id)}_short(t){let e=this.hass.devices[this._deviceId],s=e&&(e.name_by_user||e.name)||"";return s&&t.startsWith(s)&&t.length>s.length?t.slice(s.length).trim():t}_parts(){let t=this._deviceId;return Object.values(this.hass.entities).filter(e=>e.device_id===t&&this.hass.states[e.entity_id]).map(t=>{let e=this.hass.states[t.entity_id],s=t.entity_id.split(".")[0],i=t.entity_category?"diagnostic":["sensor","binary_sensor"].includes(s)?"sensors":"controls";return{id:t.entity_id,name:this._short(String(e.attributes.friendly_name||t.entity_id)),kind:s.replace("_"," "),state:this.hass.formatEntityState(e),on:["on","playing","open","home"].includes(e.state),group:i}}).sort((t,e)=>t.name.localeCompare(e.name))}render(){if(!this.hass)return G;let t=this.hass.devices[this._deviceId];if(!t)return F`<div class="page"><div class="top"><a class="pill" href="/config/devices/dashboard">‹ Devices</a></div><h1>Device not found</h1></div>`;let e=this._parts(),s=t=>e.filter(e=>e.group===t),a=e.length>0&&e.filter(t=>"diagnostic"!==t.group).every(t=>"unavailable"===this.hass.states[t.id].state),o=this._entry?.domain,r=o?(0,tK.domainToName)(this.hass.localize,o):"",n=t.area_id?this.hass.areas[t.area_id]?.name:void 0,l=(t,e)=>{let i=s(t);return i.length&&("all"===this._filter||this._filter===t)?F`<div class="card">
+        <div class="chead"><span>${e}</span><span class="n">${i.length}</span></div>
+        ${i.map(t=>F`<a class="part" href="#" @click=${e=>this._more(e,t.id)}>
             <span class="pt"><span class="pn">${t.name}</span><span class="pk">${t.kind}</span></span>
             <span class="chip ${t.on?"green":""}">${t.state}</span>
           </a>`)}
-      </div>`:Q},p=new Map;for(let t of this._activity){let e=new Date(t.when),i=new Date,s=new Date(Date.now()-864e5),a=e.toDateString()===i.toDateString()?"Today":e.toDateString()===s.toDateString()?"Yesterday":e.toLocaleDateString([],{weekday:"long"});p.set(a,[...p.get(a)||[],t])}return F`<div class="page">
+      </div>`:G},p=new Map;for(let t of this._activity){let e=new Date(t.when),s=new Date,i=new Date(Date.now()-864e5),a=e.toDateString()===s.toDateString()?"Today":e.toDateString()===i.toDateString()?"Yesterday":e.toLocaleDateString([],{weekday:"long"});p.set(a,[...p.get(a)||[],t])}return F`<div class="page">
       <div class="top">
         ${o?F`<a class="pill" href=${`/config/integrations/integration/${o}`}>‹ ${r}</a>`:F`<a class="pill" href="/config/devices/dashboard">‹ Devices</a>`}
         <button class="assist" @click=${this._assist}>${this.hass.localize("ui.dialogs.voice_command.how_can_i_help")}</button>
       </div>
       <h1>${t.name_by_user||t.name}</h1>
       <div class="info">
-        ${o?F`<span class="logo"><img alt="" src=${(0,tB.brandsUrl)({domain:o,type:"icon",darkOptimized:!0},this.hass.auth.data.hassUrl)} crossorigin="anonymous" referrerpolicy="no-referrer" /></span>`:Q}
+        ${o?F`<span class="logo"><img alt="" src=${(0,tZ.brandsUrl)({domain:o,type:"icon",darkOptimized:!0},this.hass.auth.data.hassUrl)} crossorigin="anonymous" referrerpolicy="no-referrer" /></span>`:G}
         <span class="who"><span class="mk">${[t.manufacturer,t.model].filter(Boolean).join(" ")}</span><span class="it">${r}${n?` \xb7 ${n}`:""}</span></span>
-        ${t.sw_version?F`<span class="fw"><span class="fl">Firmware</span><span class="fv">${t.sw_version}</span></span>`:Q}
+        ${t.sw_version?F`<span class="fw"><span class="fl">Firmware</span><span class="fv">${t.sw_version}</span></span>`:G}
         <span class="grow"></span>
         <span class="chip ${a?"red":"green"}">${a?"Unavailable":"Connected"}</span>
         <button class="btn quiet small" @click=${this._editDevice}>${n?"Move Room":"Add to Room"}</button>
@@ -1758,7 +2099,7 @@
         <button class="btn quiet small" @click=${()=>(0,tS.navigate)(`/config/devices/device/${t.id}`)}>Full Details</button>
       </div>
       <div class="filters">
-        ${[["all","All",e.length],["controls","Controls",i("controls").length],["sensors","Sensors",i("sensors").length],["diagnostic","Diagnostic",i("diagnostic").length],["off","Off",this._disabled.length]].map(([t,e,i])=>F`<button class="f ${this._filter===t?"on":""}" @click=${()=>this._filter=t}>${e}${"all"===t?Q:F` <span>${i}</span>`}</button>`)}
+        ${[["all","All",e.length],["controls","Controls",s("controls").length],["sensors","Sensors",s("sensors").length],["diagnostic","Diagnostic",s("diagnostic").length],["off","Off",this._disabled.length]].map(([t,e,s])=>F`<button class="f ${this._filter===t?"on":""}" @click=${()=>this._filter=t}>${e}${"all"===t?G:F` <span>${s}</span>`}</button>`)}
       </div>
       <div class="cols">
         <div>
@@ -1766,7 +2107,7 @@
           ${"off"===this._filter?F`<div class="card">
                 <div class="chead"><span>Off</span><span class="n">${this._disabled.length}</span></div>
                 ${this._disabled.length?this._disabled.map(t=>F`<div class="part"><span class="pt"><span class="pn">${this._short(t.name)}</span><span class="pk">turned off</span></span></div>`):F`<div class="empty">Nothing is turned off.</div>`}
-              </div>`:Q}
+              </div>`:G}
         </div>
         <div>
           <div class="card">
@@ -1779,11 +2120,11 @@
           </div>
           <a class="card link" href=${`/config/devices/device/${t.id}`}>
             <span class="pt"><span class="pn">Full Details</span><span class="pk plain">Every setting for this device</span></span>
-            <ha-svg-icon class="chev" .path=${s}></ha-svg-icon>
+            <ha-svg-icon class="chev" .path=${i}></ha-svg-icon>
           </a>
         </div>
       </div>
-    </div>`}_more(t,e){t.preventDefault(),(0,tj.fireEvent)(this,"hass-more-info",{entityId:e})}_editDevice(){let t=this.hass.devices[this._deviceId];t&&(0,tW.showDeviceRegistryDetailDialog)(this,{device:t,updateEntry:async e=>{await (0,tU.updateDeviceRegistryEntry)(this.hass.callWS,t.id,e)}})}_assist(){(0,t_.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}constructor(...t){super(...t),this.narrow=!1,this._filter="all",this._disabled=[],this._activity=[],this._asked=""}}tK.styles=[tE,c`
+    </div>`}_more(t,e){t.preventDefault(),(0,tN.fireEvent)(this,"hass-more-info",{entityId:e})}_editDevice(){let t=this.hass.devices[this._deviceId];t&&(0,tq.showDeviceRegistryDetailDialog)(this,{device:t,updateEntry:async e=>{await (0,tW.updateDeviceRegistryEntry)(this.hass.callWS,t.id,e)}})}_assist(){(0,tb.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}constructor(...t){super(...t),this.narrow=!1,this._filter="all",this._disabled=[],this._activity=[],this._asked=""}}tF.styles=[tV,c`
       h1 {
         margin: 14px 0 14px;
       }
@@ -1919,12 +2260,12 @@
         font-size: 12px;
         color: var(--secondary-text-color);
       }
-    `],t([tv({attribute:!1})],tK.prototype,"hass",void 0),t([tv({type:Boolean})],tK.prototype,"narrow",void 0),t([tm()],tK.prototype,"_filter",void 0),t([tm()],tK.prototype,"_entry",void 0),t([tm()],tK.prototype,"_disabled",void 0),t([tm()],tK.prototype,"_activity",void 0),tK=t([tu("proos-device")],tK);class tq extends th{updated(){document.title="ProOS Help – ProOS"}render(){if(!this.hass)return Q;let t=(new URLSearchParams(window.location.search).get("topic")||"").replace(/^\/(docs|integrations)\//,"").replace(/[#?].*$/,"").replace(/[/_-]+/g," ").trim();return F`<div class="page">
+    `],t([tv({attribute:!1})],tF.prototype,"hass",void 0),t([tv({type:Boolean})],tF.prototype,"narrow",void 0),t([tm()],tF.prototype,"_filter",void 0),t([tm()],tF.prototype,"_entry",void 0),t([tm()],tF.prototype,"_disabled",void 0),t([tm()],tF.prototype,"_activity",void 0),tF=t([tu("proos-device")],tF);class tY extends th{updated(){document.title="ProOS Help – ProOS"}render(){if(!this.hass)return G;let t=(new URLSearchParams(window.location.search).get("topic")||"").replace(/^\/(docs|integrations)\//,"").replace(/[#?].*$/,"").replace(/[/_-]+/g," ").trim();return F`<div class="page">
       <div class="top"><a class="pill" href="#" @click=${this._back}>‹ Back</a></div>
       <div class="titlerow">
         <div>
           <h1>ProOS Help</h1>
-          ${t?F`<div class="sub">Topic: ${t}</div>`:Q}
+          ${t?F`<div class="sub">Topic: ${t}</div>`:G}
         </div>
       </div>
       <div class="card">
@@ -1932,7 +2273,7 @@
         <button @click=${this._assist}>Ask Assist</button>
         <p class="small">For anything else, contact your ProOS installer.</p>
       </div>
-    </div>`}_assist(){(0,t_.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}_back(t){t.preventDefault(),history.back()}constructor(...t){super(...t),this.narrow=!1}}tq.styles=[tE,c`
+    </div>`}_assist(){(0,tb.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}_back(t){t.preventDefault(),history.back()}constructor(...t){super(...t),this.narrow=!1}}tY.styles=[tV,c`
     :host {
       display: block;
       height: 100%;
@@ -1977,14 +2318,14 @@
       text-decoration: none;
       font-weight: 600;
     }
-  `],t([tv({attribute:!1})],tq.prototype,"hass",void 0),t([tv({type:Boolean})],tq.prototype,"narrow",void 0),tq=t([tu("proos-help")],tq);let tZ=window.__proosKit["data/image_upload"],tF=async(t,e,i)=>{let s=await fetch(`/api/proos/${e}`,{method:void 0===i?"GET":"POST",headers:{Authorization:`Bearer ${t.auth.data.access_token}`,"Content-Type":"application/json"},body:void 0===i?void 0:JSON.stringify(i)}),a={};try{a=await s.json()}catch(t){a={}}if(!s.ok)throw Error(a.error||`ProOS answered ${s.status}`);return a};class tY extends th{updated(t){this.instant&&t.has("_staged")&&this._staged&&!this._busy&&this._save();let e=`${this.kind}|${this.name}`;this.hass&&e!==this._openedFor&&(this._openedFor=e,this._opening())}get _shown(){return this._staged?this._staged.url:this.value||this._fallback}render(){let t=this._shown;return F`
+  `],t([tv({attribute:!1})],tY.prototype,"hass",void 0),t([tv({type:Boolean})],tY.prototype,"narrow",void 0),tY=t([tu("proos-help")],tY);let tG=window.__proosKit["data/image_upload"],tQ=async(t,e,s)=>{let i=await fetch(`/api/proos/${e}`,{method:void 0===s?"GET":"POST",headers:{Authorization:`Bearer ${t.auth.data.access_token}`,"Content-Type":"application/json"},body:void 0===s?void 0:JSON.stringify(s)}),a={};try{a=await i.json()}catch(t){a={}}if(!i.ok)throw Error(a.error||`ProOS answered ${i.status}`);return a};class tJ extends th{updated(t){this.instant&&t.has("_staged")&&this._staged&&!this._busy&&this._save();let e=`${this.kind}|${this.name}`;this.hass&&e!==this._openedFor&&(this._openedFor=e,this._opening())}get _shown(){return this._staged?this._staged.url:this.value||this._fallback}render(){let t=this._shown;return F`
       <div class="lbl">Background</div>
       <div
         class="prev ${t?"has":""}"
         style=${t?`background-image:url('${t}')`:""}
       >
-        ${t?Q:F`<span class="none">No image</span>`}
-        ${this._making?F`<div class="making">Creating your picture…</div>`:Q}
+        ${t?G:F`<span class="none">No image</span>`}
+        ${this._making?F`<div class="making">Creating your picture…</div>`:G}
       </div>
       <div class="gen">
         <input
@@ -2020,7 +2361,7 @@
               style="background-image:url('${t.thumb}')"
               @click=${()=>this._pick(t)}
             >
-              ${t.label?F`<span>${t.label}</span>`:Q}
+              ${t.label?F`<span>${t.label}</span>`:G}
             </button>`)}
       </div>
       <div class="save" style=${this.instant?"display:none":""}>
@@ -2033,7 +2374,7 @@
         </button>
         <button ?disabled=${!this._staged} @click=${this._cancel}>Cancel</button>
       </div>
-    `}async _opening(){try{let t="scene"===this.kind?"scenes/art/styles":"rooms/art/styles",e=await tF(this.hass,`${t}?name=${encodeURIComponent(this.name||"")}`);if(this._tiles=this._openingTiles(e),"scene"===this.kind)this._fallback=e.styles&&e.styles[0]||null;else if("area"===this.kind)try{let t=await tF(this.hass,"rooms/photos"),e=String(this.name||"").toLowerCase().replace(/[^a-z0-9 ]+/g," "),i=null;for(let s of t.catalog||[])for(let t of s.keywords||[])!i&&t&&e.includes(t)&&(i=s.url);this._fallback=i||t.default||null}catch(t){this._fallback=null}!1===e.can_generate&&(this._note="No image key set — Find will show pictures and a matched style.")}catch(t){this._tiles=[],this._note="Core did not answer."}}_openingTiles(t){let e=(Array.isArray(t&&t.in_use)?t.in_use:[]).filter(t=>t&&t.url).slice(0,12),i={};e.forEach(t=>{i[String(t.url).split("?")[0]]=1});let s=(t&&t.styles||[]).filter(t=>!i[String(t).split("?")[0]]);return[...e.map(t=>{let e;return{thumb:String((e=t.thumb||t.url)||"").startsWith("/photo/")?`/api/proos${e}`:String(e||""),url:t.url}}),...s.map(t=>({thumb:t,url:t}))]}async _find(){let t=this._words.trim();if(!t){this._note="Type what you are looking for first — anything: a room, a view, a car.";return}let e=++this._tok;this._picked=!1,this._make(t,e),this._finding=!0;try{let i=await tF(this.hass,`photos/search?q=${encodeURIComponent(t)}`);if(e!==this._tok)return;let s=this._tiles.filter(t=>t.made),a=(i.photos||[]).map(t=>({thumb:t.thumb||t.url,url:t.url})),o=this._openingTiles({in_use:i.in_use||[],styles:[]}),r={};this._tiles=[...s,...a,...o].filter(t=>{let e=String(t.url).split("?")[0];return!r[e]&&(r[e]=1,!0)}),s.length||(this._note=a.length?"Tap one, then Save — or wait for the picture being created for you.":"Your picture is being created.")}catch(t){this._note=t.message}this._finding=!1}async _make(t,e){this._making=!0;try{let i,s=await tF(this.hass,"scene"===this.kind?"scenes/art":"rooms/art",{name:this.name||t,describe:t});if(e!==this._tok)return;let a=null;if(s.b64){let t=atob(s.b64),e=new Uint8Array(t.length);for(let i=0;i<t.length;i++)e[i]=t.charCodeAt(i);i=new Blob([e],{type:"image/png"});let o=URL.createObjectURL(i);a={thumb:o,url:o,made:!0,label:"Created for You"}}else s.url&&(a={thumb:s.url,url:s.url,made:!0,label:"Matched Style"});if(!a){this._note="Couldn't create a picture this time — pick one below, or try other words.";return}a.blob=i,this._tiles=[a,...this._tiles.filter(t=>!t.made)],this._picked||(this._staged={url:a.url,blob:i},this._note=s.b64?"Created for you — press Save to apply it.":"No image key — applied a matched style. Press Save to keep it.")}catch(t){e===this._tok&&(this._note="Couldn't create a picture this time — pick one below, or try other words.")}finally{e===this._tok&&(this._making=!1)}}_pick(t){this._picked=!0,this._staged={url:t.url,blob:t.blob},this._note=t.made?"Created for you — press Save to apply it.":"Press Save to keep it."}_useMyOwn(){let t=document.createElement("input");t.type="file",t.accept="image/*",t.onchange=()=>{let e=t.files?.[0];e&&(this._picked=!0,this._staged={url:URL.createObjectURL(e),blob:e},this._note="Your own picture — press Save to keep it.")},t.click()}_remove(){this._picked=!0,this._staged={url:null},this._note="Press Save to remove the picture."}_cancel(){this._staged=null,this._note=""}async _save(){let t=this._staged;if(t){this._busy=!0;try{let e=null;if(t.url){let i=t.blob||await (await fetch(t.url)).blob(),s=new File([i],`${this.name||this.kind}.jpg`,{type:i.type||"image/jpeg"}),a=await (0,tZ.createImage)(this.hass.fetchWithAuth,this.hass.localize,s);e=`${tZ.URL_PREFIX}${a.id}/original`}this.value=e,this._staged=null,this._note=this.instant?e?"Press Save to keep it.":"Press Save to remove the picture.":e?"Saved.":"Picture removed.",(0,tj.fireEvent)(this,"change"),(0,tj.fireEvent)(this,"value-changed",{value:e})}catch(t){this._note=`Couldn't keep that picture: ${t.message}`}this._busy=!1}}constructor(...t){super(...t),this.kind="area",this.name="",this.value=null,this.instant=!1,this._fallback=null,this._staged=null,this._words="",this._tiles=[],this._making=!1,this._finding=!1,this._note="",this._busy=!1,this._tok=0,this._picked=!1,this._openedFor=""}}tY.styles=c`
+    `}async _opening(){try{let t="scene"===this.kind?"scenes/art/styles":"rooms/art/styles",e=await tQ(this.hass,`${t}?name=${encodeURIComponent(this.name||"")}`);if(this._tiles=this._openingTiles(e),"scene"===this.kind)this._fallback=e.styles&&e.styles[0]||null;else if("area"===this.kind)try{let t=await tQ(this.hass,"rooms/photos"),e=String(this.name||"").toLowerCase().replace(/[^a-z0-9 ]+/g," "),s=null;for(let i of t.catalog||[])for(let t of i.keywords||[])!s&&t&&e.includes(t)&&(s=i.url);this._fallback=s||t.default||null}catch(t){this._fallback=null}!1===e.can_generate&&(this._note="No image key set — Find will show pictures and a matched style.")}catch(t){this._tiles=[],this._note="Core did not answer."}}_openingTiles(t){let e=(Array.isArray(t&&t.in_use)?t.in_use:[]).filter(t=>t&&t.url).slice(0,12),s={};e.forEach(t=>{s[String(t.url).split("?")[0]]=1});let i=(t&&t.styles||[]).filter(t=>!s[String(t).split("?")[0]]);return[...e.map(t=>{let e;return{thumb:String((e=t.thumb||t.url)||"").startsWith("/photo/")?`/api/proos${e}`:String(e||""),url:t.url}}),...i.map(t=>({thumb:t,url:t}))]}async _find(){let t=this._words.trim();if(!t){this._note="Type what you are looking for first — anything: a room, a view, a car.";return}let e=++this._tok;this._picked=!1,this._make(t,e),this._finding=!0;try{let s=await tQ(this.hass,`photos/search?q=${encodeURIComponent(t)}`);if(e!==this._tok)return;let i=this._tiles.filter(t=>t.made),a=(s.photos||[]).map(t=>({thumb:t.thumb||t.url,url:t.url})),o=this._openingTiles({in_use:s.in_use||[],styles:[]}),r={};this._tiles=[...i,...a,...o].filter(t=>{let e=String(t.url).split("?")[0];return!r[e]&&(r[e]=1,!0)}),i.length||(this._note=a.length?"Tap one, then Save — or wait for the picture being created for you.":"Your picture is being created.")}catch(t){this._note=t.message}this._finding=!1}async _make(t,e){this._making=!0;try{let s,i=await tQ(this.hass,"scene"===this.kind?"scenes/art":"rooms/art",{name:this.name||t,describe:t});if(e!==this._tok)return;let a=null;if(i.b64){let t=atob(i.b64),e=new Uint8Array(t.length);for(let s=0;s<t.length;s++)e[s]=t.charCodeAt(s);s=new Blob([e],{type:"image/png"});let o=URL.createObjectURL(s);a={thumb:o,url:o,made:!0,label:"Created for You"}}else i.url&&(a={thumb:i.url,url:i.url,made:!0,label:"Matched Style"});if(!a){this._note="Couldn't create a picture this time — pick one below, or try other words.";return}a.blob=s,this._tiles=[a,...this._tiles.filter(t=>!t.made)],this._picked||(this._staged={url:a.url,blob:s},this._note=i.b64?"Created for you — press Save to apply it.":"No image key — applied a matched style. Press Save to keep it.")}catch(t){e===this._tok&&(this._note="Couldn't create a picture this time — pick one below, or try other words.")}finally{e===this._tok&&(this._making=!1)}}_pick(t){this._picked=!0,this._staged={url:t.url,blob:t.blob},this._note=t.made?"Created for you — press Save to apply it.":"Press Save to keep it."}_useMyOwn(){let t=document.createElement("input");t.type="file",t.accept="image/*",t.onchange=()=>{let e=t.files?.[0];e&&(this._picked=!0,this._staged={url:URL.createObjectURL(e),blob:e},this._note="Your own picture — press Save to keep it.")},t.click()}_remove(){this._picked=!0,this._staged={url:null},this._note="Press Save to remove the picture."}_cancel(){this._staged=null,this._note=""}async _save(){let t=this._staged;if(t){this._busy=!0;try{let e=null;if(t.url){let s=t.blob||await (await fetch(t.url)).blob(),i=new File([s],`${this.name||this.kind}.jpg`,{type:s.type||"image/jpeg"}),a=await (0,tG.createImage)(this.hass.fetchWithAuth,this.hass.localize,i);e=`${tG.URL_PREFIX}${a.id}/original`}this.value=e,this._staged=null,this._note=this.instant?e?"Press Save to keep it.":"Press Save to remove the picture.":e?"Saved.":"Picture removed.",(0,tN.fireEvent)(this,"change"),(0,tN.fireEvent)(this,"value-changed",{value:e})}catch(t){this._note=`Couldn't keep that picture: ${t.message}`}this._busy=!1}}constructor(...t){super(...t),this.kind="area",this.name="",this.value=null,this.instant=!1,this._fallback=null,this._staged=null,this._words="",this._tiles=[],this._making=!1,this._finding=!1,this._note="",this._busy=!1,this._tok=0,this._picked=!1,this._openedFor=""}}tJ.styles=c`
     :host {
       display: block;
     }
@@ -2185,4 +2526,4 @@
     .save button {
       flex: 1;
     }
-  `,t([tv({attribute:!1})],tY.prototype,"hass",void 0),t([tv()],tY.prototype,"kind",void 0),t([tv()],tY.prototype,"name",void 0),t([tv()],tY.prototype,"value",void 0),t([tv({type:Boolean})],tY.prototype,"instant",void 0),t([tm()],tY.prototype,"_fallback",void 0),t([tm()],tY.prototype,"_staged",void 0),t([tm()],tY.prototype,"_words",void 0),t([tm()],tY.prototype,"_tiles",void 0),t([tm()],tY.prototype,"_making",void 0),t([tm()],tY.prototype,"_finding",void 0),t([tm()],tY.prototype,"_note",void 0),t([tm()],tY.prototype,"_busy",void 0),tY=t([tu("proos-picture-field")],tY)})();
+  `,t([tv({attribute:!1})],tJ.prototype,"hass",void 0),t([tv()],tJ.prototype,"kind",void 0),t([tv()],tJ.prototype,"name",void 0),t([tv()],tJ.prototype,"value",void 0),t([tv({type:Boolean})],tJ.prototype,"instant",void 0),t([tm()],tJ.prototype,"_fallback",void 0),t([tm()],tJ.prototype,"_staged",void 0),t([tm()],tJ.prototype,"_words",void 0),t([tm()],tJ.prototype,"_tiles",void 0),t([tm()],tJ.prototype,"_making",void 0),t([tm()],tJ.prototype,"_finding",void 0),t([tm()],tJ.prototype,"_note",void 0),t([tm()],tJ.prototype,"_busy",void 0),tJ=t([tu("proos-picture-field")],tJ)})();

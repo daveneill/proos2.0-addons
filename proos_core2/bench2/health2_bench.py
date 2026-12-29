@@ -428,8 +428,9 @@ import json as _j2202
 _mj = _j2202.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos_ui", "menu.json")))
 _subs = {x["label"]: x for sec in _mj["sections"] for x in sec["subs"]}
 _hid = sorted(k for k, x in _subs.items() if x.get("hide"))
+_hid = [k for k in _hid if k not in ("Rooms", "Channels", "App Tiles")]   # 2224: Dashboard's pages still being brought across stay hidden until each is seen
 check(_hid == sorted(["Media", "Map", "To-do Lists", "Labels", "Entities", "Helpers", "Blueprints", "Voice Assistants", "AI", "Apps"]), "2202 · the ten items Dave hid are hidden, and only those")
-check(all(_subs[k].get("tiers") == ["developer", "tech"] for k in ("Storage", "Hardware", "Tools")) and sum(1 for x in _subs.values() if x.get("tiers")) == 3, "2202 · Storage, Hardware and Tools show to Developer and Tech only")
+check(all(_subs[k].get("tiers") == ["developer", "tech"] for k in ("Storage", "Hardware", "Tools")) and sum(1 for x in _subs.values() if x.get("tiers")) == 3 + (1 if _subs.get("App Tiles", {}).get("tiers") == ["developer", "tech"] else 0), "2202 · Storage, Hardware and Tools show to Developer and Tech only")
 check(all(isinstance(sec.get(k), str) for sec in _mj["sections"] for k in ("key", "label", "icon")) and all(isinstance(x.get("href"), str) and isinstance(x.get("match"), list) for x in _subs.values()), "2202 · the menu list is in the shape the screens accept (else they keep their own)")
 # 2204: a box always keeps an installer; nobody changes their own role; the last installer is never made a Homeowner
 import proos.users as _u2204
@@ -519,7 +520,7 @@ check(_r.get("admin") is False and _ul[1]["group_ids"] == ["system-users"], "220
 check(_mj.get("layout") == "tabs", "2205 · Core's list turns on the tabs layout (sections only in the menu)")
 check([sec["key"] for sec in _mj["sections"]] == ["home", "dashboard", "energy", "areas", "devices", "automations", "health", "activity", "assist", "people", "settings"], "2205 · the eleven sections in order: Home, Dashboard, Energy, Areas, Devices, Automations, Health, Activity, Assist, People, Settings")
 _vis = {sec["key"]: [x["label"] for x in sec["subs"] if not x.get("hide")] for sec in _mj["sections"]}
-check(_vis["home"] == ["Home"] and _vis["dashboard"] == ["Dashboard"] and _vis["energy"] == ["Energy"], "2205 · Home is its own (2217: ProOS's own Home); Dashboard and Energy are sections of their own")
+check(_vis["home"] == ["Home"] and _vis["dashboard"][:1] == ["Dashboard"] and set(_vis["dashboard"]) <= {"Dashboard", "Screens", "Rooms", "Channels", "App Tiles"} and _vis["energy"] == ["Energy"], "2205 · Home is its own (2217: ProOS's own Home); Dashboard (2224: with its Screens/Rooms/Channels/App Tiles tabs) and Energy are sections of their own")
 check(all(k in _vis for k in ("home", "areas", "devices", "automations")), "2205 · the phone bar's four (Home, Areas, Devices, Automations) are sections")
 _pg2205 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos_ui", "proos-pages.js")).read()
 check("/proos_ui/menu.json" in _pg2205, "2205b · ProOS's own pages (Areas' tabs) read Core's list, so a hidden item (Labels) is not a tab there")
@@ -579,5 +580,8 @@ if _ap:
 check("proSectionTabs" in _pg or "2221" in _pg, "2221 · ProOS Connect draws Settings' tabs and reads as soon as it is shown")
 if _ap:
     check('?"zone":"zones"' in "".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "*.js"))), "2222 · Zones has the line under its name, so its tabs sit on every page's line")
+check("proos-screens" in _pg and "Update All Dashboards" in _pg and "panels/shot?screen=" in _pg, "2224 · Core delivers Dashboard › Screens (1.0's wall panels, remotes, app dashboards, control)")
+if _ap:
+    check('"proos-screens"' in "".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "*.js"))), "2224 · the screens give Dashboard › Screens its address")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

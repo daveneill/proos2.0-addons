@@ -56,6 +56,41 @@
             "/proos-dashboard"
           ],
           "panel": "proos-dashboard"
+        },
+        {
+          "label": "Screens",
+          "href": "/config/proos-screens",
+          "match": [
+            "/config/proos-screens"
+          ]
+        },
+        {
+          "label": "Rooms",
+          "href": "/config/proos-dash-rooms",
+          "match": [
+            "/config/proos-dash-rooms"
+          ],
+          "hide": true
+        },
+        {
+          "label": "Channels",
+          "href": "/config/proos-channels",
+          "match": [
+            "/config/proos-channels"
+          ],
+          "hide": true
+        },
+        {
+          "label": "App Tiles",
+          "href": "/config/proos-tiles",
+          "match": [
+            "/config/proos-tiles"
+          ],
+          "tiers": [
+            "developer",
+            "tech"
+          ],
+          "hide": true
         }
       ]
     },
