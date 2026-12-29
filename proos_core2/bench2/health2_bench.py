@@ -533,6 +533,8 @@ if _ap:
     _apj = open(_ap[0]).read()
     check("proos-safe-l" in _apj, "2207c · a phone held sideways: every page starts right of the camera side once (names and lists line up)")
     check("proos-rotate" in _apj and "Rotate to portrait" in _apj, "2208 · a phone or closed Duo held sideways shows Rotate to portrait (Dave 29 Dec: every phone sideways)")
+    _alljs = "".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "*.js")) if "pro-systabs" in open(x).read())
+    check("marginTop)||0)+15:0" in _alljs, "2210 · a section's tabs (Activity, History, Energy) leave the rulebook's 15 under the tab line, as Integrations")
     check("duo-bottom" in _apj, "2207c · the closed Duo held sideways: the bar's tabs spread above the camera at its foot (1.0's 1506f)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
