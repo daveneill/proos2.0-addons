@@ -587,5 +587,7 @@ check("auth.data.access_token" not in _pg and _pg.count("fetchWithAuth") >= 6, "
 check("proos-dash-rooms" in _pg and "Dashboard Icons" in _pg and "shortcuts/" in _pg and "nxview=" in _pg, "2226 · Core delivers Dashboard › Rooms (1.0's Homeowner View, Dashboard Icons, App Shortcuts, Channels)")
 check("proos-channels" in _pg and "remove_list" in _pg and "undo_remove" in _pg and "/confirm" in _pg, "2227 · Core delivers Dashboard › Channels (1.0's Channel Lists: lists, To Check, Send, Confirm, Used By, delete + undo)")
 check("proos-tiles" in _pg and "apps/art/list" in _pg, "2228 · Core delivers Dashboard › App Tiles (1.0's read-only view of Connect's tiles)")
+_srv2229 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
+check('name="catalog-keep"' in _srv2229 and "time.sleep(60 if not ok else 86400)" in _srv2229, "2229 · Core keeps trying the integration catalog until it lands (a failed first sync no longer hides every device from an installer)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
