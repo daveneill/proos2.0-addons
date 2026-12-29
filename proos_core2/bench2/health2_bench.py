@@ -574,5 +574,8 @@ check("min-height:calc(100% + 1px)" in _pg.replace(" ","").replace("calc(100%+1p
 if _ap:
     _all2220="".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "*.js")))
     check("pro-htabs" not in _all2220, "2220 · Maintenance shows the one shared tab row only (its own second row is gone)")
+if _ap:
+    check('"resources/proos/proos-menu-rules"' in "".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "app.*.js"))), "2221 · the kit hands ProOS's pages the menu list (Settings' tabs on ProOS Connect)")
+check("proSectionTabs" in _pg or "2221" in _pg, "2221 · ProOS Connect draws Settings' tabs and reads as soon as it is shown")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
