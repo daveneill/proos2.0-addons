@@ -519,7 +519,7 @@ check(_r.get("admin") is False and _ul[1]["group_ids"] == ["system-users"], "220
 check(_mj.get("layout") == "tabs", "2205 · Core's list turns on the tabs layout (sections only in the menu)")
 check([sec["key"] for sec in _mj["sections"]] == ["home", "dashboard", "energy", "areas", "devices", "automations", "health", "activity", "assist", "people", "settings"], "2205 · the eleven sections in order: Home, Dashboard, Energy, Areas, Devices, Automations, Health, Activity, Assist, People, Settings")
 _vis = {sec["key"]: [x["label"] for x in sec["subs"] if not x.get("hide")] for sec in _mj["sections"]}
-check(_vis["home"] == ["Overview"] and _vis["dashboard"] == ["Dashboard"] and _vis["energy"] == ["Energy"], "2205 · Home is its own (Overview for now); Dashboard and Energy are sections of their own")
+check(_vis["home"] == ["Home"] and _vis["dashboard"] == ["Dashboard"] and _vis["energy"] == ["Energy"], "2205 · Home is its own (2217: ProOS's own Home); Dashboard and Energy are sections of their own")
 check(all(k in _vis for k in ("home", "areas", "devices", "automations")), "2205 · the phone bar's four (Home, Areas, Devices, Automations) are sections")
 _pg2205 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos_ui", "proos-pages.js")).read()
 check("/proos_ui/menu.json" in _pg2205, "2205b · ProOS's own pages (Areas' tabs) read Core's list, so a hidden item (Labels) is not a tab there")
@@ -563,5 +563,10 @@ check(("POST","/addons/mcp/update") in _calls and ("POST","/addons/me_core/updat
 _dh=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","proos_ui","dashboard.html")).read()
 check("Math.min(screen.width||0,screen.height||0)>=500" in _dh and "'width='+lw+'" in _dh and "window.innerWidth*k" not in _dh,
       "2216 · the open Duo is told by the screen's size, never through the page's scale, and lays out to the glass's edge")
+if _ap:
+    _apall="".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "app.*.js")))
+    check('"proos-home"' in _apall and '"data/repairs"' in _apall, "2217 · the Home panel opens ProOS's own Home (1.0's), and the kit carries what it reads")
+_pg=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","proos_ui","proos-pages.js")).read()
+check("proos-home" in _pg and "Rooms Lit" in _pg, "2217 · Core delivers the Home page")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
