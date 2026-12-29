@@ -584,5 +584,6 @@ check("proos-screens" in _pg and "Update All Dashboards" in _pg and "panels/shot
 if _ap:
     check('"proos-screens"' in "".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "*.js"))), "2224 · the screens give Dashboard › Screens its address")
 check("auth.data.access_token" not in _pg and _pg.count("fetchWithAuth") >= 6, "2225 · ProOS's pages reach Core through the platform's own fetch, which renews an expired sign-in (no stale token)")
+check("proos-dash-rooms" in _pg and "Dashboard Icons" in _pg and "shortcuts/" in _pg and "nxview=" in _pg, "2226 · Core delivers Dashboard › Rooms (1.0's Homeowner View, Dashboard Icons, App Shortcuts, Channels)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
