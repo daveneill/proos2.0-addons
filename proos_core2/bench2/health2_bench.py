@@ -544,5 +544,7 @@ if _ap:
     check(_alljs.count("--pro-btn-h") >= 1 or "pro-btn-h" in "".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "*.js"))), "2211 · page buttons read the rulebook's one height")
 if _ap:
     check('"developer"===' in _apj.replace(" ", "") or "===\"developer\"" in _apj.replace(" ", ""), "2213 · a page Core's list keeps from a login is refused, not only left off the menu (1.0's tiers, register 721)")
+if _ap:
+    check('startsWith("update.proos_core")' in "".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "*.js"))), "2214 · every update list, count and card shows only ProOS's own update (one ProOS update carrying the platform)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
