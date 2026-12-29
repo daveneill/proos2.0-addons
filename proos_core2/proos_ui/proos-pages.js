@@ -920,7 +920,7 @@
         <div class="tile"><div class="v">${a}</div><div class="l">Rooms Active</div></div>
         <div class="tile"><div class="v">${o}</div><div class="l">Rooms Lit</div></div>
       </div>
-      ${i.length||l.length?F`<div class="cols ${i.length&&l.length?"two":""}">
+      ${i.length||l.length?F`<div class=${i.length&&l.length?"cols":"one"}>
             ${i.length?F`<div>
                   <div class="head"><span>On Now</span><a href="/config/areas/dashboard">All Rooms</a></div>
                   <div class="list">
@@ -1025,17 +1025,9 @@
         color: var(--secondary-text-color);
         flex: none;
       }
-      .cols.two {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 18px;
-        align-items: start;
-      }
-      @media (max-width: 900px) {
-        .cols.two {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 0;
-        }
+      /* one part alone runs the page's full width; two sit side by side as every page's columns (the shared rule) */
+      .one {
+        display: block;
       }
       @media (max-width: 600px) {
         .name {
