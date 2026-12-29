@@ -368,15 +368,25 @@ try:
     from proos import drivers as _drivers             # our certified drivers, carried by Core (reg 969a)
 except Exception:  # noqa: BLE001 — never stop boot
     _drivers = None
-try:
-    from proos import provision, users, consent, terminal, navconfig, catalog
-    from proos import door as _door                     # the remote door (reg 351)
-    from proos import roomorder
-    from proos import unifi
-except Exception:  # optional - missing modules must not stop boot
-    provision = users = consent = terminal = navconfig = catalog = None
-    _door = None
-    roomorder = None
+# 2229 (Dave 30 Dec 07:42, AV Setup found no AV devices): these were one import, so ONE module that would not load on the
+# box took every other one down with it, silently — on the Pi the catalog (and with it what an installer may see) was
+# None. Each is now loaded on its own, and a module that does not load says so at start.
+import importlib as _il2229
+def _mod2229(name):
+    try:
+        return _il2229.import_module("proos." + name)
+    except Exception as _me:                                                 # noqa: BLE001 — never stop boot
+        print(f"  module {name} not loaded: {type(_me).__name__}: {_me}", flush=True)
+        return None
+provision = _mod2229("provision")
+users = _mod2229("users")
+consent = _mod2229("consent")
+terminal = _mod2229("terminal")
+navconfig = _mod2229("navconfig")
+catalog = _mod2229("catalog")
+_door = _mod2229("door")                                # the remote door (reg 351)
+roomorder = _mod2229("roomorder")
+unifi = _mod2229("unifi")
 try:
     from proos import remotes as _remotes, remotekeys as _remotekeys   # the ProOS Remote (register 969j)
 except Exception:  # noqa: BLE001 — never stop boot
@@ -10010,6 +10020,7 @@ class Handler(BaseHTTPRequestHandler):
                         _cat["integrations"] = _ints
                 except Exception:  # noqa: BLE001
                     pass
+                _cat = dict(_cat); _cat["last_sync"] = dict(catalog.LAST) if catalog and hasattr(catalog, "LAST") else {"error": "catalog module not loaded"}
                 return self._send(200, _cat)
             if parts == ["catalog", "published"]:
                 return self._send(200, catalog.load_published() if catalog else [])

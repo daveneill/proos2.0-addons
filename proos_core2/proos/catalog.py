@@ -44,6 +44,9 @@ def load() -> dict:
     return {"version": 0, "integrations": {}, "defaults": {"uncatalogued_tier": "native"}, "stale": True}
 
 
+LAST = {"at": None, "ok": None, "error": None}   # 2229: the last sync's outcome, said on GET /catalog
+
+
 def sync(timeout: int = 10) -> dict:
     """Fetch the master catalog and cache it. On any failure, keep the last good
     cache and return it (marked stale). Never raises."""
@@ -61,9 +64,11 @@ def sync(timeout: int = 10) -> dict:
         _LOG.info("catalog synced (v%s, %d integrations)", d.get("version"), len(d.get("integrations", {})))
         d = dict(d)
         d["synced"] = True
+        LAST.update(at=__import__("time").time(), ok=True, error=None)
         return d
     except Exception as exc:
         _LOG.warning("catalog sync failed (%s); using cached copy", exc)
+        LAST.update(at=__import__("time").time(), ok=False, error=f"{type(exc).__name__}: {exc}"[:300])
         cached = load()
         cached = dict(cached)
         cached["synced"] = False
