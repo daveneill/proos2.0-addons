@@ -79,5 +79,6 @@
     "note": "ProOS version file \u2014 the approved platform release and ProOS's own images (register 2149, ledger W18).",
     "approved_platform": "2026.12.2"
   },
-  "proos_core_auto": true
+  "proos_core_auto": true,
+  "proos_apps_with_core": true
 }
