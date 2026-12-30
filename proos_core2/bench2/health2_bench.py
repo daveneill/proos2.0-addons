@@ -674,5 +674,9 @@ for _t26, _w26, _n26 in (("proos-savant", "/savant/status", "2263 · Savant"), (
                          ("proos-knx", "/knx/plan", "2265 · KNX")):
     check(('"%s"' % _t26) in _pg and _w26 in _pg, "%s — 1.0's page is in ProOS's pages" % _n26)
 check("Tap Again to Create" in _pg and "/knx/create" in _pg, "2265 · KNX creates nothing until Create is pressed (and pressed again)")
+check("/homekit/expose" in _pg and "/homekit/brand" in _pg and "Pair This Home" in _pg and "Update ProOS Cameras" in _pg and "sensor.proos_homekit_none" in _pg,
+      "2266 · Apple Home carries 1.0's three steps (publish exposing nothing, ProOS name, pair, own accessories, ProOS Cameras, devices & rooms)")
+for _hr in ("/config/proos-apple-home", "/config/proos-savant", "/config/proos-control4", "/config/proos-knx"):
+    check(_h2260.get(_hr) == "devices", "2267 · %s is reachable from Devices until the menu is reorganised (Dave 31 Dec 07:20)" % _hr)
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

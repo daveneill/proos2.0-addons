@@ -215,6 +215,34 @@
           "match": [
             "/config/proos-other-systems"
           ]
+        },
+        {
+          "label": "Apple Home",
+          "href": "/config/proos-apple-home",
+          "match": [
+            "/config/proos-apple-home"
+          ]
+        },
+        {
+          "label": "Savant",
+          "href": "/config/proos-savant",
+          "match": [
+            "/config/proos-savant"
+          ]
+        },
+        {
+          "label": "Control4",
+          "href": "/config/proos-control4",
+          "match": [
+            "/config/proos-control4"
+          ]
+        },
+        {
+          "label": "KNX",
+          "href": "/config/proos-knx",
+          "match": [
+            "/config/proos-knx"
+          ]
         }
       ]
     },
