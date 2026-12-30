@@ -301,10 +301,21 @@ def _auth_reading(reader, headers):
         if len(b) < i + ln:
             return False
         data = bytes(b[i + k] ^ mask[k % 4] for k in range(ln)) if mask else b[i:i + ln]
+        if b[0] & 0x40:                                          # compressed message (permessage-deflate)
+            import zlib as _z
+            try:
+                data = _z.decompressobj(-15).decompress(data + b"\x00\x00\xff\xff")
+            except Exception:                                    # noqa: BLE001
+                pass
         try:
             m = _js.loads(data.decode("utf-8"))
         except Exception:                                        # noqa: BLE001
+            print("  [door 2275] %s app build %s · first message not readable (%d bytes, flags %02x)"
+                  % (who, app or "?", ln, b[0]), flush=True)
             return True
+        if not (isinstance(m, dict) and m.get("type") == "auth"):
+            print("  [door 2275] %s app build %s · first message is %r, not a sign-in" % (who, app or "?",
+                  (m.get("type") if isinstance(m, dict) else type(m).__name__)), flush=True)
         if isinstance(m, dict) and m.get("type") == "auth":
             tok = str(m.get("access_token") or "")
             try:
