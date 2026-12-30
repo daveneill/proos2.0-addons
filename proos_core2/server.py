@@ -14769,7 +14769,11 @@ ENGINE_2_ON = ("firstboot", "frontdoor", "door", "rooms", "activities", "drivers
                "music",            # 2120: 1.0's music and speakers (W4)
                "proos_voice",      # 2181: 1.0's listening (Whisper) and ProOS Voice from Connect
                "assist_tools",     # 2187: 1.0's platform-tools keeper (register 1253) — Dave 28 Dec 10:51 "yes tools"
-               "weather")          # 2245: 1.0's "weather is standard" (970a) — Dave 30 Dec 21:32 "everything needs to work"
+               "weather",          # 2245: 1.0's "weather is standard" (970a) — Dave 30 Dec 21:32 "everything needs to work"
+               "presence",         # 2248: 1.0's Home and Away keeper (1358) — parity plan stage 2, Dave 31 Dec 06:07
+               "cameras_keep",     # 2248: 1.0's ProOS Cameras watchdog (1632)
+               "port_seen",        # 2248: 1.0's "where ProOS last saw each wired device" (1222)
+               "connect_keys")     # 2248: 1.0's Connect keys check and app tile library (1347, 1350)
 DRIVERS_2_ON = ("samsungtv_smart",
                 # W6 (register 2122): 1.0's own drivers. Not here, each for its reason: global_cache (IR / RS-232 parked
                 # out of the beta, 1461); apple_tv (ProOS's copy carries the platform's own name and would REPLACE the
@@ -15425,6 +15429,75 @@ def _engine2_main(cfg):
             except Exception as _abe:                              # noqa: BLE001
                 print(f"  activities · start pass failed: {_abe}", flush=True)
         threading.Thread(target=_activities_boot2, name="activities-2", daemon=True).start()
+    # REGISTER 2248 — parity plan stage 2 (Dave 31 Dec 06:07 "lets get back to the plan of adding everything"): four of
+    # 1.0's start-up jobs that Core 2.0 never ran, each copied from 1.0's main() unchanged (same helpers, same timings).
+    if "presence" in ENGINE_2_ON:
+        def _presence_loop():
+            # REGISTER 1358: the platform adds every new sign-in's tracker to its person; within a minute ProOS puts
+            # the record back on that person's Primary Device.
+            from proos import presence as _pr_boot
+            while True:
+                time.sleep(_PRESENCE_EVERY_S)
+                try:
+                    _pr_boot.keep(_presence_read, _presence_write, _presence_users, _presence_create)
+                except Exception as _e:                          # noqa: BLE001
+                    print("  presence · check failed: %s" % str(_e)[:160], flush=True)
+        threading.Thread(target=_presence_loop, name="presence-2", daemon=True).start()
+    if "cameras_keep" in ENGINE_2_ON:
+        # REGISTER 1632 — ProOS Cameras stopped at every start of the box and stayed stopped. The box's own watchdog is
+        # turned on for it (proos/proscams.py keep_running), two minutes after Core starts so the box has settled.
+        def _cameras_keep_running():
+            time.sleep(120)
+            try:
+                from proos import proscams as _pc_boot
+                if _pc_boot.keep_running(_sv):
+                    print("  cameras · the box will now restart ProOS Cameras by itself if it stops", flush=True)
+            except Exception as _e:                              # noqa: BLE001
+                print("  cameras · watchdog not set: %s" % str(_e)[:120], flush=True)
+        threading.Thread(target=_cameras_keep_running, name="cameras-keep-2", daemon=True).start()
+    if "port_seen" in ENGINE_2_ON:
+        # REGISTER 1222 — keep "where ProOS last saw each wired device" fresh, so a device a switched-off port has taken
+        # off the network can still be found. One read of the map every ten minutes, only when the installer has given
+        # ProOS its console sign-in.
+        def _port_seen_loop():
+            from proos import uniconsole as _uc
+            time.sleep(90)
+            while True:
+                try:
+                    if _uc.has_login(_creds):
+                        _port_map_now()
+                except Exception as _pse:                                    # noqa: BLE001
+                    print(f"  ports · seen pass failed: {_pse}", flush=True)
+                time.sleep(600)
+        threading.Thread(target=_port_seen_loop, name="proos-port-seen-2", daemon=True).start()
+    if "connect_keys" in ENGINE_2_ON:
+        try:
+            from proos import connectkeys as _ck_boot, applemusic as _am_boot
+            if _assist is not None:
+                _ck_boot.RETIRE.append(_assist.retire_box_keys)
+            _ck_boot.RETIRE.append(_am_boot.retire_box_token)
+            _ck_boot.RETIRE.append(_retire_push_keys)
+
+            def _connect_keys_loop():
+                while True:
+                    try:
+                        _ck_boot.refresh()
+                    except Exception as _e:                          # noqa: BLE001
+                        print("  [connect] keys check failed: %s" % _e, flush=True)
+                    try:                    # REGISTER 1350: the app tile library — mirrored from Connect, wordmarks reported
+                        from proos import tilesync as _ts_boot
+                        _r = _ts_boot.sync()
+                        if _r.get("fetched") or _r.get("removed") or _r.get("failed"):
+                            print("  [connect] app tiles from ProOS Connect: %d fetched, %d removed, %d failed"
+                                  % (len(_r.get("fetched") or []), len(_r.get("removed") or []), len(_r.get("failed") or [])),
+                                  flush=True)
+                        _ts_boot.report_wanted(_site_app_names())
+                    except Exception as _e:                          # noqa: BLE001
+                        print("  [connect] app tiles check failed: %s" % str(_e)[:160], flush=True)
+                    time.sleep(_ck_boot.POLICY_TTL_S)
+            threading.Thread(target=_connect_keys_loop, name="connect-keys-2", daemon=True).start()
+        except Exception as _e:                                      # noqa: BLE001
+            print("  [connect] keys check not started: %s" % _e, flush=True)
     if "weather" in ENGINE_2_ON:
         # REGISTER 2245 (Dave 30 Dec 21:27 "find out why 1.0 is faster", 21:32 "Yes"): 1.0's weather pass (970a, the
         # platform's own forecast service at the home's location, a pass every five minutes) was in 1.0's main() and so

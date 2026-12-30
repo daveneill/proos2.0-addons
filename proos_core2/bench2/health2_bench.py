@@ -629,7 +629,7 @@ check("mic:start" in _pg and "/api/proos/assist/speak" in _pg and "_proosHeard" 
       "2242 · Pro 2's Assist microphone uses 1.0's voice (the phone listens, mic:start → _proosHeard) and speaks the answer through Core's /assist/speak")
 _srv2245 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
 _e2245 = _srv2245[_srv2245.index("def _engine2_main"):_srv2245.index("\ndef main()")]
-check('"weather")' in _srv2245 and "_wsm.ensure(_ws_call, _client._req)" in _e2245 and "_vwx.voice_weather(_client)" in _e2245,
+check('"weather"' in _srv2245[_srv2245.index("ENGINE_2_ON = ("):_srv2245.index("DRIVERS_2_ON = (")] and "_wsm.ensure(_ws_call, _client._req)" in _e2245 and "_vwx.voice_weather(_client)" in _e2245,
       "2245 · Core 2.0 runs 1.0's weather pass (970a) and then 1.0's instant weather sentences (978)")
 check("assist_mod=_assist, cfg=_cfg)" not in _srv2245 and "assist_mod=_assist, cfg=_acfg)" in _srv2245,
       "2246 · Talk Live's web search gets Assist's settings (1.0's), not Core's connection settings")
@@ -637,5 +637,11 @@ _srv2247 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 _e2247 = _srv2247[_srv2247.index("def _engine2_main"):_srv2247.index("\ndef main()")]
 check(_srv2247.count("_place_activities(res[\"activities\"])") >= 2 and "_place_activities(_g)" in _e2247,
       "2247 · activities are placed in their rooms on every save path and at Core 2.0's start")
+_srv2248 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
+_e2248 = _srv2248[_srv2248.index("def _engine2_main"):_srv2248.index("\ndef main()")]
+for _n2248, _t2248 in (("presence", "_pr_boot.keep(_presence_read"), ("cameras_keep", "_pc_boot.keep_running(_sv)"),
+                       ("port_seen", "_port_map_now()"), ("connect_keys", "_ts_boot.sync()")):
+    check(('"%s"' % _n2248) in _srv2248[_srv2248.index("ENGINE_2_ON = ("):_srv2248.index("DRIVERS_2_ON = (")] and _t2248 in _e2248,
+          "2248 · Core 2.0 runs 1.0's %s job" % _n2248)
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
