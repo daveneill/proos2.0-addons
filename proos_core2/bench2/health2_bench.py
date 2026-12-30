@@ -670,5 +670,9 @@ check("Button Map" in _pg and "reset_map" in _pg and "Rooms It Controls" in _pg 
       "2261 · Screens carries 1.0's remote page (969j): name, home room, rooms, button map per room, forget")
 check("layouts?kind=wall&screen=" in _pg and "Save for All Panels" in _pg and "Use All Panels Layout" in _pg and "All Wall Panels" in _pg,
       "2262 · Screens carries 1.0's Wall Panel Layout editor (965/984), for one panel or All Wall Panels")
+for _t26, _w26, _n26 in (("proos-savant", "/savant/status", "2263 · Savant"), ("proos-control4", "Director Link", "2264 · Control4"),
+                         ("proos-knx", "/knx/plan", "2265 · KNX")):
+    check(('"%s"' % _t26) in _pg and _w26 in _pg, "%s — 1.0's page is in ProOS's pages" % _n26)
+check("Tap Again to Create" in _pg and "/knx/create" in _pg, "2265 · KNX creates nothing until Create is pressed (and pressed again)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
