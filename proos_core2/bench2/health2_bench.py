@@ -158,7 +158,7 @@ _e2 = srv.split("def _engine2_main")[1].split("\ndef main():")[0]
 for _nm in ("_sweep_loop", "_platform_faults_loop", "_outcome_loop", "_health_assist_loop", "_habits_loop",
             "_watch_rediscover_loop", "_proactive_mod.Proactive("):
     check(_nm in _e2, "Core 2.0 starts 1.0's %s" % _nm)
-check("(_reconnect_loop," not in _e2 and "target=_reconnect_loop" not in _e2 and '"assist_tools")' in srv, "not started: 1.0's rooms tidy; the platform-tools keeper ON (2187, Dave 10:51 \"yes tools\")")
+check("(_reconnect_loop," not in _e2 and "target=_reconnect_loop" not in _e2 and '"assist_tools"' in srv[srv.index("ENGINE_2_ON = ("):srv.index("DRIVERS_2_ON = (")], "not started: 1.0's rooms tidy; the platform-tools keeper ON (2187, Dave 10:51 \"yes tools\")")
 # 2119 (W3): 1.0's voice sentences and event stream in 2.0 — one writer, one handler, shared with 1.0
 check(srv.count("def _voice_sentences_write") == 1 and srv.count("def _voice_event(") == 1, "one voice writer and one voice handler")
 check("_voice_sentences_write()" in srv.split("def main():")[1], "1.0's main() still writes the sentences")
@@ -627,5 +627,9 @@ _srv2238 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 check("_rurl.ensure(_ws_call" in _srv2238, "2238 · Core's Connect loop keeps the away address")
 check("mic:start" in _pg and "/api/proos/assist/speak" in _pg and "_proosHeard" in _pg,
       "2242 · Pro 2's Assist microphone uses 1.0's voice (the phone listens, mic:start → _proosHeard) and speaks the answer through Core's /assist/speak")
+_srv2245 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
+_e2245 = _srv2245[_srv2245.index("def _engine2_main"):_srv2245.index("\ndef main()")]
+check('"weather")' in _srv2245 and "_wsm.ensure(_ws_call, _client._req)" in _e2245 and "_vwx.voice_weather(_client)" in _e2245,
+      "2245 · Core 2.0 runs 1.0's weather pass (970a) and then 1.0's instant weather sentences (978)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

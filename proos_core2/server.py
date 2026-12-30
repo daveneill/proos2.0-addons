@@ -14764,7 +14764,8 @@ ENGINE_2_ON = ("firstboot", "frontdoor", "door", "rooms", "activities", "drivers
                "voice",            # 2119: 1.0's voice sentences and event stream (W3)
                "music",            # 2120: 1.0's music and speakers (W4)
                "proos_voice",      # 2181: 1.0's listening (Whisper) and ProOS Voice from Connect
-               "assist_tools")     # 2187: 1.0's platform-tools keeper (register 1253) — Dave 28 Dec 10:51 "yes tools"
+               "assist_tools",     # 2187: 1.0's platform-tools keeper (register 1253) — Dave 28 Dec 10:51 "yes tools"
+               "weather")          # 2245: 1.0's "weather is standard" (970a) — Dave 30 Dec 21:32 "everything needs to work"
 DRIVERS_2_ON = ("samsungtv_smart",
                 # W6 (register 2122): 1.0's own drivers. Not here, each for its reason: global_cache (IR / RS-232 parked
                 # out of the beta, 1461); apple_tv (ProOS's copy carries the platform's own name and would REPLACE the
@@ -15405,6 +15406,39 @@ def _engine2_main(cfg):
             except Exception as _vbe:                            # noqa: BLE001
                 print(f"  voice · sentences skipped: {_vbe}")
         threading.Thread(target=_voice_boot, name="voice-2", daemon=True).start()
+    if "weather" in ENGINE_2_ON:
+        # REGISTER 2245 (Dave 30 Dec 21:27 "find out why 1.0 is faster", 21:32 "Yes"): 1.0's weather pass (970a, the
+        # platform's own forecast service at the home's location, a pass every five minutes) was in 1.0's main() and so
+        # never ran on Core 2.0 — the Pi had no weather provider, 978's instant weather sentences were never written
+        # ("voice · weather: none … no weather provider") and every weather question went to the AI (11.6–12.2 s).
+        # The same pass, unchanged (weatherstd.ensure). 2.0 writes the voice sentences once, 20 s after start — before
+        # this pass can have made the provider — so when a pass creates or moves the service (or until the weather
+        # sentences have been written once) 1.0's own writer for them (voiceweather.voice_weather, differences only)
+        # runs again.
+        def _weather_std_loop2():
+            from proos import weatherstd as _wsm
+            from proos import voiceweather as _vwx
+            time.sleep(30)
+            last = None
+            spoken = False
+            while True:
+                try:
+                    r = _wsm.ensure(_ws_call, _client._req)
+                    _WEATHER_STD["last"] = r
+                    key = json.dumps(r, sort_keys=True)
+                    if key != last:
+                        print(f"  weather · {r}", flush=True)
+                        last = key
+                    if (not spoken) or r.get("created") or r.get("moved"):
+                        _vw = _vwx.voice_weather(_client)
+                        if _vw.get("provider"):
+                            spoken = True
+                            print(f"  voice · weather: {_vw.get('action')} ({_vw.get('sentences', 0)} sentences, "
+                                  f"{_vw.get('provider')})", flush=True)
+                except Exception as _wse:                                # noqa: BLE001
+                    print(f"  weather · pass failed: {_wse}", flush=True)
+                time.sleep(300)
+        threading.Thread(target=_weather_std_loop2, name="proos-weather-std-2", daemon=True).start()
     if "assist_tools" in ENGINE_2_ON:
         # 2187 (Dave 28 Dec 10:38: "after a new setup box … even before adding any rooms … assist should still have all
         # basic requests … like 1.0"): 1.0's register 1253, unchanged — Core keeps the platform's tool server (the
