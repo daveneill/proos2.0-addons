@@ -678,5 +678,7 @@ check("/homekit/expose" in _pg and "/homekit/brand" in _pg and "Pair This Home" 
       "2266 · Apple Home carries 1.0's three steps (publish exposing nothing, ProOS name, pair, own accessories, ProOS Cameras, devices & rooms)")
 for _hr in ("/config/proos-apple-home", "/config/proos-savant", "/config/proos-control4", "/config/proos-knx"):
     check(_h2260.get(_hr) == "devices", "2267 · %s is reachable from Devices until the menu is reorganised (Dave 31 Dec 07:20)" % _hr)
+check("Supported Brands" in _pg and "App not listed?" in _pg and "Ask ProOS Connect for This App" in _pg and "apps/art/want" in _pg and "Learn from Device" in _pg and "no Samsung id to open them yet" in _pg and "Get Artwork" in _pg,
+      "2268 · Dashboard › Rooms' App Shortcuts carries all of 1.0's (918/918j/1350): brands, app not listed, artwork, learn, the apps not yet openable")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
