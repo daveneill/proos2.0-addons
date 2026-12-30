@@ -643,5 +643,7 @@ for _n2248, _t2248 in (("presence", "_pr_boot.keep(_presence_read"), ("cameras_k
                        ("port_seen", "_port_map_now()"), ("connect_keys", "_ts_boot.sync()")):
     check(('"%s"' % _n2248) in _srv2248[_srv2248.index("ENGINE_2_ON = ("):_srv2248.index("DRIVERS_2_ON = (")] and _t2248 in _e2248,
           "2248 · Core 2.0 runs 1.0's %s job" % _n2248)
+check("name=\"proos-music-boot-2\"" in _e2248 or "proos-music-boot-2" in _srv2248[_srv2248.index("def _engine2_main"):_srv2248.index("\ndef main()")],
+      "2249 · Core 2.0 runs 1.0's ProOS Music start-up jobs when ProOS Music is on")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

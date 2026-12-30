@@ -15390,6 +15390,37 @@ def _engine2_main(cfg):
                   % ("on" if cfg.get("music_assistant") else "off — not on this box"))
         except Exception as _mse:                                # noqa: BLE001
             print(f"  music · skipped: {_mse}")
+        if cfg.get("music_assistant"):
+            # REGISTER 2249 — parity plan stage 2: 1.0's two ProOS Music start-up jobs (main(): proos-music-boot,
+            # proos-ma-probe), unchanged — only on a box with ProOS Music switched on, as in 1.0.
+            def _music_boot():
+                for _ in range(6):
+                    try:
+                        r = _music.ensure_integration()
+                        print(f"  music · ensure: {r}", flush=True)
+                        if r.get("loaded"):
+                            return
+                    except Exception as e:
+                        print(f"  music · ensure error: {e}", flush=True)
+                    time.sleep(15)
+            threading.Thread(target=_music_boot, name="proos-music-boot-2", daemon=True).start()
+
+            def _ma_probe():
+                time.sleep(20)  # let MA settle after a cold boot
+                conn = _ma_conn()  # persisted, or read+validate HA's stored token
+                if not conn:
+                    print("  MA · not connected — no usable Music token yet "
+                          "(is the Music integration set up?)", flush=True)
+                    return
+                try:
+                    inv = _ma.inventory()
+                    sv = inv.get("server", {})
+                    print(f"  MA · connected v{sv.get('version')} schema {sv.get('schema')}: "
+                          f"{len(inv.get('providers', []))} provider(s), "
+                          f"{len(inv.get('players', []))} player(s)", flush=True)
+                except Exception as e:
+                    print(f"  MA · token present but connect failed: {e}", flush=True)
+            threading.Thread(target=_ma_probe, name="proos-ma-probe-2", daemon=True).start()
     if "voice" in ENGINE_2_ON:
         # W3 (register 2119): 1.0's event stream (Stage 1, 16 Aug) so the platform's matched sentences reach Core
         # (on_voice = 1.0's _voice_event), the watch wakes on every change, and 1.0's sentence writer runs once.
