@@ -648,5 +648,7 @@ check("name=\"proos-music-boot-2\"" in _e2248 or "proos-music-boot-2" in _srv224
 _srv2250 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
 check("_ha_stream.on_state = _panel_wake2" in _srv2250[_srv2250.index("def _engine2_main"):_srv2250.index("\ndef main()")],
       "2250 · Core 2.0 keeps a wall panel's wake word as a person set it (1.0's 980)")
+check("/api/proos/assist/suggestions" in _pg and "Pro Assist noticed" in _pg and "Waiting for an answer" in _pg,
+      "2251 · the Assist page carries 1.0's Pro Assist noticed (Core's /assist/suggestions)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
