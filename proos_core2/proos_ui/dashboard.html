@@ -24,6 +24,31 @@ the platform's own sign-in first. */
     try{ if(sync){ x.send(body); done(); } else { x.onload=done; x.send(body); } }catch(e){ return false; }
     return true;
   }
+  /* REGISTER 2276 (Dave 31 Dec 10:20 "okay yes"): INSIDE THE 2.0 APP the page asks the app for its pass, the
+     platform's own way (its screens: external_app/external_auth.ts — getExternalAuth, answered by the app with a fresh
+     pass, renewed by the app when due). No copy of the app's sign-in is read or kept here. The pass is asked again
+     before it runs out, before every connection, and once more (forced) if the box refuses it. */
+  var ext=null; try{ ext=(window.parent===window)&&window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.getExternalAuth; }catch(e){ ext=null; }
+  if(ext){
+    var pass={tok:'',exp:0,wait:null}, n=0;
+    var ask=function(force){
+      if(pass.wait&&!force) return pass.wait;
+      var cb='_proosPassCb'+(++n)+'_'+Date.now();
+      pass.wait=new Promise(function(res,rej){
+        window[cb]=function(ok,d){ try{ delete window[cb]; }catch(e){} pass.wait=null;
+          if(ok&&d&&d.access_token){ pass.tok=d.access_token; pass.exp=Date.now()+(+d.expires_in||1800)*1000; put({access_token:d.access_token}); res(d.access_token); }
+          else rej(new Error('no pass')); };
+        try{ ext.postMessage({callback:cb, force:!!force}); }catch(e){ pass.wait=null; rej(e); }
+      });
+      return pass.wait;
+    };
+    window._proosPass=function(force){ if(!force&&pass.tok&&pass.exp>Date.now()+120000) return Promise.resolve(pass.tok); return ask(!!force); };
+    window._proosPassFirst=ask(false).catch(function(){});
+    try{ localStorage.removeItem('hassTokens'); }catch(e){}
+    try{ if(!localStorage.getItem('ha_token')) localStorage.setItem('ha_token','pending'); }catch(e){}
+    setInterval(function(){ window._proosPass(false).catch(function(){}); }, 60*1000);
+    return;
+  }
   var t=rd();
   if(!t||!t.refresh_token){
     /* register 2203 (Dave 29 Dec 07:27, 1.0's picture): shown inside Pro 2 (Home › Dashboard, the platform's page in a
@@ -35,10 +60,13 @@ the platform's own sign-in first. */
       var usePa=function(){ try{ put({access_token:pa.data.access_token}); }catch(e){} };
       var freshen=function(){ try{ if(pa.expired&&pa.refreshAccessToken) pa.refreshAccessToken().then(usePa,function(){}); else usePa(); }catch(e){} };
       usePa(); freshen(); setInterval(freshen, 60*1000);
+      window._proosPass=function(){ try{ if(pa.expired&&pa.refreshAccessToken) return pa.refreshAccessToken().then(function(){ usePa(); return pa.data.access_token; }); }catch(e){}
+        usePa(); return Promise.resolve(pa.data.access_token); };   // 2276
       return;
     }
     try{ localStorage.removeItem('ha_token'); }catch(e){} location.replace('/'); return; }
   if(t.access_token && t.expires && t.expires>Date.now()+120000) put(t); else refresh(true);
+  window._proosPass=function(){ var x=rd(); if(!x||!x.expires||x.expires<=Date.now()+120000) refresh(true); x=rd(); return Promise.resolve((x&&x.access_token)||''); };   // 2276
   setInterval(function(){ refresh(false); }, 20*60*1000);
 })();
 </script>
@@ -5369,7 +5397,8 @@ function _localUrl(){
 // how far away the home is — measured from the address in use, never assumed
 function _remoteUrl(){ const p=_platformUrls(); return p.external||''; }
 let HA = _localUrl() || (homeCandidates()[0]||'');   // the address in use; pickEndpoint() moves it
-const TOK = CONFIG.ha.token;
+// 2276: TOK is the CURRENT pass (it was fixed at page load — every reconnect after 30 minutes presented an expired one).
+Object.defineProperty(window,'TOK',{configurable:true,get:function(){ return CONFIG.ha.token; }});
 // 16 Aug: the auth-header skip used to be `u.indexOf('/health')<0` — i.e. skip
 // the token for ANY path containing "/health". Core's PUBLIC_PATHS contains the
 // bare `health` ping and nothing else, so `/health/incidents` (added this build
@@ -7356,6 +7385,7 @@ async function connect(){
   // The door's answer comes first: every Core call below goes where it
   // says (register 352). One knock, 1.5 s at most, once per page load.
   await _proosDoorReady;
+  try{ if(window._proosPassFirst) await window._proosPassFirst; }catch(e){}   // 2276: the app's first pass
   // If no token stored, show setup screen and stop
   if(!CONFIG.ha.token){
     document.getElementById('loading').style.display='none';
@@ -7388,7 +7418,15 @@ async function connect(){
     const m = JSON.parse(e.data);
     if(m.type==='auth_required'){
       if(loadMsg) loadMsg.textContent = 'Authenticating…';
-      ws.send(JSON.stringify({type:'auth',access_token:TOK}));
+      let _tk=TOK; try{ if(window._proosPass) _tk=(await window._proosPass(false))||TOK; }catch(e){}   // 2276
+      ws.send(JSON.stringify({type:'auth',access_token:_tk}));
+    }
+    else if(m.type==='auth_invalid' && window._proosPass && Date.now()-(window._proosPassRetryAt||0)>60000){
+      // 2276: refused — ask for a fresh pass once (forced), then connect again. A second refusal inside a minute falls
+      // through to the sign-in below; the page never reconnects on a pass the box has refused.
+      window._proosPassRetryAt=Date.now();
+      try{ ws.onclose=null; ws.onerror=null; ws.close(); }catch(e){}
+      window._proosPass(true).then(function(){ scheduleReconnect(300); }, function(){ if(loadMsg){loadMsg.textContent='Please sign in again';} });
     }
     else if(m.type==='auth_invalid'){
       // The token is dead (revoked/expired). Do NOT loop reconnecting on it -- that
@@ -7402,7 +7440,7 @@ async function connect(){
       // after the 14 Sep factory reset). The app forgets its kept token,
       // mints afresh or signs out to the sign-in; this page does not reload
       // itself into the loop.
-      if(_proosApp()){ _proosAppPost('session:invalid'); return; }
+      if(_proosApp()){ try{ ws.onclose=null; ws.onerror=null; }catch(e){} _proosAppPost('session:invalid'); return; }   // 2276: and no reconnect loop
       if(typeof _wsReconnectTimer!=='undefined' && _wsReconnectTimer){ clearTimeout(_wsReconnectTimer); _wsReconnectTimer=null; }
       try{ ws.onclose=null; ws.onerror=null; }catch(e){}
       setTimeout(()=>{ try{ location.reload(); }catch(e){} }, 1000);

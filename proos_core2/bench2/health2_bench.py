@@ -705,5 +705,10 @@ check(_seen2273 == [("media_player.x", "reload_integration")]
       and _sv2273.count("_watcher.activity_fn = _recovery_to_activity") == 2
       and "if ok:\n            try:\n                _recovery_to_activity(entity, method)" in _sv2273,
       "2273 · only a recovery ProOS did AND the platform read back goes into Activity — offline/online stay the platform's own, an unclear result is never written")
+_db2276 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos_ui", "dashboard.html"), encoding="utf-8").read()
+check("const TOK = CONFIG.ha.token;" not in _db2276 and "Object.defineProperty(window,'TOK'" in _db2276
+      and "messageHandlers.getExternalAuth" in _db2276 and "ext.postMessage({callback:cb, force:!!force})" in _db2276
+      and "await window._proosPass(false)" in _db2276 and "window._proosPass(true).then" in _db2276,
+      "2276 · the dashboard connects with its CURRENT pass, asked of the app the platform's way; a refused pass is renewed once, never looped")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
