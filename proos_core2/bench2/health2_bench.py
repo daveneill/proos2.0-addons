@@ -603,5 +603,10 @@ check("Send to Assist" in _pg and "assist/chat" in _pg and "failed in Test the R
       "2232 · Test the Room: a No asks what's wrong and hands it to Assist to change and test again (1.0 _proveChangeSend)")
 check(".avchips.tbtns" in open(os.path.join("/home/claude/p2/fe/src/panels/config/proos","proos-room.ts")).read() if os.path.exists("/home/claude/p2/fe/src/panels/config/proos/proos-room.ts") else True,
       "2233 · Test the Room's Yes/No and Send to Assist buttons are drawn (were opacity 0)")
+if _ap:
+    _all2234 = "".join(open(x).read() for x in _g.glob(os.path.join(os.path.dirname(_ap[0]), "*.js")))
+    check("Certified \u00b7 Ready to Add" in _all2234 or "Certified · Ready to Add" in _all2234, "2234 · Integrations: 1.0's tiles, chips, folded Platform Services and Discovered, Certified · Ready to Add")
+    check("Adding to " in _all2234 and "Preview: installer" in _all2234, "2235 · Add Integration opens on ProOS's bands, says the room it adds to, Preview: installer for a Tech")
+    check("Add to room \u203a" in _all2234 or "Add to room ›" in _all2234, "2236/2237 · device rows (integration page, Devices tab) say the room or Add to room ›")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
