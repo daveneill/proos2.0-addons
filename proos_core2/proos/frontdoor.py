@@ -407,3 +407,77 @@ def passthrough(handler, addr, connect=None, body=None):
             up.close()
         except OSError:
             pass
+
+
+def diag_relay(listen_port, target):
+    """REGISTER 2275c — TEMPORARY DIAGNOSTIC: the ProOS Connect line passes through here to the platform, unchanged,
+    so the same reading (_auth_reading) sees which sign-in a remote app presents. Bytes go on as they came."""
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    srv.bind(("127.0.0.1", int(listen_port)))
+    srv.listen(64)
+
+    def one(c):
+        try:
+            u = socket.create_connection(target, CONNECT_S)
+        except OSError:
+            c.close()
+            return
+        head = b""
+        while b"\r\n\r\n" not in head and len(head) < 65536:
+            x = c.recv(65536)
+            if not x:
+                break
+            head += x
+        u.sendall(head)
+        rest = b""
+        hdrs = {}
+        if b"\r\n\r\n" in head:
+            h, rest = head.split(b"\r\n\r\n", 1)
+            lines = h.decode("latin-1").split("\r\n")
+            for ln in lines[1:]:
+                if ":" in ln:
+                    k, v = ln.split(":", 1)
+                    hdrs[k.strip()] = v.strip()
+            hdrs["_ws"] = "/api/websocket" in lines[0]
+        state = {"first": rest}
+
+        def raw(n):
+            if state["first"]:
+                b, state["first"] = state["first"], b""
+                return b
+            return c.recv(n)
+        reader = _auth_reading(raw, hdrs) if hdrs.get("_ws") else raw
+        def up():
+            try:
+                while True:
+                    b = reader(65536)
+                    if not b:
+                        break
+                    u.sendall(b)
+            except OSError:
+                pass
+            try:
+                u.shutdown(socket.SHUT_WR)
+            except OSError:
+                pass
+        threading.Thread(target=up, daemon=True).start()
+        try:
+            while True:
+                b = u.recv(65536)
+                if not b:
+                    break
+                c.sendall(b)
+        except OSError:
+            pass
+        for x in (c, u):
+            try:
+                x.close()
+            except OSError:
+                pass
+
+    def loop():
+        while True:
+            c, _ = srv.accept()
+            threading.Thread(target=one, args=(c,), daemon=True).start()
+    threading.Thread(target=loop, daemon=True).start()
