@@ -608,5 +608,22 @@ if _ap:
     check("Certified \u00b7 Ready to Add" in _all2234 or "Certified · Ready to Add" in _all2234, "2234 · Integrations: 1.0's tiles, chips, folded Platform Services and Discovered, Certified · Ready to Add")
     check("Adding to " in _all2234 and "Preview: installer" in _all2234, "2235 · Add Integration opens on ProOS's bands, says the room it adds to, Preview: installer for a Tech")
     check("Add to room \u203a" in _all2234 or "Add to room ›" in _all2234, "2236/2237 · device rows (integration page, Devices tab) say the room or Add to room ›")
+from proos import remoteurl as _ru2238
+_ru2238.MINE = "/tmp/_bench_remote_url_2238.json"
+try: os.remove(_ru2238.MINE)
+except Exception: pass
+class _W2238:
+    def __init__(s, have): s.have = have; s.sent = []
+    def __call__(s, t, **k):
+        if t == "get_config": return {"external_url": s.have}
+        s.sent.append((t, k)); s.have = k.get("external_url")
+_w = _W2238(None); _ru2238.ensure(_w, "https://h1.connect.proos.com.au", True)
+check(_w.sent == [("config/core/update", {"external_url": "https://h1.connect.proos.com.au"})], "2238 · Connect allowed: the platform's away address is set to the home's Connect address (platform's own config/core/update)")
+_ru2238.ensure(_w, None, False)
+check(_w.have is None, "2238 · Connect withdrawn: the address ProOS set is cleared")
+_w2 = _W2238("https://myown.example.com"); _ru2238.ensure(_w2, "https://h1.connect.proos.com.au", True); _ru2238.ensure(_w2, None, False)
+check(_w2.sent == [], "2238 · an away address the installer typed is never changed")
+_srv2238 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
+check("_rurl.ensure(_ws_call" in _srv2238, "2238 · Core's Connect loop keeps the away address")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

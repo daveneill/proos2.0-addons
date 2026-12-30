@@ -1970,6 +1970,18 @@ def _connect2_loop():
                    "remote": {"line": ln.get("line"), "app_url": (tun or {}).get("app_url"),
                               "to": "%s:%s" % _ctm.TARGET}}
             _CONNECT2["last"] = now
+            # REGISTER 2238: the platform's away address follows Connect (set while allowed, cleared when withdrawn)
+            rkey = ((tun or {}).get("app_url"), bool(tun), int(time.time() // 600))
+            if rkey != _CONNECT2.get("rkey"):
+                try:
+                    from proos import remoteurl as _rurl
+                    r_ = _rurl.ensure(_ws_call, (tun or {}).get("app_url"), bool(tun))
+                    if r_.get("changed") or r_.get("kept") or r_.get("error"):
+                        print("  remote · away address: %s" % ("now %s" % (r_.get("now") or "cleared") if r_.get("changed")
+                              else (r_.get("kept") or r_.get("error"))), flush=True)
+                    _CONNECT2["rkey"] = rkey
+                except Exception as re_:                         # noqa: BLE001
+                    print("  remote · away address not set: %s" % str(re_)[:120], flush=True)
             key = (now["enroll"], now["status"])
             if key != last:
                 print("  connect · ProOS Connect: %s (asked as %r, box %s)" % (now["status"] or now["enroll"], name,
