@@ -1629,6 +1629,31 @@ def _recovery_cfg_write(d):
     os.replace(tmp, _RECOVERY_CFG_PATH)
 
 
+_RECOVERY_WORDS = {   # REGISTER 2273: what each 1.0 recovery did, and what the platform read back to count it done
+    "reload_integration": "was reconnected by ProOS (its integration restarted) — the device read back working",
+    "power_cycle": "was power cycled by ProOS at its power outlet — power read back off, then on",
+    "poe_cycle": "was power cycled by ProOS at its PoE port — power read back off, then on",
+    "assist": "was fixed by ProOS Assist — the device read back working",
+}
+
+
+def _recovery_to_activity(entity, action):
+    """REGISTER 2273: write ONE automatic recovery into Activity (the platform's logbook) — called only when the
+    recovery returned True, which every executor gives only on a platform read-back (446/450)."""
+    _msg = _RECOVERY_WORDS.get(str(action or ""))
+    if not _msg or not entity:
+        return
+    _nm = entity
+    try:
+        _st = _client._req("GET", "/api/states/%s" % entity) or {}
+        _nm = ((_st.get("attributes") or {}).get("friendly_name")) or entity
+    except Exception:                                            # noqa: BLE001
+        pass
+    _client._req("POST", "/api/services/logbook/log",
+                 {"name": str(_nm).replace("Home Assistant", "ProOS"), "message": _msg, "domain": "proos",
+                  "entity_id": entity})
+
+
 def _power_cycle(entity, rec):
     """Watcher recovery action (SMART-PLUG): cut the device's power at its plug,
     wait, then restore it. For faults a config-entry reload can't fix -- e.g. a
@@ -2732,6 +2757,11 @@ def _assist_awareness():
         rec = _recovery_cfg_read().get(entity) or {}
         method = rec.get("method") or "reload_integration"
         ok = bool(_reload_integration(entity, method, rec))
+        if ok:
+            try:
+                _recovery_to_activity(entity, method)                # register 2273: done and read back → Activity
+            except Exception:                                    # noqa: BLE001
+                pass
         try:
             if _watcher:
                 _watcher._audit(entity, "recover",
@@ -15365,6 +15395,7 @@ def _engine2_main(cfg):
                                recover_fn=_reload_integration,
                                port_history_path=os.path.join(os.environ.get("PROOS_DATA_DIR", "/data"),
                                                               "port_history.json"))
+            _watcher.activity_fn = _recovery_to_activity        # register 2273
             _watcher.run_forever(interval=5)
             apply_auto_reachability()
             try:
@@ -15884,6 +15915,7 @@ def main():
                        recover_fn=_reload_integration,
                        port_history_path=os.path.join(os.environ.get("PROOS_DATA_DIR", "/data"),
                                                       "port_history.json"))
+    _watcher.activity_fn = _recovery_to_activity        # register 2273
     _watcher.run_forever(interval=5)
     # STAGE 1 BUILD 2 (16 Aug): the event stream wakes the watcher the
     # moment a watched entity or its witness changes — evaluation is now

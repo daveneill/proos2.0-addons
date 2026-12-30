@@ -691,5 +691,19 @@ check('_secShow("shortcuts")' in _pg and '_secShow("channels")' in _pg and "?sec
 check('_secShow("options")' in _pg and "Room Options" in _pg and "Assist Voice Replies" in _pg and "Speak Replies" in _pg
       and "\"voice-volume\"" in _pg and "mic-replies" in _pg and "Replies Through" in _pg and "Speaker’s Own" in _pg,
       "2272 · Room Options is on the room page as 1.0: Identity, Speak Replies, Voice Volume with Test, each mic's Replies Through")
+import tempfile as _tf2273
+from proos.watcher import Watcher as _W2273
+_seen2273 = []
+_w2273 = _W2273.__new__(_W2273)
+_w2273.audit_path = os.path.join(_tf2273.mkdtemp(), "a.log")
+_w2273.now = lambda: 0
+_w2273.activity_fn = lambda e, d: _seen2273.append((e, d))
+for _ev in ("fault", "resolved", "attempt", "attempt_done", "attempt_error", "attempt_exception", "recovered", "failed", "needs_approval"):
+    _w2273._audit("media_player.x", _ev, "reload_integration")
+_sv2273 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
+check(_seen2273 == [("media_player.x", "reload_integration")]
+      and _sv2273.count("_watcher.activity_fn = _recovery_to_activity") == 2
+      and "if ok:\n            try:\n                _recovery_to_activity(entity, method)" in _sv2273,
+      "2273 · only a recovery ProOS did AND the platform read back goes into Activity — offline/online stay the platform's own, an unclear result is never written")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

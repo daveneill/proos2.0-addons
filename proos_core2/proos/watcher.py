@@ -760,6 +760,15 @@ class Watcher:
                 fh.write(f"{_iso(self.now())}\t{ent}\t{event}\t{detail}\n")
         except Exception:
             pass
+        # REGISTER 2273 (Dave 31 Dec 09:05/09:22): a recovery ProOS actually did, read back from the platform,
+        # also goes into Activity (the platform's logbook). Nothing else does: went offline / back online are the
+        # platform's own lines already, and a result that could mean "nothing ran" is never written there.
+        _fn = getattr(self, "activity_fn", None)
+        if _fn and event == "attempt_done":
+            try:
+                _fn(ent, detail)
+            except Exception:                                    # noqa: BLE001
+                pass
 
     def _run_recovery(self, ent, action):
         """Runs the actual action off the tick thread so a slow reload never
