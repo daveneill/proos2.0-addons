@@ -666,5 +666,9 @@ for _hr, _sk in (("/config/proos-prepare", "settings"), ("/config/proos-credenti
                  ("/config/proos-assist-ai", "assist"), ("/config/proos-rack", "devices"), ("/config/proos-other-systems", "devices"),
                  ("/config/proos-heard", "health"), ("/config/proos-music", "settings")):
     check(_h2260.get(_hr) == _sk, "2260 · %s sits in %s, as the agreed menu plan (2082) places it" % (_hr, _sk))
+check("Button Map" in _pg and "reset_map" in _pg and "Rooms It Controls" in _pg and "Tap Again to Forget" in _pg,
+      "2261 · Screens carries 1.0's remote page (969j): name, home room, rooms, button map per room, forget")
+check("layouts?kind=wall&screen=" in _pg and "Save for All Panels" in _pg and "Use All Panels Layout" in _pg and "All Wall Panels" in _pg,
+      "2262 · Screens carries 1.0's Wall Panel Layout editor (965/984), for one panel or All Wall Panels")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
