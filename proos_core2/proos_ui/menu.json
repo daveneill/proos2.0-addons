@@ -201,6 +201,20 @@
             "/config/tags",
             "/config/application_credentials"
           ]
+        },
+        {
+          "label": "The Rack",
+          "href": "/config/proos-rack",
+          "match": [
+            "/config/proos-rack"
+          ]
+        },
+        {
+          "label": "Other Control Systems",
+          "href": "/config/proos-other-systems",
+          "match": [
+            "/config/proos-other-systems"
+          ]
         }
       ]
     },
@@ -268,6 +282,13 @@
           "match": [
             "/config/logs"
           ]
+        },
+        {
+          "label": "Heard",
+          "href": "/config/proos-heard",
+          "match": [
+            "/config/proos-heard"
+          ]
         }
       ]
     },
@@ -306,6 +327,13 @@
           "href": "/config/proos-assist",
           "match": [
             "/config/proos-assist"
+          ]
+        },
+        {
+          "label": "Assist AI",
+          "href": "/config/proos-assist-ai",
+          "match": [
+            "/config/proos-assist-ai"
           ]
         },
         {
@@ -370,6 +398,38 @@
           "href": "/config/proos-connect",
           "match": [
             "/config/proos-connect"
+          ]
+        },
+        {
+          "label": "Handover Checklist",
+          "href": "/config/proos-prepare",
+          "match": [
+            "/config/proos-prepare"
+          ],
+          "tiers": [
+            "developer",
+            "tech"
+          ]
+        },
+        {
+          "label": "Credentials",
+          "href": "/config/proos-credentials",
+          "match": [
+            "/config/proos-credentials"
+          ]
+        },
+        {
+          "label": "Test Alerts",
+          "href": "/config/proos-alerts",
+          "match": [
+            "/config/proos-alerts"
+          ]
+        },
+        {
+          "label": "Music Services",
+          "href": "/config/proos-music",
+          "match": [
+            "/config/proos-music"
           ]
         },
         {

@@ -4077,9 +4077,9 @@
         </div>
         ${this._renderTry()}
       </div>
-      ${this._st&&"realtime_enabled"in this._st?F`<div class="card">
+      ${this._st?F`<div class="card">
             <div class="h">Talk Live</div>
-            ${this._renderTalkLive()}
+            ${"realtime_enabled"in this._st?this._renderTalkLive():F`<div class="out">Tech sign-in required.</div>`}
           </div>`:K}
     </div>`}_renderConnect(){let t=this._cx;if(!t)return F`<div class="out">Asking ProOS Connect…</div>`;if(t.error)return F`<div class="out"><b class="r">ProOS Connect couldn’t be read</b> · ${t.error}</div>`;let e=t.ready||{},s=t.box||{},i=this._st||{},a="approved"===s.status?F`<b class="g">Connected to ProOS Connect</b>${t.plan?F` · plan: ${t.plan}`:K}`:"pending"===s.status?F`<b class="a">Waiting for Approval on ProOS Connect</b> · approve this box on the Connect admin page`:"unreachable"===s.status?F`<b class="r">ProOS Connect Not Reached</b>${s.why?F` · ${s.why}`:K}`:F`<b class="r">Not Linked to ProOS Connect</b>${s.status?F` · ${s.status}`:K}`,o=(t,e)=>F`<span class="chip ${t?"green":""}">${t?"✓ ":""}${e}</span>`,r=t.usage||{},n=r.usage||{};return F`<div class="out">${a}</div>
       <div class="chips">
@@ -4091,11 +4091,11 @@
             This Month · <b>$${Number(n.usd||0).toFixed(2)}</b> · ${n.calls||0} AI call${1===(n.calls||0)?"":"s"} ·
             ${n.pushes||0} alert${1===(n.pushes||0)?"":"s"} · ${n.photos||0} photo search${1===(n.photos||0)?"":"es"}
           </div>`:K}
-      ${s.box_id?F`<div class="out dim">This box on Connect: ${s.box_id}</div>`:K}`}_renderVoice(){let t=this._voice;if(!t)return F`<div class="out">Loading…</div>`;if(t.error)return F`<div class="out">${t.error}</div>`;if(!(t.engines||[]).length)return F`<div class="out">No speech engine on the box yet — install one and it appears here.</div>`;let e=t.chosen_engine||t.engine;return F`${t.chosen_missing?F`<div class="out a">That engine is gone — the first one found is used.</div>`:K}
+      ${s.box_id?F`<div class="out dim">This box on Connect: ${s.box_id}</div>`:K}`}_renderVoice(){let t=this._voice;if(!t)return F`<div class="out">Loading…</div>`;if(t.error)return F`<div class="out">${t.error}</div>`;if(!(t.engines||[]).length)return F`<div class="out">No speech engine on the box yet — install one and it appears here.</div>`;let e=t.chosen_engine||t.engine,s=t=>ea(this.hass.states[t]?.attributes.friendly_name||t.replace(/^tts\./,"").replace(/_/g," ").replace(/\b\w/g,t=>t.toUpperCase())).replace(/\bProos\b/g,"ProOS");return F`${t.chosen_missing?F`<div class="out a">That engine is gone — the first one found is used.</div>`:K}
       <label
         >Engine
         <select id="veng" @change=${()=>this._saveVoice(!0)}>
-          ${(t.engines||[]).map(t=>F`<option value=${t} ?selected=${e===t}>${ea(t.replace(/^tts\./,"").replace(/_/g," ").replace(/\b\w/g,t=>t.toUpperCase()))}</option>`)}
+          ${(t.engines||[]).map(t=>F`<option value=${t} ?selected=${e===t}>${s(t)}</option>`)}
         </select>
       </label>
       <label
@@ -4106,7 +4106,7 @@
         </select>
       </label>
       ${t.why?F`<div class="out dim">${t.why}</div>`:K}
-      <div class="row-btns"><button class="btn small" @click=${()=>this._saveVoice(!1)}>Save Voice</button></div>`}_renderTry(){let t=this._try;if(!t)return K;if(t.text)return F`<div class="out">${t.text}</div>`;let e="instant"===t.road,s=t.recognised;return F`<div class="out">
+      <div class="row-btns"><button class="btn small" @click=${()=>this._saveVoice(!1)}>Save Voice</button></div>`}_renderTry(){let t=this._try;if(!t)return K;if(t.msg)return F`<div class="out">${t.msg}</div>`;let e="instant"===t.road,s=t.recognised;return F`<div class="out">
       <b class=${e?"g":"a"}>${e?"Instant":"Goes to the AI"}</b> · ${ea(t.by||"")}<br />Would:
       ${ea(t.would||"")} ${t.says?F`<br />Says: “${t.says}”`:K}
       ${t.why?F`<br />Why: ${ea(t.why)}${!1===t.ai_ready?" — and no AI key is set, so it would not be answered.":""}`:K}
@@ -4127,7 +4127,7 @@
         ><input type="checkbox" id="hl-auto" .checked=${!1!==t.health_auto} @change=${this._hlSave} />
         <b>Health Hands Problems to Assist</b></label
       >
-      <div class="out indent2">${!1!==t.health_auto?"On":"Paused"}</div>`}async _testIt(){this._test="Testing…";let[t,e]=await this._post("/assist/test",{});this._test=t?e&&e.ok?"Provider responded — ready.":"Failed: "+(e&&e.error||"no response"):"ProOS Core unreachable"}async _saveVoice(t){let e={engine:this.renderRoot.querySelector("#veng")?.value||null};t||(e.voice=this.renderRoot.querySelector("#vvoice")?.value||null);let[s,i]=await this._post("/voice/default",e);this._msg=200===s?t?"Engine set — pick a voice":"ProOS voice saved":i&&i.error||"Save failed",this._loadVoice()}async _tryIt(){let t=(this.renderRoot.querySelector("#try")?.value||"").trim();if(!t){this._try={text:"Type a sentence first."};return}this._try={text:"Asking the box…"};let[e,s]=await this._post("/assist/tryit",{text:t});this._try=e?200!==e||s&&s.error?{text:s&&s.error||"Failed"}:s:{text:"ProOS Core unreachable"}}async _tlSave(){let t=this.renderRoot.querySelector("#tl-home");if(!t)return;let e=[];this.renderRoot.querySelectorAll("input[data-tl]").forEach(t=>{t.checked||e.push(t.getAttribute("data-tl")||"")});let[s]=await this._post("/assist/config",{realtime_enabled:!!t.checked,realtime_off_for:e});this._msg=200===s?"Talk Live saved":"Could not save Talk Live";let[,i]=await this._get("/assist/status");this._st=i||{}}async _hlSave(){let t=this.renderRoot.querySelector("#hl-auto");if(!t)return;let[e]=await this._post("/assist/config",{health_auto:!!t.checked});this._msg=200===e?t.checked?"Health hands problems to Assist":"Health hand-overs paused":"Could not save";let[,s]=await this._get("/assist/status");this._st=s||{}}_assist(){(0,tg.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}constructor(...t){super(...t),this.narrow=!1,this._st=null,this._cx=null,this._voice=null,this._people=[],this._test="",this._try=null,this._msg="",this._first=!1}}eo.styles=[tA,d`
+      <div class="out indent2">${!1!==t.health_auto?"On":"Paused"}</div>`}async _testIt(){this._test="Testing…";let[t,e]=await this._post("/assist/test",{});this._test=t?e&&e.ok?"Provider responded — ready.":"Failed: "+(e&&e.error||"no response"):"ProOS Core unreachable"}async _saveVoice(t){let e={engine:this.renderRoot.querySelector("#veng")?.value||null};t||(e.voice=this.renderRoot.querySelector("#vvoice")?.value||null);let[s,i]=await this._post("/voice/default",e);this._msg=200===s?t?"Engine set — pick a voice":"ProOS voice saved":i&&i.error||"Save failed",this._loadVoice()}async _tryIt(){let t=(this.renderRoot.querySelector("#try")?.value||"").trim();if(!t){this._try={msg:"Type a sentence first."};return}this._try={msg:"Asking the box…"};let[e,s]=await this._post("/assist/tryit",{text:t});this._try=e?200!==e||s&&s.error?{msg:s&&s.error||"Failed"}:s:{msg:"ProOS Core unreachable"}}async _tlSave(){let t=this.renderRoot.querySelector("#tl-home");if(!t)return;let e=[];this.renderRoot.querySelectorAll("input[data-tl]").forEach(t=>{t.checked||e.push(t.getAttribute("data-tl")||"")});let[s]=await this._post("/assist/config",{realtime_enabled:!!t.checked,realtime_off_for:e});this._msg=200===s?"Talk Live saved":"Could not save Talk Live";let[,i]=await this._get("/assist/status");this._st=i||{}}async _hlSave(){let t=this.renderRoot.querySelector("#hl-auto");if(!t)return;let[e]=await this._post("/assist/config",{health_auto:!!t.checked});this._msg=200===e?t.checked?"Health hands problems to Assist":"Health hand-overs paused":"Could not save";let[,s]=await this._get("/assist/status");this._st=s||{}}_assist(){(0,tg.showVoiceCommandDialog)(this,this.hass,{pipeline_id:"last_used"})}constructor(...t){super(...t),this.narrow=!1,this._st=null,this._cx=null,this._voice=null,this._people=[],this._test="",this._try=null,this._msg="",this._first=!1}}eo.styles=[tA,d`
       .card {
         margin-top: 12px;
         padding: 14px 16px;
@@ -4218,7 +4218,7 @@
         font-size: 13px;
         color: var(--secondary-text-color);
       }
-    `],t([tp({attribute:!1})],eo.prototype,"hass",void 0),t([tp({type:Boolean})],eo.prototype,"narrow",void 0),t([tu()],eo.prototype,"_st",void 0),t([tu()],eo.prototype,"_cx",void 0),t([tu()],eo.prototype,"_voice",void 0),t([tu()],eo.prototype,"_people",void 0),t([tu()],eo.prototype,"_test",void 0),t([tu()],eo.prototype,"_try",void 0),t([tu()],eo.prototype,"_msg",void 0),eo=t([tc("proos-assist-ai")],eo);class er extends tl{willUpdate(){if(this.hass&&!this._first){this._first=!0;let t=this._players();this._ent=t.includes("media_player.office_office")?"media_player.office_office":t[0]||"",this._loadProviders(),this._loadOrder(),this._ent&&this._loadSignIns()}}updated(){document.title="Music Services – ProOS"}disconnectedCallback(){super.disconnectedCallback(),this._tick++}_players(){return Object.keys(this.hass.states).filter(t=>t.startsWith("media_player.")).sort()}async _call(t,e){try{let s=await this.hass.fetchWithAuth("/api/proos"+t,void 0===e?{cache:"no-store"}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(e)});return[s.status,await s.json().catch(()=>null)]}catch(t){return[0,null]}}async _loadProviders(){let[t,e]=await this._call("/music/providers");this._prov=200===t?{list:(e&&e.providers||[]).filter(t=>t&&"music"===t.type&&"builtin"!==t.domain)}:{error:e&&e.error||(t?"HTTP "+t:"ProOS Core unreachable")}}async _loadOrder(){let[t,e]=await this._call("/music/order");if(200!==t){this._orderErr=e&&e.error||"Couldn’t reach ProOS Core";return}let s=e&&e.order||[],i=e&&e.services||[];this._order=s.concat(i.filter(t=>!s.some(e=>e.toLowerCase()===String(t).toLowerCase()))),this._orderSrc=e&&e.source,this._orderErr=""}async _loadSignIns(){this._mi={text:"Asking the speaker…"};let[t,e]=await this._call("/speakers/music/services?entity_id="+encodeURIComponent(this._ent));this._mi=t?200!==t?{error:e&&e.error||"Failed"}:e:{text:"ProOS Core unreachable"}}render(){if(!this.hass)return K;let t=(0,tT.proSectionTabs)(window.location.pathname);return F`<div class="page">
+    `],t([tp({attribute:!1})],eo.prototype,"hass",void 0),t([tp({type:Boolean})],eo.prototype,"narrow",void 0),t([tu()],eo.prototype,"_st",void 0),t([tu()],eo.prototype,"_cx",void 0),t([tu()],eo.prototype,"_voice",void 0),t([tu()],eo.prototype,"_people",void 0),t([tu()],eo.prototype,"_test",void 0),t([tu()],eo.prototype,"_try",void 0),t([tu()],eo.prototype,"_msg",void 0),eo=t([tc("proos-assist-ai")],eo);class er extends tl{willUpdate(){if(this.hass&&!this._first){this._first=!0;let t=this._players();this._ent=t.includes("media_player.office_office")?"media_player.office_office":t[0]||"",this._loadProviders(),this._loadOrder(),this._ent&&this._loadSignIns()}}updated(){document.title="Music Services – ProOS"}disconnectedCallback(){super.disconnectedCallback(),this._tick++}_players(){return Object.keys(this.hass.states).filter(t=>t.startsWith("media_player.")).sort()}async _call(t,e){try{let s=await this.hass.fetchWithAuth("/api/proos"+t,void 0===e?{cache:"no-store"}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(e)});return[s.status,await s.json().catch(()=>null)]}catch(t){return[0,null]}}async _loadProviders(){let[t,e]=await this._call("/music/providers");this._prov=200===t?{list:(e&&e.providers||[]).filter(t=>t&&"music"===t.type&&"builtin"!==t.domain)}:{error:e&&e.error||(t?"HTTP "+t:"ProOS Core unreachable")}}async _loadOrder(){let[t,e]=await this._call("/music/order");if(200!==t){this._orderErr=e&&e.error||"Couldn’t reach ProOS Core";return}let s=e&&e.order||[],i=e&&e.services||[];this._order=s.concat(i.filter(t=>!s.some(e=>e.toLowerCase()===String(t).toLowerCase()))),this._orderSrc=e&&e.source,this._orderErr=""}async _loadSignIns(){this._mi={msg:"Asking the speaker…"};let[t,e]=await this._call("/speakers/music/services?entity_id="+encodeURIComponent(this._ent));this._mi=t?200!==t?{error:e&&e.error||"Failed"}:e:{msg:"ProOS Core unreachable"}}render(){if(!this.hass)return K;let t=(0,tT.proSectionTabs)(window.location.pathname);return F`<div class="page">
       <div class="top">
         <button class="assist" @click=${this._assist}>${this.hass.localize("ui.dialogs.voice_command.how_can_i_help")}</button>
       </div>
@@ -4254,7 +4254,7 @@
       </div>
     </div>`}_renderEngine(){let t=this._prov;return t?t.error?F`<div class="card">
         <div class="h">ProOS Music</div>
-        <div class="out"><b class="a">Not linked</b> · ${t.error.replace(" on the ProOS Music panel in Pro","")}</div>
+        <div class="out"><b class="a">Not linked</b> · ${t.error.split(" — ")[0]}</div>
         <div class="out dim">Music services, the library rescan and the engine’s settings appear here once ProOS Music is linked.</div>
       </div>`:F`<div class="card">
       <div class="h">ProOS Music <span class="chip green">✓ Linked</span></div>
@@ -4290,7 +4290,7 @@
       <div class="row-btns">
         <button class="btn small" @click=${()=>this._saveOrder(!1)}>Save Order</button>
         <button class="btn quiet small" @click=${()=>this._saveOrder(!0)}>Clear</button>
-      </div>`}_renderSignIns(){let t=this._mi;if(!t)return K;if(t.text)return F`<div class="out">${t.text}</div>`;if(t.error)return F`<div class="out r">${t.error}</div>`;let e=t.services||[],s=t.not_shown||[],i=t.connect||[];return F`${!e.length&&!s.length&&!i.length?F`<div class="out">No services on this speaker.</div>`:K}
+      </div>`}_renderSignIns(){let t=this._mi;if(!t)return K;if(t.msg)return F`<div class="out">${t.msg}</div>`;if(t.error)return F`<div class="out r">${t.error}</div>`;let e=t.services||[],s=t.not_shown||[],i=t.connect||[];return F`${!e.length&&!s.length&&!i.length?F`<div class="out">No services on this speaker.</div>`:K}
       ${e.map(t=>F`<div class="out">
           <b class="g">Answers</b> · ${t.service}${t.own_sign_in?" · ProOS sign-in":""}${(t.accounts||[]).filter(t=>t.name).length?F` <span class="dim">· ${(t.accounts||[]).filter(t=>t.name).map(t=>t.name).join(", ")}</span>`:K}
         </div>`)}

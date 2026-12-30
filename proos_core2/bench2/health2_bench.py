@@ -430,7 +430,7 @@ _subs = {x["label"]: x for sec in _mj["sections"] for x in sec["subs"]}
 _hid = sorted(k for k, x in _subs.items() if x.get("hide"))
 _hid = [k for k in _hid if k not in ("Rooms", "Channels", "App Tiles")]   # 2224: Dashboard's pages still being brought across stay hidden until each is seen
 check(_hid == sorted(["Media", "Map", "To-do Lists", "Labels", "Entities", "Helpers", "Blueprints", "Voice Assistants", "AI", "Apps"]), "2202 · the ten items Dave hid are hidden, and only those")
-check(all(_subs[k].get("tiers") == ["developer", "tech"] for k in ("Storage", "Hardware", "Tools")) and sum(1 for x in _subs.values() if x.get("tiers")) == 3 + (1 if _subs.get("App Tiles", {}).get("tiers") == ["developer", "tech"] else 0), "2202 · Storage, Hardware and Tools show to Developer and Tech only")
+check(all(_subs[k].get("tiers") == ["developer", "tech"] for k in ("Storage", "Hardware", "Tools")) and sum(1 for x in _subs.values() if x.get("tiers")) == 3 + (1 if _subs.get("App Tiles", {}).get("tiers") == ["developer", "tech"] else 0) + sum(1 for k in ("Handover Checklist",) if _subs.get(k, {}).get("tiers") == ["developer", "tech"]), "2202 · Storage, Hardware and Tools show to Developer and Tech only (2260: and 1.0's Tech-only Handover Checklist)")
 check(all(isinstance(sec.get(k), str) for sec in _mj["sections"] for k in ("key", "label", "icon")) and all(isinstance(x.get("href"), str) and isinstance(x.get("match"), list) for x in _subs.values()), "2202 · the menu list is in the shape the screens accept (else they keep their own)")
 # 2204: a box always keeps an installer; nobody changes their own role; the last installer is never made a Homeowner
 import proos.users as _u2204
@@ -660,5 +660,11 @@ for _t22, _w22, _n22 in (("proos-heard", "/api/proos/assist/heard", "2252 · Hea
                          ("proos-other-systems", "/api/proos/share/status", "2259 · Other Control Systems")):
     check(('"%s"' % _t22) in _pg and (_w22 in _pg or _w22.replace("/api/proos", "") in _pg),
           "%s — 1.0's page is in ProOS's pages, reading what 1.0 read" % _n22)
+_m2260 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos_ui", "menu.json")))
+_h2260 = {x["href"]: s["key"] for s in _m2260["sections"] for x in s["subs"]}
+for _hr, _sk in (("/config/proos-prepare", "settings"), ("/config/proos-credentials", "settings"), ("/config/proos-alerts", "settings"),
+                 ("/config/proos-assist-ai", "assist"), ("/config/proos-rack", "devices"), ("/config/proos-other-systems", "devices"),
+                 ("/config/proos-heard", "health"), ("/config/proos-music", "settings")):
+    check(_h2260.get(_hr) == _sk, "2260 · %s sits in %s, as the agreed menu plan (2082) places it" % (_hr, _sk))
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
