@@ -625,5 +625,7 @@ _w2 = _W2238("https://myown.example.com"); _ru2238.ensure(_w2, "https://h1.conne
 check(_w2.sent == [], "2238 · an away address the installer typed is never changed")
 _srv2238 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
 check("_rurl.ensure(_ws_call" in _srv2238, "2238 · Core's Connect loop keeps the away address")
+check("mic:start" in _pg and "/api/proos/assist/speak" in _pg and "_proosHeard" in _pg,
+      "2242 · Pro 2's Assist microphone uses 1.0's voice (the phone listens, mic:start → _proosHeard) and speaks the answer through Core's /assist/speak")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
