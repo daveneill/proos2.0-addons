@@ -680,5 +680,8 @@ for _hr in ("/config/proos-apple-home", "/config/proos-savant", "/config/proos-c
     check(_h2260.get(_hr) == "devices", "2267 · %s is reachable from Devices until the menu is reorganised (Dave 31 Dec 07:20)" % _hr)
 check("Supported Brands" in _pg and "App not listed?" in _pg and "Ask ProOS Connect for This App" in _pg and "apps/art/want" in _pg and "Learn from Device" in _pg and "no Samsung id to open them yet" in _pg and "Get Artwork" in _pg,
       "2268 · Dashboard › Rooms' App Shortcuts carries all of 1.0's (918/918j/1350): brands, app not listed, artwork, learn, the apps not yet openable")
+_dv2269 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos_ui", "proos-dashboard-view.js")).read()
+check("_drawTabs" in _dv2269 and "/proos_ui/menu.json" in _dv2269 and "x.tiers.includes(tier)" in _dv2269 and "!x.hide" in _dv2269,
+      "2269 · the Dashboard page carries its section's tabs (Screens, Rooms, Channels, App Tiles for Tech) from Core's menu list")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
