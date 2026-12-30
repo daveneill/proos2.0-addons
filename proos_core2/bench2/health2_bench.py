@@ -686,5 +686,7 @@ check("_drawTabs" in _dv2269 and "/proos_ui/menu.json" in _dv2269 and "x.tiers.i
 check("proos-dashboard-stub.js" in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos", "door.py")).read()
       and "version.txt" in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos_ui", "proos-dashboard-stub.js")).read(),
       "2269b · the Dashboard page loads through a starter that asks Core for the current version (a Core update is seen without a platform restart)")
+check("only=shortcuts" in _pg and "only=channels" in _pg and "_renderOnly" in _pg,
+      "2271 · App Shortcuts and Channels are the room's own sections again (Areas › room), as 1.0 — and stay in Dashboard › Rooms")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
