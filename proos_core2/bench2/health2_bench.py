@@ -688,5 +688,8 @@ check("proos-dashboard-stub.js" in open(os.path.join(os.path.dirname(os.path.abs
       "2269b · the Dashboard page loads through a starter that asks Core for the current version (a Core update is seen without a platform restart)")
 check('_secShow("shortcuts")' in _pg and '_secShow("channels")' in _pg and "?sec=" in _pg and "_renderOnly" in _pg,
       "2271 · App Shortcuts and Channels are the room's own sections again (Areas › room), as 1.0 — and stay in Dashboard › Rooms")
+check('_secShow("options")' in _pg and "Room Options" in _pg and "Assist Voice Replies" in _pg and "Speak Replies" in _pg
+      and "\"voice-volume\"" in _pg and "mic-replies" in _pg and "Replies Through" in _pg and "Speaker’s Own" in _pg,
+      "2272 · Room Options is on the room page as 1.0: Identity, Speak Replies, Voice Volume with Test, each mic's Replies Through")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
