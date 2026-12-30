@@ -269,6 +269,73 @@ def _copy(src_read, dst_send, idle):
             return
 
 
+def _auth_reading(reader, headers):
+    """REGISTER 2275 — TEMPORARY DIAGNOSTIC (Dave 31 Dec 09:39 "why is there 4360 refused signins"). Reads the app's
+    first websocket message as it passes and prints which of the box's sign-ins its pass belongs to (the first 8
+    characters of the sign-in's id), when the pass was made and when it expires, and the app build. The pass itself is
+    never printed or kept. The bytes go on unchanged."""
+    import base64 as _b64
+    import json as _js
+    state = {"buf": b"", "done": False}
+    ua = str(headers.get("User-Agent") or "")
+    app = ""
+    for k in ("build:",):
+        if k in ua:
+            app = ua.split(k, 1)[1].split(";", 1)[0]
+    who = "Home2" if "ProOSHome2" in ua else ("Pro2" if "ProOSPro2" in ua else "page")
+
+    def _look():
+        b = state["buf"]
+        if len(b) < 2:
+            return False
+        ln = b[1] & 0x7F
+        i = 2
+        if ln == 126:
+            if len(b) < 4:
+                return False
+            ln = int.from_bytes(b[2:4], "big"); i = 4
+        elif ln == 127:
+            return True
+        mask = b[i:i + 4] if b[1] & 0x80 else b""
+        i += len(mask)
+        if len(b) < i + ln:
+            return False
+        data = bytes(b[i + k] ^ mask[k % 4] for k in range(ln)) if mask else b[i:i + ln]
+        try:
+            m = _js.loads(data.decode("utf-8"))
+        except Exception:                                        # noqa: BLE001
+            return True
+        if isinstance(m, dict) and m.get("type") == "auth":
+            tok = str(m.get("access_token") or "")
+            try:
+                part = tok.split(".")[1]
+                c = _js.loads(_b64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+                now = time.time()
+                print("  [door 2275] %s app build %s · sign-in %s · made %s · expires %s (%s)" % (
+                    who, app or "?", str(c.get("iss") or "?")[:8],
+                    time.strftime("%d %b %H:%M:%S", time.localtime(c.get("iat") or 0)),
+                    time.strftime("%d %b %H:%M:%S", time.localtime(c.get("exp") or 0)),
+                    "EXPIRED %ds ago" % int(now - c["exp"]) if c.get("exp") and c["exp"] < now else "still in date"),
+                    flush=True)
+            except Exception:                                    # noqa: BLE001
+                print("  [door 2275] %s app build %s · sign-in not readable (%d chars)" % (who, app or "?", len(tok)),
+                      flush=True)
+        return True
+
+    def read(n):
+        chunk = reader(n)
+        if not state["done"] and chunk:
+            state["buf"] += chunk
+            try:
+                state["done"] = _look() or len(state["buf"]) > 65536
+            except Exception:                                    # noqa: BLE001
+                state["done"] = True
+            if state["done"]:
+                state["buf"] = b""
+        return chunk
+    return read
+
+
 def passthrough(handler, addr, connect=None, body=None):
     """Pass handler's request to the platform at addr and its answer back. Returns a word for the log. body: the
     request's body when the door already read it (to see who is signing in); otherwise it is streamed."""
@@ -312,6 +379,7 @@ def passthrough(handler, addr, connect=None, body=None):
             pass
         if upgrade:
             reader = getattr(handler.rfile, "read1", handler.rfile.read)
+            reader = _auth_reading(reader, handler.headers)          # 2275 diagnostic (temporary, test box)
             t = threading.Thread(target=_copy, args=(reader, up.sendall, IDLE_S), daemon=True)
             t.start()
             _copy(up.recv, client.sendall, IDLE_S)
