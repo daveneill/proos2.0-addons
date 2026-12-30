@@ -597,5 +597,9 @@ check(_g2230("samsungtv_smart") and _g2230("sonos") and _g2230("hue") and not _g
 check([_cz2230.band(_doc2230, d) for d in ("samsungtv_smart", "sonos", "hue", "bad")] == ["certified", "known", "other", "hidden"],
       "2230 · three bands: Certified, Known (in ProOS's list), Other; Hidden never shown")
 check("proos2.0-addons" in _cz2230.DEFAULT_URL, "2230 · 2.0 reads its own catalog (the 2.0 repository)")
+check("proos-av-setup" in _pg and "project/activities/regenerate" in _pg and "fire_plan" in _pg and "project/assign" in _pg and "proos-av-land" in _pg,
+      "2231 · AV Setup is a whole page of the room (1.0's room hub): roles, inputs, add here, Save builds activities, Test-fire/Edit/Reset")
+check("Send to Assist" in _pg and "assist/chat" in _pg and "failed in Test the Room" in _pg,
+      "2232 · Test the Room: a No asks what's wrong and hands it to Assist to change and test again (1.0 _proveChangeSend)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
