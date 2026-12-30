@@ -650,5 +650,15 @@ check("_ha_stream.on_state = _panel_wake2" in _srv2250[_srv2250.index("def _engi
       "2250 · Core 2.0 keeps a wall panel's wake word as a person set it (1.0's 980)")
 check("/api/proos/assist/suggestions" in _pg and "Pro Assist noticed" in _pg and "Waiting for an answer" in _pg,
       "2251 · the Assist page carries 1.0's Pro Assist noticed (Core's /assist/suggestions)")
+for _t22, _w22, _n22 in (("proos-heard", "/api/proos/assist/heard", "2252 · Heard"),
+                         ("proos-credentials", "/api/proos/credentials", "2253 · Credentials"),
+                         ("proos-alerts", "/api/proos/push/signins", "2254 · Test Alerts"),
+                         ("proos-prepare", "/api/proos/project/prepare", "2255 · Handover Checklist"),
+                         ("proos-assist-ai", "/api/proos/assist/tryit", "2256 · Assist AI"),
+                         ("proos-music", "/api/proos/music/order", "2257 · Music Services"),
+                         ("proos-rack", "manifest/list", "2258 · The Rack"),
+                         ("proos-other-systems", "/api/proos/share/status", "2259 · Other Control Systems")):
+    check(('"%s"' % _t22) in _pg and (_w22 in _pg or _w22.replace("/api/proos", "") in _pg),
+          "%s — 1.0's page is in ProOS's pages, reading what 1.0 read" % _n22)
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
