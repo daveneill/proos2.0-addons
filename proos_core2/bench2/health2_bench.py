@@ -631,5 +631,7 @@ _srv2245 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 _e2245 = _srv2245[_srv2245.index("def _engine2_main"):_srv2245.index("\ndef main()")]
 check('"weather")' in _srv2245 and "_wsm.ensure(_ws_call, _client._req)" in _e2245 and "_vwx.voice_weather(_client)" in _e2245,
       "2245 · Core 2.0 runs 1.0's weather pass (970a) and then 1.0's instant weather sentences (978)")
+check("assist_mod=_assist, cfg=_cfg)" not in _srv2245 and "assist_mod=_assist, cfg=_acfg)" in _srv2245,
+      "2246 · Talk Live's web search gets Assist's settings (1.0's), not Core's connection settings")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

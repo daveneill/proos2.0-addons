@@ -13929,7 +13929,7 @@ class Handler(BaseHTTPRequestHandler):
                 rnr.consent_ok = _rt.consent_from(_assist, b.get("asked"), b.get("heard"))   # register 1213: the yes, proven
                 out = _rt.run_tool(rnr, b.get("name") or "", b.get("arguments") or {},
                                    allowed=_rt.allowed_names(_assist, rnr),   # register 1153: this person's tools only
-                                   assist_mod=_assist, cfg=_cfg)               # register 1159: web_search
+                                   assist_mod=_assist, cfg=_acfg)              # register 1159: web_search (2246: was _cfg after 2183's rename — Core's connection settings, so every Talk Live web search failed at once)
                 # REGISTER 1179: what this tool started in a room is watched until the room's own verdict says
                 _outcome_watch(uinfo, list(rnr.actions or []), json.dumps(b.get("arguments") or {}, default=str))
                 print("  [assist] REALTIME tool %s(%s) → %s in %s ms" % (b.get("name"), str(b.get("arguments"))[:80],
