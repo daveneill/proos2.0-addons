@@ -15432,6 +15432,26 @@ def _engine2_main(cfg):
             _client.stream = _ha_stream
             auth.watch(_ha_stream)
             _ha_stream.on_voice = _voice_event
+
+            def _panel_wake2(data):
+                # REGISTER 2250 — 1.0's wake-word keeper (register 980), unchanged: the panel's wake word stays what a
+                # person set it to — the platform's satellite forgets "off" at every restart (measured). Only wake-word
+                # selects get past the first test.
+                if not str((data or {}).get("entity_id") or "").endswith(("_wake_word", "_wake_word_2")):
+                    return
+
+                def _go():
+                    try:
+                        from proos import panelwake as _pw
+                        from proos import panelsetup as _psu
+                        r = _pw.heard(data, lambda: _psu.wake_selects(_ws_call),
+                                      lambda d, s_, b_: _client._req("POST", "/api/services/%s/%s" % (d, s_), b_))
+                        if r:
+                            print("  panel · wake word: %s" % r, flush=True)
+                    except Exception as _pwe:                        # noqa: BLE001
+                        print("  panel · wake word keeper failed: %s" % _pwe, flush=True)
+                threading.Thread(target=_go, daemon=True, name="panel-wake-2").start()
+            _ha_stream.on_state = _panel_wake2
             if _watcher is not None:
                 _ha_stream.on_change = lambda eid, _w=_watcher: _w.poke_if_watched(eid)
             print("  voice · event stream on (the platform's sentences reach Core)")
