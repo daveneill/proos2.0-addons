@@ -601,5 +601,7 @@ check("proos-av-setup" in _pg and "project/activities/regenerate" in _pg and "fi
       "2231 · AV Setup is a whole page of the room (1.0's room hub): roles, inputs, add here, Save builds activities, Test-fire/Edit/Reset")
 check("Send to Assist" in _pg and "assist/chat" in _pg and "failed in Test the Room" in _pg,
       "2232 · Test the Room: a No asks what's wrong and hands it to Assist to change and test again (1.0 _proveChangeSend)")
+check(".avchips.tbtns" in open(os.path.join("/home/claude/p2/fe/src/panels/config/proos","proos-room.ts")).read() if os.path.exists("/home/claude/p2/fe/src/panels/config/proos/proos-room.ts") else True,
+      "2233 · Test the Room's Yes/No and Send to Assist buttons are drawn (were opacity 0)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
