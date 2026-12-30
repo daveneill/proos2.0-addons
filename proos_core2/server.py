@@ -2636,6 +2636,10 @@ def _commit_project(body, overwrite=False):
     ow = bool(overwrite)
     try:
         res["activities"] = project.generate_committed(_client, saved, overwrite=ow)
+        if ENGINE_2 and _on2("activities"):
+            # REGISTER 2247: 2089's placement (each activity in its room on the platform) ran only in the "voice off"
+            # path above; with voice on (2119) every save comes here, so the room page showed Scripts 0.
+            res["placed"] = _place_activities(res["activities"])
     except Exception as e:
         res["activities"] = {"error": str(e)}
     # REGISTER 733: every activity just generated gets its own instant sentences
@@ -15406,6 +15410,21 @@ def _engine2_main(cfg):
             except Exception as _vbe:                            # noqa: BLE001
                 print(f"  voice · sentences skipped: {_vbe}")
         threading.Thread(target=_voice_boot, name="voice-2", daemon=True).start()
+    if "activities" in ENGINE_2_ON:
+        # REGISTER 2247: 1.0's whole-home activity pass at start (sync_all, in 1.0's main(): create-if-absent, an edited
+        # activity is never touched) — here as the same generate_committed the save uses — then 2089's placement, so
+        # activities made before this fix (no area) land in their rooms.
+        def _activities_boot2():
+            time.sleep(40)
+            try:
+                _g = project.generate_committed(_client, project.load(), overwrite=False)
+                _pl = _place_activities(_g)
+                _n = sum(len(r.get("object_ids") or []) for r in (_g.get("rooms") or []))
+                print(f"  activities · {len(_g.get('rooms') or [])} room(s), {_n} activities, {len(_pl)} placed in their rooms",
+                      flush=True)
+            except Exception as _abe:                              # noqa: BLE001
+                print(f"  activities · start pass failed: {_abe}", flush=True)
+        threading.Thread(target=_activities_boot2, name="activities-2", daemon=True).start()
     if "weather" in ENGINE_2_ON:
         # REGISTER 2245 (Dave 30 Dec 21:27 "find out why 1.0 is faster", 21:32 "Yes"): 1.0's weather pass (970a, the
         # platform's own forecast service at the home's location, a pass every five minutes) was in 1.0's main() and so

@@ -633,5 +633,9 @@ check('"weather")' in _srv2245 and "_wsm.ensure(_ws_call, _client._req)" in _e22
       "2245 · Core 2.0 runs 1.0's weather pass (970a) and then 1.0's instant weather sentences (978)")
 check("assist_mod=_assist, cfg=_cfg)" not in _srv2245 and "assist_mod=_assist, cfg=_acfg)" in _srv2245,
       "2246 · Talk Live's web search gets Assist's settings (1.0's), not Core's connection settings")
+_srv2247 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
+_e2247 = _srv2247[_srv2247.index("def _engine2_main"):_srv2247.index("\ndef main()")]
+check(_srv2247.count("_place_activities(res[\"activities\"])") >= 2 and "_place_activities(_g)" in _e2247,
+      "2247 · activities are placed in their rooms on every save path and at Core 2.0's start")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
