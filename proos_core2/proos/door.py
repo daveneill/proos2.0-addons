@@ -44,7 +44,7 @@ import time
 
 # Bumped ONLY when the integration's own code below changes — a Core
 # update that leaves the door alone must not ask for a restart.
-DOOR_BUILD = "2.0.17"
+DOOR_BUILD = "2.0.18"   # 2.0.18 (2269b): the Dashboard page through its starter
 # CORE 2.0 (register 2087): the integration Core 2.0 writes is the door alone. Each part the 1.0 door also carried comes
 # back with its own feature, by adding its name here, with Dave's yes:
 #   "sensor" rooms' states as entities (rooms/activities) · "conversation" + "llm_tools" ProOS Assist (Assist) ·
@@ -169,7 +169,8 @@ async def async_setup_entry(hass, entry):
         try:
             import os as _os2
             from homeassistant.components.frontend import async_register_built_in_panel
-            _js = hass.config.path("proos_ui", "proos-dashboard-view.js")
+            # 2269b: the page is loaded through a fixed starter that asks Core for the current version each time
+            _js = hass.config.path("proos_ui", "proos-dashboard-stub.js")
             try:
                 _v = int(await hass.async_add_executor_job(_os2.path.getmtime, _js))
             except Exception:  # noqa: BLE001
@@ -178,7 +179,7 @@ async def async_setup_entry(hass, entry):
                 hass, "custom", "Dashboard", "mdi:view-dashboard", frontend_url_path="proos-dashboard",
                 config={"_panel_custom": {"name": "proos-dashboard-view", "embed_iframe": False,
                                           "trust_external": False, "handle_safe_area": False,
-                                          "module_url": "/proos_ui/proos-dashboard-view.js?v=" + str(_v)}},
+                                          "module_url": "/proos_ui/proos-dashboard-stub.js?v=" + str(_v)}},
                 require_admin=True, show_in_sidebar=False, update=True)
         except Exception:  # noqa: BLE001 — never stop the door over the dashboard page
             pass
