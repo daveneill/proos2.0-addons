@@ -620,6 +620,20 @@ def _ensure_installer(ws_call):
     everyone out. Never raises."""
     if os.path.exists(INSTALLER_STATE):
         return {"exists": True}
+    # 2290 (seen on the test box 1 Jan 08:10): with its record gone but the Installer login still on the box, this made
+    # a new "Installer" at every start — the login name was taken, so each was left with no login. The box's own
+    # Installer login, when it is there, is recorded instead (its starter-password state is not known, so not forced).
+    try:
+        for x in (ws_call("config/auth/list") or []):
+            for c in (x.get("credentials") or []):
+                if c.get("type") == "homeassistant" and str((c.get("data") or {}).get("username") or (c.get("username") or "")).lower() == INSTALLER_USERNAME:
+                    _set_installer_must_change(x.get("id"), False)
+                    return {"recorded": x.get("id")}
+            if str(x.get("username") or "").lower() == INSTALLER_USERNAME:
+                _set_installer_must_change(x.get("id"), False)
+                return {"recorded": x.get("id")}
+    except Exception:  # noqa: BLE001
+        pass
     try:
         from proos import users as _users
         res = _users.create_user(ws_call, name="Installer", role="installer",

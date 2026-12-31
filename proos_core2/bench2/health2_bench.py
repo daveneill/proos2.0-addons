@@ -730,5 +730,23 @@ check(all(n in _srv2290 for n in ('"installer_state.json", "provisioned.json"', 
       and "if keep_box and _fname in _RESET_PROJECT_KEEPS:" in _srv2290
       and '_door.state(_client, _door_installed or None, force=True)\n                    out["door"]' in _srv2290,
       "2290b · Reset Project keeps Core's records of the box and its people (installer, ProOS Connect); every reset reopens the door")
+def _b2290c():
+    import importlib, tempfile
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    from proos import provision as _pv
+    calls = []
+    def ws(cmd, **kw):
+        calls.append(cmd)
+        if cmd == "config/auth/list":
+            return [{"id": "u1", "name": "Installer", "username": "installer", "credentials": []}]
+        return {}
+    old = _pv.INSTALLER_STATE
+    _pv.INSTALLER_STATE = os.path.join(tempfile.mkdtemp(), "installer_state.json")
+    try:
+        r = _pv._ensure_installer(ws)
+        return r.get("recorded") == "u1" and "config/auth/create" not in calls and _pv.installer_user_id() == "u1"
+    finally:
+        _pv.INSTALLER_STATE = old
+check(_b2290c(), "2290c · with its record gone, Core records the box's existing Installer login — never a second Installer")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
