@@ -710,5 +710,7 @@ check("const TOK = CONFIG.ha.token;" not in _db2276 and "Object.defineProperty(w
       and "messageHandlers.getExternalAuth" in _db2276 and "ext.postMessage({callback:cb, force:!!force})" in _db2276
       and "await window._proosPass(false)" in _db2276 and "window._proosPass(true).then" in _db2276,
       "2276 · the dashboard connects with its CURRENT pass, asked of the app the platform's way; a refused pass is renewed once, never looped")
+check('"line": _r.get("line"), "home": _home' in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read(),
+      "2278 · connect/address also gives the box's home address (the platform's internal_url) for apps first set up away")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

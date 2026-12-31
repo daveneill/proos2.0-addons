@@ -10000,8 +10000,16 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     from proos import connecttunnel as _ctm
                     _r = _ctm.reading()
+                    # 2278 (Dave 31 Dec 11:50 "Sure"): the box's HOME address too — the platform's own setting
+                    # (internal_url, /api/config) — for an app first set up away, which the platform's app leaves with
+                    # no home address (OnboardingAuth.connect sets internalURL = nil on the external route).
+                    _home = None
+                    try:
+                        _home = (_client._req("GET", "/api/config") or {}).get("internal_url") or None
+                    except Exception:                            # noqa: BLE001
+                        _home = None
                     return self._send(200, {"away": _r.get("app_url") if _r.get("line") == "open" else None,
-                                            "line": _r.get("line")})
+                                            "line": _r.get("line"), "home": _home})
                 except Exception as e:                           # noqa: BLE001
                     return self._send(200, {"away": None, "line": "unknown", "why": str(e)[:100]})
             if len(parts) == 2 and parts[0] == "photo" and _PHOTO_PATH.match("photo/" + parts[1]):
