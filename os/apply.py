@@ -53,7 +53,11 @@ sudo chown -R 0:0 "${data_dir}/supervisor/homeassistant"
 # image to keep (override_image, as 'ha core options --image' sets). Confirmed in Supervisor 2026.12.4's source: it
 # ignores the custom version file (that support is only in its unreleased next version), so without this it
 # treats the box as empty, shows its own 'Preparing' page and downloads the stock platform.
-proos_ref=$(docker exec "${container}" docker images --format '{{.Repository}}:{{.Tag}}' | grep -- '-proos:' | grep -vE -- '-[0-9]+[a-z]+$' | head -1)
+# 2281 (31 Dec): every ProOS platform tag now carries its screens build (e.g. 2026.12.2-11t), which the old pattern
+# skipped, so the Pi build of 28 Dec stopped here. A plain tag is preferred; otherwise the screens-build tag.
+proos_refs=$(docker exec "${container}" docker images --format '{{.Repository}}:{{.Tag}}' | grep -- '-proos:')
+proos_ref=$(echo "${proos_refs}" | grep -vE -- '-[0-9]+[a-z]+$' | head -1)
+[ -n "${proos_ref}" ] || proos_ref=$(echo "${proos_refs}" | head -1)
 [ -n "${proos_ref}" ] || { echo "ProOS platform image not preloaded"; exit 1; }
 jq -n --arg img "${proos_ref%:*}" --arg ver "${proos_ref##*:}" '{version: $ver, image: $img, override_image: true}' > "${build_dir}/proos_homeassistant.json"
 cat "${build_dir}/proos_homeassistant.json"
