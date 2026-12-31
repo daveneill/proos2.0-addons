@@ -269,84 +269,6 @@ def _copy(src_read, dst_send, idle):
             return
 
 
-def _auth_reading(reader, headers):
-    """REGISTER 2275 — TEMPORARY DIAGNOSTIC (Dave 31 Dec 09:39 "why is there 4360 refused signins"). Reads the app's
-    first websocket message as it passes and prints which of the box's sign-ins its pass belongs to (the first 8
-    characters of the sign-in's id), when the pass was made and when it expires, and the app build. The pass itself is
-    never printed or kept. The bytes go on unchanged."""
-    import base64 as _b64
-    import json as _js
-    state = {"buf": b"", "done": False}
-    ua = str(headers.get("User-Agent") or "")
-    app = ""
-    for k in ("build:",):
-        if k in ua:
-            app = ua.split(k, 1)[1].split(";", 1)[0]
-    who = "Home2" if "ProOSHome2" in ua else ("Pro2" if "ProOSPro2" in ua else "page")
-
-    def _look():
-        b = state["buf"]
-        if len(b) < 2:
-            return False
-        ln = b[1] & 0x7F
-        i = 2
-        if ln == 126:
-            if len(b) < 4:
-                return False
-            ln = int.from_bytes(b[2:4], "big"); i = 4
-        elif ln == 127:
-            return True
-        mask = b[i:i + 4] if b[1] & 0x80 else b""
-        i += len(mask)
-        if len(b) < i + ln:
-            return False
-        data = bytes(b[i + k] ^ mask[k % 4] for k in range(ln)) if mask else b[i:i + ln]
-        if b[0] & 0x40:                                          # compressed message (permessage-deflate)
-            import zlib as _z
-            try:
-                data = _z.decompressobj(-15).decompress(data + b"\x00\x00\xff\xff")
-            except Exception:                                    # noqa: BLE001
-                pass
-        try:
-            m = _js.loads(data.decode("utf-8"))
-        except Exception:                                        # noqa: BLE001
-            print("  [door 2275] %s app build %s · first message not readable (%d bytes, flags %02x)"
-                  % (who, app or "?", ln, b[0]), flush=True)
-            return True
-        if not (isinstance(m, dict) and m.get("type") == "auth"):
-            print("  [door 2275] %s app build %s · first message is %r, not a sign-in" % (who, app or "?",
-                  (m.get("type") if isinstance(m, dict) else type(m).__name__)), flush=True)
-        if isinstance(m, dict) and m.get("type") == "auth":
-            tok = str(m.get("access_token") or "")
-            try:
-                part = tok.split(".")[1]
-                c = _js.loads(_b64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
-                now = time.time()
-                print("  [door 2275] %s app build %s · sign-in %s · made %s · expires %s (%s)" % (
-                    who, app or "?", str(c.get("iss") or "?")[:8],
-                    time.strftime("%d %b %H:%M:%S", time.localtime(c.get("iat") or 0)),
-                    time.strftime("%d %b %H:%M:%S", time.localtime(c.get("exp") or 0)),
-                    "EXPIRED %ds ago" % int(now - c["exp"]) if c.get("exp") and c["exp"] < now else "still in date"),
-                    flush=True)
-            except Exception:                                    # noqa: BLE001
-                print("  [door 2275] %s app build %s · sign-in not readable (%d chars)" % (who, app or "?", len(tok)),
-                      flush=True)
-        return True
-
-    def read(n):
-        chunk = reader(n)
-        if not state["done"] and chunk:
-            state["buf"] += chunk
-            try:
-                state["done"] = _look() or len(state["buf"]) > 65536
-            except Exception:                                    # noqa: BLE001
-                state["done"] = True
-            if state["done"]:
-                state["buf"] = b""
-        return chunk
-    return read
-
-
 def passthrough(handler, addr, connect=None, body=None):
     """Pass handler's request to the platform at addr and its answer back. Returns a word for the log. body: the
     request's body when the door already read it (to see who is signing in); otherwise it is streamed."""
@@ -390,7 +312,6 @@ def passthrough(handler, addr, connect=None, body=None):
             pass
         if upgrade:
             reader = getattr(handler.rfile, "read1", handler.rfile.read)
-            reader = _auth_reading(reader, handler.headers)          # 2275 diagnostic (temporary, test box)
             t = threading.Thread(target=_copy, args=(reader, up.sendall, IDLE_S), daemon=True)
             t.start()
             _copy(up.recv, client.sendall, IDLE_S)
@@ -407,77 +328,3 @@ def passthrough(handler, addr, connect=None, body=None):
             up.close()
         except OSError:
             pass
-
-
-def diag_relay(listen_port, target):
-    """REGISTER 2275c — TEMPORARY DIAGNOSTIC: the ProOS Connect line passes through here to the platform, unchanged,
-    so the same reading (_auth_reading) sees which sign-in a remote app presents. Bytes go on as they came."""
-    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    srv.bind(("127.0.0.1", int(listen_port)))
-    srv.listen(64)
-
-    def one(c):
-        try:
-            u = socket.create_connection(target, CONNECT_S)
-        except OSError:
-            c.close()
-            return
-        head = b""
-        while b"\r\n\r\n" not in head and len(head) < 65536:
-            x = c.recv(65536)
-            if not x:
-                break
-            head += x
-        u.sendall(head)
-        rest = b""
-        hdrs = {}
-        if b"\r\n\r\n" in head:
-            h, rest = head.split(b"\r\n\r\n", 1)
-            lines = h.decode("latin-1").split("\r\n")
-            for ln in lines[1:]:
-                if ":" in ln:
-                    k, v = ln.split(":", 1)
-                    hdrs[k.strip()] = v.strip()
-            hdrs["_ws"] = "/api/websocket" in lines[0]
-        state = {"first": rest}
-
-        def raw(n):
-            if state["first"]:
-                b, state["first"] = state["first"], b""
-                return b
-            return c.recv(n)
-        reader = _auth_reading(raw, hdrs) if hdrs.get("_ws") else raw
-        def up():
-            try:
-                while True:
-                    b = reader(65536)
-                    if not b:
-                        break
-                    u.sendall(b)
-            except OSError:
-                pass
-            try:
-                u.shutdown(socket.SHUT_WR)
-            except OSError:
-                pass
-        threading.Thread(target=up, daemon=True).start()
-        try:
-            while True:
-                b = u.recv(65536)
-                if not b:
-                    break
-                c.sendall(b)
-        except OSError:
-            pass
-        for x in (c, u):
-            try:
-                x.close()
-            except OSError:
-                pass
-
-    def loop():
-        while True:
-            c, _ = srv.accept()
-            threading.Thread(target=one, args=(c,), daemon=True).start()
-    threading.Thread(target=loop, daemon=True).start()

@@ -1970,13 +1970,6 @@ def _connect2_loop():
     except Exception as _pae:                                    # noqa: BLE001
         _ctm.TARGET = ("homeassistant", 8123)
         print("  connect · platform address not read (%s); the line goes to homeassistant:8123" % _pae, flush=True)
-    try:                                                         # 2275c TEMPORARY diagnostic on the remote line
-        from proos import frontdoor as _fdd
-        _fdd.diag_relay(8779, _ctm.TARGET)
-        print("  [door 2275] remote line passes through the reading to %s:%s" % _ctm.TARGET, flush=True)
-        _ctm.TARGET = ("127.0.0.1", 8779)
-    except Exception as _dre:                                    # noqa: BLE001
-        print("  [door 2275] reading not on the remote line: %s" % _dre, flush=True)
     time.sleep(20)
     last, last_line, next_full, tun = None, None, 0.0, None
     while True:
