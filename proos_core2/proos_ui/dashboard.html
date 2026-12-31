@@ -25795,6 +25795,9 @@ body.nx-on #nx-page.open{display:block}
     var left='<div class="nx-card nx-a-pf"><div class="nx-big" id="nx-big-av"></div><div class="pf-tx"><div class="pf-nm">'+nxEsc(u&&u.name||'')+'</div>'+
       '<div style="margin-top:8px"><span class="nx-pill g">'+(u?(u.is_owner?'Developer':u.is_admin?'Installer':'Homeowner'):'')+'</span><span class="nx-pill">'+nxEsc((typeof _haLocationName!=='undefined'&&_haLocationName)||'Home')+'</span></div>'+
       '<div class="nx-btns"><button type="button" class="nx-btn" data-act="pic">Change Photo</button><button type="button" class="nx-btn red" data-act="unpic">Remove</button></div><div id="nx-av-msg" style="font-size:12.5px;min-height:16px;margin-top:10px;color:rgba(255,255,255,.55)"></div></div></div>'+
+      // 2282 (Dave 31 Dec 13:54–14:18, the agreed mocks): inside the app, the Home Network card — the platform's own values
+      // for this home, from the app (bridge homenet:get); Set/Change and Allow open the platform's own steps (homenet:set / :location)
+      (inApp?'<div class="nx-card nx-a-hn" id="nx-hn"><h3>Home Network</h3><div id="nx-hn-b" style="min-height:150px"></div></div>':'')+
       '<div class="nx-a-sys"><div class="nx-card" style="padding:4px 16px"><div class="nx-li">Version<span>1.0 · build '+nxEsc(typeof PROOS_BUILD!=='undefined'?PROOS_BUILD:'')+'</span></div>'+(inApp?'':'<div class="nx-li">Connection<span>'+nxEsc(conn)+'</span></div>')+'</div>'+
       (inApp?'':'<button type="button" class="nx-btn red" data-act="out" style="width:100%;height:48px">Sign Out</button>')+'</div>';
     var right='<div class="nx-card nx-a-dev"><h3>This Device</h3><div class="nx-lab">Appearance</div>'+seg('look',nxLook(),[['dark','Dark'],['light','Light'],['auto','Automatic']])+'<div class="nx-lab">Open App To</div>'+   // 1436 (Dave, 22 Nov: "this needs to be a drop down list not all rooms listed at once")
@@ -25808,7 +25811,7 @@ body.nx-on #nx-page.open{display:block}
       // REGISTER 1966 (Dave 13 Dec 05:25 "There is no CarPlay setting in the dashboard app"): the app's own settings live in
       // the app's Settings; inside the app this card opens it (the bridge's "settings")
       (inApp?'<div class="nx-card nx-a-app"><h3>This App</h3>'+appRow('CarPlay','carplay','Pro Assist, rooms, scenes and quick buttons in the car')+
-        appRow('Widgets','widgets','Home Screen, Lock Screen, StandBy and the CarPlay Dashboard')+appRow('Apple Watch','watch','What the watch shows and can run')+appRow('Home Network','network','How this device reaches your home — home Wi-Fi and location')+'</div>':'');
+        appRow('Widgets','widgets','Home Screen, Lock Screen, StandBy and the CarPlay Dashboard')+appRow('Apple Watch','watch','What the watch shows and can run')+'</div>':'');
     var html='<button type="button" class="nx-back" data-b>'+svgOf('back')+'</button><div class="nx-hd"><div><h1>Settings</h1></div></div><div class="nx-set nx-set2"><div class="nx-wl">'+left+'</div><div class="nx-wr">'+right+'</div></div>';
     var p=_nxPage(html);
     // 1432: Your Installer stands in the left column (sideways); on a phone and upright the columns dissolve and the order comes from the grid
@@ -25816,6 +25819,18 @@ body.nx-on #nx-page.open{display:block}
     var big=document.getElementById('nx-big-av'), a=window._proosAvatar||{}; if(a.url){ big.style.backgroundImage="url('"+a.url+"')"; } else big.textContent=a.initial||'D';
     p.querySelector('[data-b]').onclick=function(){ _nxGoTo('home'); };
     if(inApp){ try{ p.querySelector('.nx-set2').classList.add('app'); }catch(e){} }   // 1966: This App's own row in the layout
+    if(inApp){ try{
+      var hnPost=function(w){ try{ window.webkit.messageHandlers.proos.postMessage(w); }catch(e){} };
+      window._proosHomeNet=function(d){ var b=document.getElementById('nx-hn-b'); if(!b||!d) return;
+        var ok=d.location==='Always'||d.location==='While Using', wifi=(d.wifi||[]).join(', ');
+        var row=function(t,sub,right){ return '<div class="nx-tr"><div class="t"><b>'+t+'</b>'+(sub?'<span>'+nxEsc(sub)+'</span>':'')+'</div>'+right+'</div>'; };
+        b.innerHTML=row('Connected',d.direct?'At home':'Through ProOS Connect','<span style="display:flex;align-items:center;gap:8px;font-size:14px;color:'+(d.direct?'#6fd39a':'#f2b45a')+'"><span style="width:8px;height:8px;border-radius:4px;background:'+(d.direct?'#6fd39a':'#f2b45a')+'"></span>'+(d.direct?'Direct':'Remote')+'</span>')+
+          row('Home Wi-Fi',wifi||'Not set','<button type="button" class="nx-btn" data-hn="set"'+(wifi?'':' style="background:#2a40ff"')+'>'+(wifi?'Change':'Set')+'</button>')+
+          row('Location','',ok?'<span style="font-size:15px;color:rgba(255,255,255,.6)">'+nxEsc(d.location)+'</span>':'<button type="button" class="nx-btn" data-hn="location" style="background:#2a40ff">Allow</button>');
+        b.querySelectorAll('[data-hn]').forEach(function(x){ x.onclick=function(){ hnPost('homenet:'+x.dataset.hn); }; }); };
+      hnPost('homenet:get');
+      clearInterval(window._proosHnT); window._proosHnT=setInterval(function(){ if(!document.getElementById('nx-hn')){ clearInterval(window._proosHnT); return; } hnPost('homenet:get'); }, 3000);
+    }catch(e){} }
     p.querySelectorAll('[data-app]').forEach(function(b){ b.onclick=function(){ try{ window.webkit.messageHandlers.proos.postMessage('settings:'+b.dataset.app); window.webkit.messageHandlers.proos.postMessage('settings'); }catch(e){} }; });   // 1966 · 1968: straight to the page (an older app: its Settings)
     p.querySelectorAll('[data-seg]').forEach(function(sg){ sg.querySelectorAll('button').forEach(function(b){ b.onclick=function(){ var v=b.dataset.v, k=sg.dataset.seg;
       if(k==='room') setDefaultRoom(v); else if(k==='ss') setScreensaver(v); else if(k==='ret') setReturnAfter(v); else if(k==='look') setLook(v);   // 1859
