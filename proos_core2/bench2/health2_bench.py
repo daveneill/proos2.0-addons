@@ -716,5 +716,7 @@ _d2282 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pr
 check('id="nx-hn"' in _d2282 and "homenet:get" in _d2282 and 'data-hn="set"' in _d2282 and 'data-hn="location"' in _d2282
       and "appRow('Home Network'" not in _d2282,
       "2282 · the dashboard's Settings carries the Home Network card (from the app; Set/Change and Allow open the platform's own steps)")
+check("appRow('App Settings','app'" in _d2282 and "data-logout" in _d2282 and "messageHandlers.revokeExternalAuth" in _d2282,
+      "2287 · inside the app the dashboard's Settings offers the platform's App Settings and Log Out")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

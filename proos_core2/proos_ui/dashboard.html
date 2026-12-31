@@ -25810,7 +25810,7 @@ body.nx-on #nx-page.open{display:block}
       (inApp?'':tog('loc',locationSharingOn(),'Share My Location',''))+'</div>'+
       // REGISTER 1966 (Dave 13 Dec 05:25 "There is no CarPlay setting in the dashboard app"): the app's own settings live in
       // the app's Settings; inside the app this card opens it (the bridge's "settings")
-      (inApp?'<div class="nx-card nx-a-app"><h3>This App</h3>'+appRow('CarPlay','carplay','Pro Assist, rooms, scenes and quick buttons in the car')+
+      (inApp?'<div class="nx-card nx-a-app"><h3>This App</h3>'+appRow('App Settings','app','Your home, its connection and sign-in, and this device')+'<button type="button" class="nx-app-r" data-logout><div class="t"><b>Log Out</b><span>Sign this device out of the home — you sign in again to carry on</span></div></button>'+appRow('CarPlay','carplay','Pro Assist, rooms, scenes and quick buttons in the car')+
         appRow('Widgets','widgets','Home Screen, Lock Screen, StandBy and the CarPlay Dashboard')+appRow('Apple Watch','watch','What the watch shows and can run')+'</div>':'');
     var html='<button type="button" class="nx-back" data-b>'+svgOf('back')+'</button><div class="nx-hd"><div><h1>Settings</h1></div></div><div class="nx-set nx-set2"><div class="nx-wl">'+left+'</div><div class="nx-wr">'+right+'</div></div>';
     var p=_nxPage(html);
@@ -25831,6 +25831,12 @@ body.nx-on #nx-page.open{display:block}
       hnPost('homenet:get');
       clearInterval(window._proosHnT); window._proosHnT=setInterval(function(){ if(!document.getElementById('nx-hn')){ clearInterval(window._proosHnT); return; } hnPost('homenet:get'); }, 3000);
     }catch(e){} }
+    // 2287 (Dave 31 Dec 20:24 "the same as the app only in our layout"): the platform app's own two ways out, as its
+    // pages offer them — App Settings (the platform's "App settings": its Settings, every home, Delete) and Log Out
+    // (the platform's profile Log out: revokeExternalAuth — the app asks for the sign-in again and keeps the home).
+    p.querySelectorAll('[data-logout]').forEach(function(b){ b.onclick=function(){
+      if(!b.dataset.sure){ b.dataset.sure='1'; b.querySelector('b').textContent='Tap Again to Log Out'; setTimeout(function(){ delete b.dataset.sure; b.querySelector('b').textContent='Log Out'; }, 4000); return; }
+      try{ window._proosRevoked=function(){}; window.webkit.messageHandlers.revokeExternalAuth.postMessage({callback:'_proosRevoked'}); }catch(e){} }; });
     p.querySelectorAll('[data-app]').forEach(function(b){ b.onclick=function(){ try{ window.webkit.messageHandlers.proos.postMessage('settings:'+b.dataset.app); window.webkit.messageHandlers.proos.postMessage('settings'); }catch(e){} }; });   // 1966 · 1968: straight to the page (an older app: its Settings)
     p.querySelectorAll('[data-seg]').forEach(function(sg){ sg.querySelectorAll('button').forEach(function(b){ b.onclick=function(){ var v=b.dataset.v, k=sg.dataset.seg;
       if(k==='room') setDefaultRoom(v); else if(k==='ss') setScreensaver(v); else if(k==='ret') setReturnAfter(v); else if(k==='look') setLook(v);   // 1859
