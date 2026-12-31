@@ -4873,7 +4873,7 @@ def _install_id():
     return v
 
 
-def factory_reset(clear_proos_data=False, keep_auth=False):
+def factory_reset(clear_proos_data=False, keep_auth=False, keep_box=False):
     """Wipe the box to a brand-new install. Safety-backup, stop Core, delete the
     onboarded state from .storage (keeping /www so pro.html survives), optionally
     clear ProOS Core's own credentials/provision, then start Core fresh.
@@ -4884,7 +4884,7 @@ def factory_reset(clear_proos_data=False, keep_auth=False):
     if not os.environ.get("SUPERVISOR_TOKEN"):
         raise RuntimeError("Factory reset is only available on the ProOS box")
     keep_auth = bool(keep_auth) or os.environ.get("PROOS_FACTORY_KEEP_AUTH", "0") == "1"
-    out = {"ok": True, "wiped": [], "errors": [], "keep_auth": keep_auth}
+    out = {"ok": True, "wiped": [], "errors": [], "keep_auth": keep_auth, "keep_box": bool(keep_box)}
     ts = time.strftime("%Y%m%d-%H%M%S")
     _sv("POST", "/backups/new/partial",
         _enc({"name": f"pre-factory-{ts}", "homeassistant": True, "compressed": True}),
@@ -4977,6 +4977,11 @@ def factory_reset(clear_proos_data=False, keep_auth=False):
     for name in _FACTORY_WIPE:
         if keep_auth and name in _FACTORY_AUTH_FILES:
             out.setdefault("kept_for_test", []).append(name)
+            continue
+        # 2290 (Dave 1 Jan 07:16, Reset Project): the box itself stays — its name, place, time zone and identity — so the
+        # apps keep finding the same home and its sign-ins stay; only the project goes
+        if keep_box and name in ("core.config", "core.uuid"):
+            out.setdefault("kept_box", []).append(name)
             continue
         p = os.path.join(storage, name)
         try:
@@ -12682,23 +12687,17 @@ class Handler(BaseHTTPRequestHandler):
                 if not (users and u and (u.get("is_admin") or u.get("is_owner")
                                          or users.is_tech(u.get("id")))):
                     return self._send(403, {"error": "installer access required"})
-                # Destructive: restore the clean baseline. Requires an explicit
-                # confirm token in the body (the dashboard also makes the installer
-                # type the home name). Recovery backup is taken before anything is
-                # touched; the restore runs after the response so the dashboard gets
-                # confirmation even though HA Core restarts mid-restore.
-                length = int(self.headers.get("Content-Length", 0) or 0)
-                raw = self.rfile.read(length) if length else b""
-                try:
-                    body = json.loads(raw.decode()) if raw else {}
-                except Exception:
-                    body = {}
+                # 2290 (Dave 1 Jan 07:16 "installer has access but just with the normal confirmation prompts"):
+                # Reset Project — 1.0's reset restored a "proos-baseline" backup no 2.0 box has, so it is the factory
+                # reset keeping the box: the sign-ins and people, its name, place and identity, ProOS Connect and ProOS
+                # Core's own data stay; rooms, devices, integrations, automations, scenes and dashboards go. A recovery
+                # backup is taken inside factory_reset before anything is touched.
+                body = self._body() or {}
                 if body.get("confirm") != "RESET":
                     return self._send(400, {"error": "reset requires confirm=RESET"})
-                baseline = reset_prepare()
                 self._send(200, {"ok": True, "restarting": True})
                 try:
-                    reset_restore(baseline)
+                    factory_reset(clear_proos_data=False, keep_auth=True, keep_box=True)
                 except Exception:
                     pass
                 return

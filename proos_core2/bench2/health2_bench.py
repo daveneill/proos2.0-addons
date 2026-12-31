@@ -721,5 +721,10 @@ check("appRow('App Settings','app'" in _d2282 and "data-logout" in _d2282 and "m
 _s2289 = [s for s in _m2260["sections"] if s["key"] == "settings"][0]
 check(any(x.get("app") and x.get("href") == "#external-app-configuration" for x in _s2289["subs"]),
       "2289 · Pro's Settings tabs carry App Settings (the platform's Companion app row; inside the app only)")
+_srv2290 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py"), encoding="utf-8").read()
+check(any(x.get("href") == "/config/proos-reset" for x in _s2289["subs"])
+      and "factory_reset(clear_proos_data=False, keep_auth=True, keep_box=True)" in _srv2290
+      and 'keep_box and name in ("core.config", "core.uuid")' in _srv2290,
+      "2290 · Settings › Reset: Reset Project keeps the box (sign-ins, name, identity); Factory Reset to the shipped state")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
