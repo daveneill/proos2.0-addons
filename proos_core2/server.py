@@ -4873,6 +4873,16 @@ def _install_id():
     return v
 
 
+# 2290: Core's own records that belong to the box and its people, not to the project — kept by Reset Project
+_RESET_PROJECT_KEEPS = {
+    "installer_state.json", "provisioned.json", "tech_users.json", "consent.json", "account_copies.json",
+    "connect.json", "connect_policy.json", "connect_ssh_ed25519", "connect_ssh_ed25519.pub", "connect_known_hosts",
+    "presence.json", "apple_music_people.json", "panel_setup.json", "panel_login.json", "panel_wake.json",
+    "kiosk_rest.json", "remotes.json", "remote_logins.json", "weather_std.json", "platform_update.json",
+    "auto_full_backup.json", "terminal_audit.log",
+}
+
+
 def factory_reset(clear_proos_data=False, keep_auth=False, keep_box=False):
     """Wipe the box to a brand-new install. Safety-backup, stop Core, delete the
     onboarded state from .storage (keeping /www so pro.html survives), optionally
@@ -5194,6 +5204,12 @@ def factory_reset(clear_proos_data=False, keep_auth=False, keep_box=False):
                    "platform_update.json",
                    # each person's own Apple Music sign-in (register 843) — the old home's people
                    "apple_music_people.json"):
+        # 2290 (Reset Project, seen on the test box 1 Jan 07:58): the box and its people stay, so what belongs to them
+        # stays too — wiping installer_state made Core create a second "Installer" with no login, and wiping connect.json
+        # would re-join ProOS Connect under a new away address the apps don't know
+        if keep_box and _fname in _RESET_PROJECT_KEEPS:
+            out.setdefault("kept_box", []).append(_fname)
+            continue
         _p = os.path.join(_pdata, _fname)
         try:
             if os.path.exists(_p):
@@ -5209,6 +5225,8 @@ def factory_reset(clear_proos_data=False, keep_auth=False, keep_box=False):
     # the record; a stale file from an older build is still swept here)
     for _fname in ("navconfig.json", "navcaps.json", "install_id",
                    "ma_conn.json", "ma_admin.json"):
+        if keep_box and _fname == "install_id":
+            continue
         _p = os.path.join(_pdata, _fname)
         try:
             if os.path.exists(_p):
@@ -5282,6 +5300,15 @@ def factory_reset(clear_proos_data=False, keep_auth=False, keep_box=False):
                     out["watches"] = len(w)
             except Exception as e:  # noqa: BLE001
                 out.setdefault("errors", []).append("watches: %s" % e)
+            # 2290 (seen on the test box 1 Jan 08:05): the reset removes the platform's entries, the door with them —
+            # every page's /api/proos and /proos_ui answered "not found" until the door loop's next half-hourly pass.
+            # Reopen it now, as Core's first start does.
+            try:
+                if _door is not None:
+                    _ds = _door.state(_client, _door_installed or None, force=True)
+                    out["door"] = _ds.get("state")
+            except Exception as e:  # noqa: BLE001
+                out.setdefault("errors", []).append("door: %s" % e)
     out["ok"] = not out["errors"]
     return out
 

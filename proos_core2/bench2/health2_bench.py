@@ -726,5 +726,9 @@ check(any(x.get("href") == "/config/proos-reset" for x in _s2289["subs"])
       and "factory_reset(clear_proos_data=False, keep_auth=True, keep_box=True)" in _srv2290
       and 'keep_box and name in ("core.config", "core.uuid")' in _srv2290,
       "2290 · Settings › Reset: Reset Project keeps the box (sign-ins, name, identity); Factory Reset to the shipped state")
+check(all(n in _srv2290 for n in ('"installer_state.json", "provisioned.json"', '"connect.json", "connect_policy.json"'))
+      and "if keep_box and _fname in _RESET_PROJECT_KEEPS:" in _srv2290
+      and '_door.state(_client, _door_installed or None, force=True)\n                    out["door"]' in _srv2290,
+      "2290b · Reset Project keeps Core's records of the box and its people (installer, ProOS Connect); every reset reopens the door")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
