@@ -9,6 +9,8 @@ import json
 import logging
 import os
 
+import aiohttp
+
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -25,17 +27,26 @@ async def async_setup(hass, config):
     mark = hass.config.path(".proos_bootstrap.json")
     if os.path.exists(mark):
         return True
-    token = os.environ.get("SUPERVISOR_TOKEN") or os.environ.get("HASSIO_TOKEN")
-    base = "http://" + os.environ.get("SUPERVISOR", "supervisor")
-    if not token:
+    if not (os.environ.get("SUPERVISOR_SOCKET") or os.environ.get("SUPERVISOR_TOKEN")
+            or os.environ.get("HASSIO_TOKEN")):
         _LOG.warning("ProOS first boot: no Supervisor on this box — nothing to do")
         return True
-    session = async_get_clientsession(hass)
+    # 2296 (Dave 2 Jan 06:59, the first sign-in on a new box showed the platform's repair "Deprecated use of the
+    # Supervisor API token … a request to /core/info"): the Supervisor is reached the platform's own way — its
+    # connection (hassio get_supervisor_connection: its private socket when the box has one, the old address and key
+    # only when it has not). This helper no longer builds its own call with the platform's key over the network.
+    try:
+        from homeassistant.components.hassio.handler import get_supervisor_connection
+        conn = get_supervisor_connection(hass)
+        session, base, auth = conn.session, str(conn.base_url).rstrip("/"), dict(conn.auth_headers)
+    except Exception:  # noqa: BLE001 — a platform without that connection: its older address and key
+        token = os.environ.get("SUPERVISOR_TOKEN") or os.environ.get("HASSIO_TOKEN") or ""
+        session, base = async_get_clientsession(hass), "http://" + os.environ.get("SUPERVISOR", "supervisor")
+        auth = {"Authorization": "Bearer " + token}
 
     async def sup(method, path, payload=None, timeout=60):
-        async with session.request(method, base + path, json=payload,
-                                   headers={"Authorization": "Bearer " + token},
-                                   timeout=timeout) as r:
+        async with session.request(method, base + path, json=payload, headers=auth,
+                                   timeout=aiohttp.ClientTimeout(total=timeout)) as r:
             body = await r.json(content_type=None)
             if r.status >= 400 or (isinstance(body, dict) and body.get("result") == "error"):
                 raise RuntimeError("supervisor %s %s: %s %s" % (method, path, r.status,
