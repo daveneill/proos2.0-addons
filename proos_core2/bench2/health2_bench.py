@@ -748,17 +748,23 @@ def _b2290c():
     finally:
         _pv.INSTALLER_STATE = old
 check(_b2290c(), "2290c · with its record gone, Core records the box's existing Installer login — never a second Installer")
-def _b2292():
+def _b2293():
     h = "/home/claude/p2/fe/src/html/"
     try:
         ix = open(h + "index.html.template").read(); au = open(h + "authorize.html.template").read()
-        st = open(h + "_style_launch_screen.html.template").read()
     except OSError:
         return True
-    ok = ix.count('class="ha-logo proos-lockup"') == 2 and au.count('class="ha-logo proos-lockup"') == 1
-    ok = ok and 'alt="ProOS" src="data:image/png' not in ix and 'data:image/png;base64' not in au.split("<body>")[1]
-    ok = ok and "font/woff2" in st and "font/woff2" in au and "Pro<b>OS</b>" in ix and "Pro<b>OS</b>" in au
-    return ok
-check(_b2292(), "2292 · sign-in, loading and reconnecting show the new lockup (mark + ProOS in built-in Sora), not the old picture")
+    hd = au.split(".header {")[1].split("}")[0]
+    return ("proos-lockup" not in ix and ix.count('<img class="ha-logo" alt="ProOS" src="data:image/png') == 2
+            and au.count('class="ha-logo proos-lockup"') == 1 and "font/woff2" in au and "Pro<b>OS</b>" in au
+            and "justify-content: center" in hd)
+check(_b2293(), "2293 · loading and reconnecting keep the breathing mark alone (as agreed, 686); the sign-in shows the full lockup, centred")
+def _b2294():
+    try:
+        af = open("/home/claude/p2/fe/src/auth/ha-auth-flow.ts").read()
+    except OSError:
+        return True
+    return 'return "New ProOS Box"' not in af and "this._proosNewBox && !" in af and "This is a new box." in af
+check(_b2294(), "2294 · a new box's sign-in has no \"New ProOS Box\" heading — the lockup and its one line only")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
