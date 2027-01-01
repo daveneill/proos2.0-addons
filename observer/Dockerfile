@@ -2,7 +2,7 @@
 # 4357 in ProOS's look. The platform's own observer program, unchanged (Apache 2.0); only its page is ProOS's.
 ARG BASE
 FROM ${BASE}
-RUN rm -rf /usr/share/www
+# the base image has no shell (only the program) — our page files are laid over its own; the page uses only ours
 COPY www /usr/share/www
 LABEL org.opencontainers.image.title="ProCore status page" \
       org.opencontainers.image.source="https://github.com/daveneill/proos2.0-addons" \
