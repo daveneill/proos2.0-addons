@@ -1,0 +1,46 @@
+name: ProOS status page image
+# register 2307: ProOS's copy of the platform's observer — the same program, its page (port 4357) in ProOS's look.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["observer/**", ".github/workflows/proos-observer.yml"]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: aarch64
+            platform: linux/arm64
+          - arch: amd64
+            platform: linux/amd64
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions
+        id: v
+        run: |
+          echo "version=$(tr -d '[:space:]' < observer/VERSION)" >> "$GITHUB_OUTPUT"
+          echo "upstream=$(tr -d '[:space:]' < observer/UPSTREAM)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # the Supervisor takes a plugin's version from the image's io.hass.version label (as 2193b found for the platform)
+      - uses: docker/build-push-action@v6
+        with:
+          context: observer
+          platforms: ${{ matrix.platform }}
+          build-args: BASE=ghcr.io/home-assistant/${{ matrix.arch }}-hassio-observer:${{ steps.v.outputs.upstream }}
+          push: true
+          labels: |
+            io.hass.version=${{ steps.v.outputs.version }}
+            io.hass.type=observer
+          tags: ghcr.io/daveneill/${{ matrix.arch }}-proos-observer:${{ steps.v.outputs.version }}

@@ -1,0 +1,16 @@
+@font-face{font-family:"ProOS Sora";font-weight:600;font-display:block;src:url(/static/sora-600.woff2) format("woff2")}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;min-height:100vh;color:#fff;font:15px/1.5 -apple-system,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
+background:radial-gradient(120% 80% at 30% 0%,#1e1e28 0%,#0b0b10 60%) fixed,#0b0b10}
+main{max-width:520px;margin:0 auto;padding:12vh 20px 40px;display:flex;flex-direction:column;align-items:center;gap:26px}
+.lk{display:inline-flex;align-items:center;gap:.3em;font-family:"ProOS Sora",sans-serif;font-weight:600;font-size:34px;line-height:1;letter-spacing:-.01em}
+.lk svg{height:1.16em;width:.967em}.lk b{font-weight:600;color:#6272ff}
+.card{width:100%;max-width:360px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:4px 20px}
+.row{display:flex;justify-content:space-between;padding:13px 0;font-size:15px}
+.row+.row{border-top:1px solid rgba(255,255,255,.08)}
+.row>span:first-child{color:#a6a9b2}
+.ok{color:#38d27a;font-weight:500}.wait{color:#ffb23e;font-weight:500}.bad{color:#ff5d5d;font-weight:500}.dim{color:#a6a9b2}
+.why{margin:0 0 12px;padding:0;list-style:none;font-size:13px;color:#ff9b9b}.why:empty{display:none}.why li::before{content:"• "}
+.log{width:100%;max-height:50vh;overflow:auto;margin:0;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08);
+border-radius:12px;padding:12px 14px;font:11px/1.5 ui-monospace,Menlo,monospace;color:#8c909b;white-space:pre-wrap}
