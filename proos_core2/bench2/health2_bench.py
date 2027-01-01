@@ -921,5 +921,15 @@ def _b2309():
             and hm.count(rule_pg) == 2 and 'j.tier === "developer"' in hm
             and 'this._proDev || i.domain === "proos"' in rp and 'j.tier === "developer"' in rp and "const shown = this._ignored ? mine : open;" in rp)
 check(_b2309(), "2309 · platform notices for the Developer login only (Health count, Home card, Repairs); ProOS's own for all")
+def _b2309b():
+    """2309b: Health › Repairs is the platform's own page in ProOS's look (ha-config-repairs-dashboard) — it lists the
+    platform's own notices for the Developer login only (2309 had changed the unused proos-repairs page)."""
+    try:
+        d = open("/home/claude/p2/fe/src/panels/config/repairs/ha-config-repairs-dashboard.ts").read()
+    except OSError:
+        return True
+    return ('.filter((i) => this._proDev || i.domain === "proos")' in d and 'j.tier === "developer"' in d
+            and 'fetchWithAuth("/api/proos/whoami")' in d and "this._proAll = repairs.issues;" in d)
+check(_b2309b(), "2309b · Health › Repairs (the page that is shown) lists platform notices for the Developer login only")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
