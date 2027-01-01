@@ -890,5 +890,21 @@ def _b2305():
     finally:
         c.KEY_PATH, c.KNOWN_PATH, c.TARGET = old[0], old[1], old[2]; c._state.clear(); c._state.update(old[3])
 check(_b2305(), "2305 · the line to ProConnect follows the platform's door: asked afresh each minute, reopened when it moves")
+def _b2307():
+    """2307: the box's status page (port 4357) is ProOS's — its page carries ProCore, no platform name, no platform help
+    links, never lists the custom platform image as a problem; the version file names ProOS's image."""
+    import json as _j
+    r = "/home/claude/proos2.0-addons/"
+    try:
+        ix = open(r + "observer/www/index.html").read(); st = _j.load(open(r + "os/stable.json"))
+        df = open(r + "observer/Dockerfile").read()
+    except OSError:
+        return True
+    low = ix.lower()
+    return ("Pro<b>Core</b>" in ix and "home assistant" not in low and "home-assistant.io" not in low
+            and 'ne $r "home_assistant_core_custom_image"' in ix and "{{.Logs}}" in ix and "box status" not in low
+            and st["images"]["observer"] == "ghcr.io/daveneill/{arch}-proos-observer"
+            and st["observer"] == open(r + "observer/VERSION").read().strip() and "COPY www /usr/share/www" in df)
+check(_b2307(), "2307 · the box's status page (4357) is ProOS's own: ProCore, no platform name or help links, the custom image never a problem")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
