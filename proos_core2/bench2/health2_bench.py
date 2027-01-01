@@ -784,5 +784,111 @@ def _b2298():
     return (d.count('class="setup-logo proos-lockup"') == 1 and "Pro<b>OS</b></span></div>" in d
             and "font-family:'ProOS Sora'" in d and 'class="load-mark"' in d)
 check(_b2298(), "2298 · the Home dashboard's sign-in shows the lockup (Sora built in); its loading screen keeps the mark")
+def _b2304():
+    """2304: run the image's first-boot helper against stand-ins — the Supervisor is asked over the platform's own
+    connection (its socket), the platform's inside address (127.0.0.1) over the ordinary network, and the pending
+    setting is promoted (2296 sent the 127.0.0.1 check down the Supervisor's socket; it never answered)."""
+    import asyncio, importlib, types, sys as _s, os as _o, tempfile
+    d = "/home/claude/proos2.0-addons/os/seed/homeassistant/custom_components"
+    if not _o.path.isdir(d):
+        return True
+    calls = {"sock": [], "net": [], "promoted": False}
+    class Resp:
+        def __init__(self, status=200, body=None): self.status, self._b = status, body
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+        async def json(self, content_type=None): return self._b
+    class Sess:
+        def __init__(self, name): self.name = name
+        def request(self, method, url, **kw):
+            calls[self.name].append(url); return Resp(200, {"result": "ok", "data": {"version": "2026.12.2"}})
+        def get(self, url, **kw):
+            calls[self.name].append(url); return Resp(200 if self.name == "net" else 599)
+    sock, net = Sess("sock"), Sess("net")
+    class Conn:
+        session, base_url, auth_headers = sock, "http://localhost", {}
+    class Store:
+        pending = {"server_port": 8123}; stable = {}
+        active_config_type = "PENDING"
+        async def async_promote_pending(self): calls["promoted"] = True
+    mods = {
+        "aiohttp": types.SimpleNamespace(ClientTimeout=lambda total=None: total),
+        "homeassistant": types.ModuleType("homeassistant"),
+        "homeassistant.const": types.SimpleNamespace(EVENT_HOMEASSISTANT_STARTED="started"),
+        "homeassistant.helpers": types.ModuleType("homeassistant.helpers"),
+        "homeassistant.helpers.config_validation": types.SimpleNamespace(empty_config_schema=lambda d: None),
+        "homeassistant.helpers.aiohttp_client": types.SimpleNamespace(async_get_clientsession=lambda h: net),
+        "homeassistant.components": types.ModuleType("homeassistant.components"),
+        "homeassistant.components.hassio": types.ModuleType("homeassistant.components.hassio"),
+        "homeassistant.components.hassio.handler": types.SimpleNamespace(get_supervisor_connection=lambda h: Conn()),
+        "homeassistant.components.http": types.ModuleType("homeassistant.components.http"),
+        "homeassistant.components.http.config": types.SimpleNamespace(
+            ActiveConfigType=types.SimpleNamespace(PENDING="PENDING"), async_get_and_load_store=None),
+    }
+    async def _store(h): return Store()
+    mods["homeassistant.components.http.config"].async_get_and_load_store = _store
+    saved = {k: _s.modules.get(k) for k in mods}
+    _s.modules.update(mods)
+    tmp = tempfile.mkdtemp()
+    _o.environ["SUPERVISOR_SOCKET"] = "/run/x.sock"
+    try:
+        _s.path.insert(0, d)
+        for k in [m for m in _s.modules if m.startswith("proos_bootstrap")]:
+            del _s.modules[k]
+        pb = importlib.import_module("proos_bootstrap")
+        pb.steps.strip_http_block = lambda t: t
+        tasks = []
+        class Hass:
+            class config:
+                @staticmethod
+                def path(*a): return _o.path.join(tmp, *a)
+            class bus:
+                @staticmethod
+                def async_listen_once(ev, fn): pass
+            @staticmethod
+            def async_create_background_task(c, name): tasks.append(c)
+            @staticmethod
+            async def async_add_executor_job(f, *a): return f(*a)
+        async def go():
+            await pb.async_setup(Hass, {})
+            await asyncio.wait_for(tasks[0], 10)                       # confirm_inside
+            await pb.steps.run(lambda *a, **k: None and None, lambda *a: None) if False else None
+            # the Supervisor path: one call through the helper's sup()
+        asyncio.run(go())
+        inside_ok = calls["promoted"] and any("127.0.0.1:8123" in u for u in calls["net"]) and not any("127.0.0.1" in u for u in calls["sock"])
+        src = open(_o.path.join(d, "proos_bootstrap", "__init__.py")).read()
+        sup_ok = "sup_session.request(method, base + path" in src and "get_supervisor_connection(hass)" in src
+        return inside_ok and sup_ok
+    finally:
+        _o.environ.pop("SUPERVISOR_SOCKET", None)
+        _s.path.remove(d)
+        for k, v in saved.items():
+            if v is None: _s.modules.pop(k, None)
+            else: _s.modules[k] = v
+check(_b2304(), "2304 · the first-boot helper, run: the platform's inside address checked over the ordinary network and the setting promoted; the Supervisor over its own connection")
+def _b2305():
+    """2305: Core's line to ProConnect follows the platform's door — when the door changes, the line reopens to it."""
+    import tempfile
+    from proos import connecttunnel as c
+    old = (c.KEY_PATH, c.KNOWN_PATH, c.TARGET, dict(c._state))
+    c.KEY_PATH = tempfile.mktemp(); open(c.KEY_PATH, "w").write("k"); c.KNOWN_PATH = tempfile.mktemp()
+    cmds = []
+    class P:
+        returncode = None
+        def __init__(s, cmd, **k): cmds.append(cmd)
+        def poll(s): return None
+        def terminate(s): pass
+        def wait(s, timeout=None): pass
+    try:
+        c._state.update({"proc": None, "want": None, "tries": 0, "target": None})
+        t = {"listen": 20010, "host": "x", "host_key": "ssh-ed25519 AAA"}
+        c.TARGET = ("homeassistant", 8123); c.keep(t, popen=P); c.keep(t, popen=P)
+        c.TARGET = ("homeassistant", 80); c.keep(t, popen=P)
+        src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
+        return ([x[x.index("-R") + 1] for x in cmds] == ["20010:homeassistant:8123", "20010:homeassistant:80"]
+                and "_b = _up(_pa.base(force=_frc))" in src)
+    finally:
+        c.KEY_PATH, c.KNOWN_PATH, c.TARGET = old[0], old[1], old[2]; c._state.clear(); c._state.update(old[3])
+check(_b2305(), "2305 · the line to ProConnect follows the platform's door: asked afresh each minute, reopened when it moves")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

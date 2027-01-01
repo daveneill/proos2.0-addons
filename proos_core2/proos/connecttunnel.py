@@ -28,7 +28,7 @@ KNOWN_PATH = os.path.join(DATA_DIR, "connect_known_hosts")
 LOCAL_PORT = 8770                   # Core's own front door inside this box
 
 _lock = threading.Lock()
-_state = {"proc": None, "want": None, "since": None, "last_exit": None, "tries": 0}
+_state = {"proc": None, "want": None, "since": None, "last_exit": None, "tries": 0, "target": None}
 
 
 def public_key() -> str | None:
@@ -102,9 +102,10 @@ def keep(t: dict | None, popen=subprocess.Popen) -> dict:
                 _stop_locked()
             _state.update({"want": None, "tries": 0})
             return {"line": "off"}
-        if t != _state.get("want"):
+        # 2305 (2 Jan, test Pi): the line also follows the platform's door — a new door reopens it at once
+        if t != _state.get("want") or TARGET != _state.get("target"):
             _stop_locked()
-            _state.update({"want": dict(t), "tries": 0})
+            _state.update({"want": dict(t), "tries": 0, "target": TARGET})
         p = _state.get("proc")
         if p and p.poll() is None:
             return {"line": "open", "since": _state.get("since")}

@@ -38,14 +38,14 @@ async def async_setup(hass, config):
     try:
         from homeassistant.components.hassio.handler import get_supervisor_connection
         conn = get_supervisor_connection(hass)
-        session, base, auth = conn.session, str(conn.base_url).rstrip("/"), dict(conn.auth_headers)
+        sup_session, base, auth = conn.session, str(conn.base_url).rstrip("/"), dict(conn.auth_headers)
     except Exception:  # noqa: BLE001 — a platform without that connection: its older address and key
         token = os.environ.get("SUPERVISOR_TOKEN") or os.environ.get("HASSIO_TOKEN") or ""
-        session, base = async_get_clientsession(hass), "http://" + os.environ.get("SUPERVISOR", "supervisor")
+        sup_session, base = async_get_clientsession(hass), "http://" + os.environ.get("SUPERVISOR", "supervisor")
         auth = {"Authorization": "Bearer " + token}
 
     async def sup(method, path, payload=None, timeout=60):
-        async with session.request(method, base + path, json=payload, headers=auth,
+        async with sup_session.request(method, base + path, json=payload, headers=auth,
                                    timeout=aiohttp.ClientTimeout(total=timeout)) as r:
             body = await r.json(content_type=None)
             if r.status >= 400 or (isinstance(body, dict) and body.get("result") == "error"):
@@ -62,6 +62,11 @@ async def async_setup(hass, config):
                 return fh.read().strip() or None
         except FileNotFoundError:
             return None
+
+    # 2304 (2 Jan, test Pi: the platform stayed on port 80): the Supervisor's connection (above) can be its private
+    # socket, which reaches only the Supervisor. Checking the platform itself at 127.0.0.1 goes over the ordinary
+    # network, as it always did before 2296.
+    session = async_get_clientsession(hass)
 
     # register 945: the platform kept inside the box. The image's configuration.yaml gives the platform a setting to try
     # (port 8123, bound to 127.0.0.1 and its address on the Supervisor's network); the platform tries it as "pending"

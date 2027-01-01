@@ -1987,6 +1987,16 @@ def _connect2_loop():
             st = _cvm.status()
             # the line follows Connect's answer every 20 s (a drop is reopened, a revoke closes it within the same)
             tun = _ctm.wanted(st.get("status"), st.get("tunnel"))
+            # 2305 (2 Jan, test Pi: the line pointed at 8123 while the platform answered on 80): the platform's door
+            # is read again (the Supervisor's answer, kept 5 min) — on a new box it moves after Core has started
+            try:
+                _frc = time.time() - _CONNECT2.get("door_at", 0) >= 60            # asked afresh once a minute
+                if _frc:
+                    _CONNECT2["door_at"] = time.time()
+                _b = _up(_pa.base(force=_frc))
+                _ctm.TARGET = (_b.hostname or "homeassistant", int(_b.port or 8123))
+            except Exception:                                    # noqa: BLE001 — keep the door already known
+                pass
             ln = _ctm.keep(tun)
             now = {"enroll": e.get("status"), "status": st.get("status"), "why": st.get("why"),
                    "box_id": st.get("box_id"), "url": st.get("url"), "name": name, "at": int(time.time()),
