@@ -766,5 +766,23 @@ def _b2294():
         return True
     return 'return "New ProOS Box"' not in af and "this._proosNewBox && !" in af and "This is a new box." in af
 check(_b2294(), "2294 · a new box's sign-in has no \"New ProOS Box\" heading — the lockup and its one line only")
+def _b2296():
+    p = "/home/claude/proos2.0-addons/os/seed/homeassistant/custom_components/proos_bootstrap/__init__.py"
+    try:
+        s = open(p).read()
+    except OSError:
+        return True
+    main = s.split("except Exception:  # noqa: BLE001 — a platform without that connection")[0]
+    return ("get_supervisor_connection(hass)" in main and "conn.auth_headers" in main
+            and '"Bearer "' not in main and "headers=auth" in s)
+check(_b2296(), "2296 · the image's first-boot helper reaches the Supervisor the platform's own way (its socket), not with the platform's key over the network (the /core/info repair)")
+def _b2298():
+    try:
+        d = open("/home/claude/p2/fe/public/static/proos/dashboard-built.html").read()
+    except OSError:
+        return True
+    return (d.count('class="setup-logo proos-lockup"') == 1 and "Pro<b>OS</b></span></div>" in d
+            and "font-family:'ProOS Sora'" in d and 'class="load-mark"' in d)
+check(_b2298(), "2298 · the Home dashboard's sign-in shows the lockup (Sora built in); its loading screen keeps the mark")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
