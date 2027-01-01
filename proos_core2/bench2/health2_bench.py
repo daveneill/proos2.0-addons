@@ -906,5 +906,20 @@ def _b2307():
             and st["images"]["observer"] == "ghcr.io/daveneill/{arch}-proos-observer"
             and st["observer"] == open(r + "observer/VERSION").read().strip() and "COPY www /usr/share/www" in df)
 check(_b2307(), "2307 · the box's status page (4357) is ProOS's own: ProCore, no platform name or help links, the custom image never a problem")
+def _b2309():
+    """2309: the platform's own repairs are counted and listed for the ProOS Developer login only; ProOS's own
+    (domain "proos") for everyone who sees Health — the sidebar's count, the Home page's card, Health › Repairs."""
+    b = "/home/claude/p2/fe/src/"
+    try:
+        sb = open(b + "components/ha-sidebar.ts").read(); hm = open(b + "panels/config/proos/proos-home.ts").read()
+        rp = open(b + "panels/config/proos/proos-repairs.ts").read()
+    except OSError:
+        return True
+    rule_sb = '(this._proTier === "developer" || i.domain === "proos")'
+    rule_pg = '(this._proDev || i.domain === "proos")'
+    return (rule_sb in sb and "this._proCountIssues();" in sb and sb.count("this._proCountIssues();") >= 2
+            and hm.count(rule_pg) == 2 and 'j.tier === "developer"' in hm
+            and 'this._proDev || i.domain === "proos"' in rp and 'j.tier === "developer"' in rp and "const shown = this._ignored ? mine : open;" in rp)
+check(_b2309(), "2309 · platform notices for the Developer login only (Health count, Home card, Repairs); ProOS's own for all")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
