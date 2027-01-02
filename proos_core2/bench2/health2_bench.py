@@ -1261,5 +1261,14 @@ def _b2321b():
             and at.question("watch_source", "Watch Apple TV", [{"what": "Input on TV"}]) == "Is the TV showing the Apple TV?"
             and at.ASK_WAIT_S == 45 and ai.ASK_WAIT_S == 45 and 'if s2.get("phase") == "switch":' in t)
 check(_b2321b(), "2321b · live TV named properly in questions, 45 s to answer, switch row not claimed fixed")
+def _b2322():
+    """2322 (Dave 2 Jan 21:26): every activity sends its discrete input, waits on the TV's own reading, and sends it again
+    while the TV doesn't read it (3 sends, up to 24 s) — for Watch TV and every Watch <source>."""
+    g = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos", "generator.py")).read()
+    i = g.index("def _input_step(display_input):")
+    body = g[i:i + 1800]
+    return ("again(2), again(3)]" in body and '"timeout": {"seconds": 8}' in body and "is_state_attr" in body
+            and "seq += _input_step(input_name)" in g and "seq = [display_on_step] + _input_step(tv_source_input)" in g)
+check(_b2322(), "2322 · activities send the discrete input until the TV reads it (3 sends, up to 24 s)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
