@@ -13367,8 +13367,8 @@ class Handler(BaseHTTPRequestHandler):
             # ── REGISTER 1059: CAST LINKS (change) ── installer or owner only (ruling 1: linked once by the installer)
             if parts == ["cast_links"]:
                 u = self._user
-                if not (u and (u.get("is_owner") or (users and users.is_tech(u.get("id"))))):
-                    return self._send(403, {"error": "tech access required"})
+                if not (u and (u.get("is_admin") or u.get("is_owner") or (users and users.is_tech(u.get("id"))))):
+                    return self._send(403, {"error": "installer access required"})   # 2318 (Dave 2 Jan 19:37 "Yes all"): the installer commissions
                 if not _castlinks:
                     return self._send(503, {"error": "cast links unavailable"})
                 b = self._body() or {}
@@ -13421,8 +13421,8 @@ class Handler(BaseHTTPRequestHandler):
             # ── REGISTER 1051: A ROOM'S FAVOURITE CHANNELS (change) ── installer or owner, like App Shortcuts
             if len(parts) == 3 and parts[0] == "areas" and parts[2] == "channels":
                 u = self._user
-                if not (u and (u.get("is_owner") or (users and users.is_tech(u.get("id"))))):
-                    return self._send(403, {"error": "tech access required"})
+                if not (u and (u.get("is_admin") or u.get("is_owner") or (users and users.is_tech(u.get("id"))))):
+                    return self._send(403, {"error": "installer access required"})   # 2318 (Dave 2 Jan 19:37 "Yes all"): the installer commissions
                 if not _channels:
                     return self._send(503, {"error": "channels unavailable"})
                 b = self._body() or {}

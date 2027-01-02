@@ -1128,5 +1128,20 @@ def _b2317():
     gate = src[i:i + 900]
     return 'u.get("is_admin") or u.get("is_owner")' in gate and "tech access required" not in gate
 check(_b2317(), "2317 · an Installer can add, remove, reorder and test a room's app shortcuts")
+def _b2315b():
+    """2315b/2318: a Test the Room turn has its own time allowance (20 min, not chat's 3); a change to a shared step
+    wipes earlier passes; Assist states its plan first; a turn's pause reads 'carrying on'. 2318: an Installer may set a
+    room's channel favourites and cast links."""
+    a = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos", "assist.py")).read()
+    t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos", "aitest.py")).read()
+    s = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
+    from proos import assist as A
+    g1 = s[s.index('            if parts == ["cast_links"]:', s.index("def do_POST")):][:400]
+    g2 = s[s.index('and parts[0] == "areas" and parts[2] == "channels":', s.index("def do_POST")):][:400]
+    return (A._TEST_TURN_BUDGET >= 1200 and A._TURN_BUDGET == 180
+            and '_budget = _TEST_TURN_BUDGET if getattr(runner, "aitest", None) is not None else _TURN_BUDGET' in a
+            and '_job["readings"].clear()' in a and "FIRST call test_note with your whole plan" in t
+            and "carrying on" in t and 'u.get("is_admin")' in g1 and 'u.get("is_admin")' in g2)
+check(_b2315b(), "2315b/2318 · Test the Room turns get 20 min; a shared step change re-tests every Watch; plan first; Installer sets channel favourites and cast links")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

@@ -189,6 +189,9 @@ def brief(room, area_id, display, activities, devices):
         lines.append("- %s" % json.dumps(d, ensure_ascii=False)[:700])
     lines += ["",
               "YOUR JOB: plan the scenarios THIS room needs, run every one, and prove each by reading the devices.",
+              "- FIRST call test_note with your whole plan: every scenario you will run, in order, in one short line each.",
+              "- Fix the activity that fails. If you must change a shared step (Display On), every Watch activity that "
+              "uses it must be tested again before you report — earlier passes no longer count.",
               "- Cover each activity from rest (the room off — its TV Off first), switching between activities, and TV "
               "Off. Add the start states that matter here: the TV fully off, in Art Mode, already on another source.",
               "- Say what you are about to do with test_note before each scenario, in a few plain words.",
@@ -226,7 +229,11 @@ def start(runs, lock, room, area_id, prefix, entities, chat_fn, rest_fn, brief_t
             for turn in range(MAX_TURNS):
                 out = chat_fn(text, session, job) or {}
                 if out.get("reply"):
-                    log(job, "assist", out["reply"])
+                    _r = str(out["reply"])
+                    if _r.startswith(("I have been at this longer", "I ran out of steps")):
+                        log(job, "note", "Assist finished a round of work — carrying on")   # 2315b: a pause, not the end
+                    else:
+                        log(job, "assist", _r)
                 if out.get("error"):
                     log(job, "error", out["error"])
                 if run.get("report") or job["stop"]:

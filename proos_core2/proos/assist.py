@@ -715,6 +715,8 @@ _MAX_TOOL_ROUNDS = 24
 # IT NEVER ABORTS WORK IN FLIGHT. A round that has started runs to its end; a
 # tool that is acting on a house is not something to hang up on.
 _TURN_BUDGET = 180
+_TEST_TURN_BUDGET = 1200   # 2315b (Dave 2 Jan 19:37 "test the room is worse than before"): a device test takes ~80 s; a
+                           # Test the Room turn capped at 3 min stopped itself after two of them
 # A closing line no longer than this, after the home has already confirmed the
 # act aloud, is the same news twice and is not spoken again (register 488).
 _SAY_AGAIN = 120
@@ -3613,6 +3615,10 @@ class ToolRunner:
             from . import aitest as _ait
             _job["rewritten"].add(eid)
             _ait.log(_job, "changed", "%s — %s" % (out.get("alias") or eid, str(args.get("why"))[:240]))
+            if "_watch_" not in eid and not eid.endswith("_tv_off"):
+                # 2315b: a shared building block (Display On) changed — every pass before it no longer counts
+                _job["readings"].clear()
+                _ait.log(_job, "note", "A shared step changed — every Watch activity is tested again")
         out["next"] = "test it with activity_test after the person says yes"
         return out
 
@@ -8448,9 +8454,10 @@ def _chat_claude(cfg, doctrine, context, history, runner):
         # REGISTER 491: the outer wall. Checked HERE, between rounds, so a
         # round that has started always runs to its end -- a tool acting on a
         # house is not something to hang up on.
-        if time.time() - _t_turn > _TURN_BUDGET:
+        _budget = _TEST_TURN_BUDGET if getattr(runner, "aitest", None) is not None else _TURN_BUDGET
+        if time.time() - _t_turn > _budget:
             print("  [assist] turn budget of %ds passed after %d rounds — "
-                  "stopping and saying so" % (_TURN_BUDGET, _rounds), flush=True)
+                  "stopping and saying so" % (_budget, _rounds), flush=True)
             _stamp()
             return _ran_out(runner, _partial, why="time"), messages
     _stamp()
