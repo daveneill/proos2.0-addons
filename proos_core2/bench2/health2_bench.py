@@ -1121,5 +1121,12 @@ def _b2315s():
             and "class=\"tlog\"" in rm and "What Assist found" in rm and "left</div>" in rm and ">Stop</ha-button>" in rm
             and "Live TV (the TV's tuner)" in av and "_tunerGuess()" in av)
 check(_b2315s(), "2315/2316 screens · Test the Room runs Assist's test (live view, time left, report, Stop, close asks); AV Setup offers the TV's tuner")
+def _b2317():
+    """2317: an Installer can add, remove, reorder and test a room's app shortcuts (it commissions the box)."""
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
+    i = src.index('and parts[2] in ("add", "remove", "reorder", "test"):')
+    gate = src[i:i + 900]
+    return 'u.get("is_admin") or u.get("is_owner")' in gate and "tech access required" not in gate
+check(_b2317(), "2317 · an Installer can add, remove, reorder and test a room's app shortcuts")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

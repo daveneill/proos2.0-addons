@@ -74,7 +74,7 @@
     "multicast": "ghcr.io/home-assistant/{arch}-hassio-multicast",
     "proos_core": "ghcr.io/daveneill/{arch}-proos-core2"
   },
-  "proos_core": "2.0.175",
+  "proos_core": "2.0.176",
   "proos": {
     "note": "ProOS version file \u2014 the approved platform release and ProOS's own images (register 2149, ledger W18).",
     "approved_platform": "2026.12.2"

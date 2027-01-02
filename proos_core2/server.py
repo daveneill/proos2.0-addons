@@ -13526,11 +13526,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, _atv_learn_now(tgt))
             if len(parts) == 3 and parts[0] == "shortcuts" \
                     and parts[2] in ("add", "remove", "reorder", "test"):
-                # Room app-shortcut setup (Pro). Tech/owner only. 'test' fires the
-                # launch on the device now — the same path a widget tap runs.
+                # Room app-shortcut setup (Pro). 'test' fires the launch on the device now — the same path a widget tap runs.
+                # 2317 (Dave 2 Jan 19:02, iPad: "Can't add app shortcuts as says tech access only"): INSTALLER and above,
+                # as Learn beside it and as Test the Room (K1) — the installer is the login that commissions a box.
                 u = self._user
-                if not (u and (u.get("is_owner") or (users and users.is_tech(u.get("id"))))):
-                    return self._send(403, {"error": "tech access required"})
+                if not (u and (u.get("is_admin") or u.get("is_owner") or (users and users.is_tech(u.get("id"))))):
+                    return self._send(403, {"error": "installer access required"})
                 if not _shortcuts:
                     return self._send(503, {"error": "shortcuts unavailable"})
                 area = parts[1]
