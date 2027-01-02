@@ -45,7 +45,7 @@ REST_WAIT_S = 150.0      # outer limit: the room's own TV Off, while it is still
 RUN_WAIT_S = 180.0       # outer limit: the activity, while it is still running
 READ_WAIT_S = 45.0       # how long the readings may stand still, wrong, before the proof stops waiting on them
 READ_OUTER_S = 120.0     # outer limit on reading, however much the readings keep changing
-ASK_WAIT_S = 180         # how long a question stands unanswered before the step is "not confirmed" and the proof carries on
+ASK_WAIT_S = 45          # how long a question stands unanswered before the step is "not confirmed" and the proof carries on  (2321b, Dave 2 Jan 21:06: 45 s, was 180)
 STEP_S = 1.0
 
 
@@ -321,6 +321,8 @@ def question(kind, alias, failed, rest=False) -> str:
     """A reading that could not confirm a step, as the question it could not answer (1343; asked AT THE MOMENT since 1568)."""
     name = str(alias or "it").split(" \u00b7 ")[0]
     where = name[6:] if name.startswith("Watch ") else name
+    if kind == "watch_tv" or where.strip().lower() == "tv":
+        where = "live TV"                  # 2321: the TV's own tuner — never "the TV" twice
     if kind == "shortcut":
         return "Did %s open?" % str(alias or "the app").split(" on ")[0]
     if rest:
@@ -336,11 +338,13 @@ def question(kind, alias, failed, rest=False) -> str:
     if "source is awake" in low:
         return "Is the %s on?" % where
     if low.startswith("input "):
+        if where == "live TV":
+            return "Is the TV showing live TV (its own tuner)?"     # 2321: never "Is the TV showing the TV?"
         return "Is the TV showing the %s?" % where
     if low.startswith("the sound on "):
         return "Is the sound playing through the room\u2019s speakers?"
     if "proos shows" in low:
-        return "Is the room on the %s?" % where
+        return "Is the room on %s?" % (where if where == "live TV" else "the " + where)
     return "Is %s working?" % name
 
 

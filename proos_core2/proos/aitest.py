@@ -25,7 +25,7 @@ import json
 import threading
 import time
 
-ASK_WAIT_S = 180
+ASK_WAIT_S = 45          # 2321b (Dave 2 Jan 21:06), was 180
 MAX_TURNS = 8
 MAX_TRIES = 3          # 2321: tests of one activity in the fixing phase
 LOG_KEEP = 120
@@ -461,7 +461,12 @@ def commission(runs, lock, room, area_id, prefix, entities, plan_labels, chat_fn
                         with lock:
                             for s2 in run["steps"]:
                                 if s2.get("script") == eid and s2.get("status") in ("unconfirmed", "failed"):
-                                    s2.update(status="fixed", ok=True)
+                                    if s2.get("phase") == "switch":
+                                        # Assist's test ran it from the room's off, not from another activity — say so
+                                        s2["final"] = {"error": "Assist's fix was tested from off — test again to check "
+                                                                "it from another activity"}
+                                    else:
+                                        s2.update(status="fixed", ok=True)
                 if job.get("shared_changed") and not job["stop"]:
                     # a shared step (Display On) changed — the passes before it no longer count: prove the room again
                     job["shared_changed"] = False

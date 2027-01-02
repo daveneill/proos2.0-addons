@@ -1252,5 +1252,14 @@ def _b2321():
         print("   2321 detail:", [i for i, x in enumerate(ok) if not x])
     return all(ok)
 check(_b2321(), "2321 · Test the Room: devices read, 1.0's runner for every scenario, Assist fixes what failed, room ends off")
+def _b2321b():
+    """2321b: questions name live TV properly, wait 45 s, and a fix tested only from off doesn't mark the switch row fixed."""
+    from proos import activitytest as at, aitest as ai
+    t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos", "aitest.py")).read()
+    return (at.question("watch_tv", "Watch TV · from off", [{"what": "Input on TV"}]) == "Is the TV showing live TV (its own tuner)?"
+            and at.question("watch_tv", "Watch TV", [{"what": "ProOS shows x"}]) == "Is the room on live TV?"
+            and at.question("watch_source", "Watch Apple TV", [{"what": "Input on TV"}]) == "Is the TV showing the Apple TV?"
+            and at.ASK_WAIT_S == 45 and ai.ASK_WAIT_S == 45 and 'if s2.get("phase") == "switch":' in t)
+check(_b2321b(), "2321b · live TV named properly in questions, 45 s to answer, switch row not claimed fixed")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
