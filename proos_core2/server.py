@@ -11755,6 +11755,19 @@ class Handler(BaseHTTPRequestHandler):
                                           [p["alias"] for p in kit["plan"]], _chat, _prove, kit["trace"], _rest,
                                           devices, _conn, who=_who2, display=disp, inputs=_inputs, tv_input=_tvin)
                 return self._send(200 if ok else 409, {"ok": ok, "state": "running"} if ok else {"error": err})
+            if len(parts) == 4 and parts[0] == "rooms" and parts[2] == "prove" and parts[3] == "stop":
+                # 2323: Stop — the step in hand finishes, then the room's TV Off; the run ends "stopped"
+                u = getattr(self, "_user", None)
+                if not (users and u and (u.get("is_admin") or u.get("is_owner")
+                                         or users.is_tech(u.get("id")))):
+                    return self._send(403, {"error": "installer access required"})
+                room = unquote(parts[1])
+                with _proof_lock:
+                    r = _proof_runs.get(room)
+                    if not r or r.get("state") != "running":
+                        return self._send(200, {"ok": False})
+                    r["stop"] = True
+                return self._send(200, {"ok": True})
             if len(parts) == 4 and parts[0] == "rooms" and parts[2] == "prove" and parts[3] == "answer":
                 # REGISTER 1568: the installer's answer to the question the running proof is standing on. {id, yes}.
                 u = getattr(self, "_user", None)
@@ -11915,6 +11928,9 @@ class Handler(BaseHTTPRequestHandler):
                                        "until": time.time() + _at_q.ASK_WAIT_S, "_ev": ev, "_ans": None}
                     ans, t0 = None, time.time()
                     while time.time() - t0 < _at_q.ASK_WAIT_S:
+                        with _proof_lock:
+                            if (_proof_runs.get(room) or {}).get("stop"):
+                                break
                         if ev.wait(2.0):
                             with _proof_lock:
                                 ans = ((_proof_runs.get(room) or {}).get("asking") or {}).get("_ans")
@@ -11941,9 +11957,12 @@ class Handler(BaseHTTPRequestHandler):
                         _disp = rec.get("display") if isinstance(rec.get("display"), str) else None
                         if not _disp:
                             raise RuntimeError("this room has no committed display to read back")
+                        # 2323 (Dave 2 Jan 21:40 "that's how 1.0 was working"): words per AV Setup's off; Stop honoured
+                        _rw = "standby" if rec.get("off_state") == "art" else "off"
                         out = _at_mod.prove(_client, plan, _disp, verdict=sensor, launch=_launch,
-                                            progress=_progress, ask=_ask, who=_who)
-                        out.update({"state": "done", "room": room, "area_id": slug,
+                                            progress=_progress, ask=_ask, who=_who, rest_word=_rw,
+                                            stopped=lambda: bool((_proof_runs.get(room) or {}).get("stop")))
+                        out.update({"state": "stopped" if out.get("stopped") else "done", "room": room, "area_id": slug,
                                     "finished": time.time()})
                     except Exception as e:               # noqa: BLE001
                         out = {"state": "error", "error": str(e)}

@@ -1117,7 +1117,7 @@ def _b2315s():
         rm = open(base + "proos-room.ts").read(); av = open(base + "proos-av-setup.ts").read()
     except OSError:
         return True
-    return ("/aitest`, {})" in rm and "/aitest/stop`" in rm and "window.confirm(\"Stop the test now?" in rm
+    return ("/prove`, {})" in rm and "/prove/stop`" in rm and "window.confirm(\"Stop the test now?" in rm
             and "class=\"tlog\"" in rm and "What Assist changed" in rm and "left</div>" in rm and ">Stop</ha-button>" in rm
             and "Live TV (the TV's tuner)" in av and "_tunerGuess()" in av)
 check(_b2315s(), "2315/2316 screens · Test the Room runs Assist's test (live view, time left, report, Stop, close asks); AV Setup offers the TV's tuner")
@@ -1261,14 +1261,24 @@ def _b2321b():
             and at.question("watch_source", "Watch Apple TV", [{"what": "Input on TV"}]) == "Is the TV showing the Apple TV?"
             and at.ASK_WAIT_S == 45 and ai.ASK_WAIT_S == 45 and 'if s2.get("phase") == "switch":' in t)
 check(_b2321b(), "2321b · live TV named properly in questions, 45 s to answer, switch row not claimed fixed")
-def _b2322():
-    """2322 (Dave 2 Jan 21:26): every activity sends its discrete input, waits on the TV's own reading, and sends it again
-    while the TV doesn't read it (3 sends, up to 24 s) — for Watch TV and every Watch <source>."""
+def _b2323():
+    """2323 (Dave 2 Jan 21:39/21:40 "that's how 1.0 was working"): Test the Room tests the activities AV Setup generated,
+    with 1.0's runner (POST rooms/<id>/prove) — words per AV Setup's off, a Stop that ends it with TV Off, and it changes no
+    activity. The generator sends each input once, as 1.0's did (2322 taken back)."""
+    sv = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
     g = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos", "generator.py")).read()
-    i = g.index("def _input_step(display_input):")
-    body = g[i:i + 1800]
-    return ("again(2), again(3)]" in body and '"timeout": {"seconds": 8}' in body and "is_state_attr" in body
-            and "seq += _input_step(input_name)" in g and "seq = [display_on_step] + _input_step(tv_source_input)" in g)
-check(_b2322(), "2322 · activities send the discrete input until the TV reads it (3 sends, up to 24 s)")
+    i = sv.index("out = _at_mod.prove(_client, plan, _disp, verdict=sensor, launch=_launch,")
+    ok = ["rest_word=_rw" in sv[i:i + 400], '.get("stop"))' in sv[i:i + 400],
+          'parts[2] == "prove" and parts[3] == "stop"' in sv, "again(2)" not in g,
+          "seq = [display_on_step, _input_step(tv_source_input)]" in g]
+    try:
+        rm = open("/home/claude/p2/fe/src/panels/config/proos/proos-room.ts").read()
+        ok += ["/prove`, {});" in rm, "/prove/stop`, {});" in rm, "/aitest`, {});" not in rm]
+    except OSError:
+        pass
+    if not all(ok):
+        print("   2323 detail:", [n for n, x in enumerate(ok) if not x])
+    return all(ok)
+check(_b2323(), "2323 · Test the Room = 1.0's runner on the generated activities (Stop, off/standby words, changes nothing)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

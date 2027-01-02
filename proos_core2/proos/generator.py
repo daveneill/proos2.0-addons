@@ -605,20 +605,8 @@ def build_room_scripts(client, cluster, commissioning=None) -> dict:
         return fires
 
     def _input_step(display_input):
-        """REGISTER 2322 (Dave 2 Jan 21:26: "send the discrete input … it does not matter how many times you send the
-        input it will only go to that input"). The input is sent, the TV's own reading waited on, and sent again while
-        it doesn't read it — three sends over up to 24 s, which covers a TV still waking (the Samsung keeps reading
-        "on" for a while after off, so Display On can't be trusted alone). Plain If / Wait steps, editable."""
-        sel = {"action": "media_player.select_source", "target": {"entity_id": disp}, "data": {"source": display_input},
-               "continue_on_error": True}
-        reads = "is_state_attr('%s', 'source', '%s')" % (disp, display_input.replace("'", "\\'"))
-        wait = {"wait_template": "{{ %s }}" % reads, "timeout": {"seconds": 8}, "continue_on_timeout": True}
-        again = lambda n: {"alias": f"Not on {display_input} yet — send it again ({n} of 3)",
-                           "if": [{"condition": "template", "value_template": "{{ not %s }}" % reads}],
-                           "then": [dict(sel), dict(wait, alias=f"Wait for the TV to read {display_input}")]}
-        return [dict(sel, alias=f"Select {display_input}"),
-                dict(wait, alias=f"Wait for the TV to read {display_input}"),
-                again(2), again(3)]
+        return {"alias": f"Select {display_input}", "action": "media_player.select_source",
+                "target": {"entity_id": disp}, "data": {"source": display_input}}
 
     # one 'Watch <source>' per discovered source
     for src in cluster.sources:
@@ -631,7 +619,7 @@ def build_room_scripts(client, cluster, commissioning=None) -> dict:
             input_name = "HDMI %s" % route["hdmi"]
         disc = _discrete_inputs(client, disp)
         if input_name and (not disc or input_name in disc):
-            seq += _input_step(input_name)
+            seq.append(_input_step(input_name))
         elif route.get("remote") and route.get("command"):
             seq.append({
                 "alias": "Select input (commissioned HDMI route)",
@@ -703,7 +691,7 @@ def build_room_scripts(client, cluster, commissioning=None) -> dict:
         # the tuner entry the installer chose in AV Setup; else the TV's own entry that names its tuner; "TV" last.
         tv_source_input = cluster.display_input or tuner_input(client, disp) or "TV"
         oid = f"{PROOS_PREFIX}_{area_slug}_watch_tv"
-        seq = [display_on_step] + _input_step(tv_source_input)
+        seq = [display_on_step, _input_step(tv_source_input)]
         seq += _audio_fire_steps(broadcast=True)
         scripts[oid] = {
             "alias": f"ProOS · {cluster.area} · Watch TV",
