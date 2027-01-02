@@ -991,5 +991,20 @@ def _b2310():
         else:
             os.environ["PROOS_OWNER_SECRET"] = old[6]
 check(_b2310(), "2310 · with the servicing secret set, the Developer's password becomes the servicing page's answer (its own sign-in, revoked after; nothing without the secret)")
+def _b2313():
+    """2313: 2.0's start-up makes the dashboards' command helpers (input_text.proos_dashboard_cmd / _page) as 1.0's did —
+    every start, only the missing ones — so Update All Dashboards, Re-discover, Reload and Go to reach open dashboards."""
+    from proos import provision as pv
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
+    e2 = src.split("def _engine2_main")[1].split("\ndef ")[0]
+    calls = []
+    def ws(t, **f):
+        calls.append((t, f))
+        return [{"entity_id": "input_text.proos_dashboard_page"}] if t == "get_states" else {}
+    ok = pv.ensure_dashboard_helper(ws)
+    made = [f.get("name") for t, f in calls if t == "input_text/create"]
+    return ("provision.ensure_dashboard_helper(ws_call=_ws_call)" in e2 and ok and made == ["ProOS Dashboard Cmd"]
+            and pv.DASH_CMD_ENTITY == "input_text.proos_dashboard_cmd")
+check(_b2313(), "2313 · 2.0's start-up makes the dashboards' command helpers (only the missing ones), so Update All Dashboards reaches open dashboards")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

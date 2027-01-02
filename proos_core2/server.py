@@ -15198,6 +15198,10 @@ def _engine2_main(cfg):
                     if _ob.get("owner_created") or _ob.get("already"):
                         _sa = provision.ensure_services_area(ws_call=_ws_call)
                         rec["services_area"] = bool(_sa.get("created") or _sa.get("exists") or _sa.get("area_id"))
+                        # 2313 (Dave 2 Jan 17:11: the Home app showed a saved room's scenes only after it was closed and
+                        # opened again): the dashboards' command helpers (Update All Dashboards, Re-discover, Reload,
+                        # Go to) — 1.0's boot made them, 2.0's never did, so no command ever reached an open dashboard.
+                        rec["dashboard_helpers"] = bool(provision.ensure_dashboard_helper(ws_call=_ws_call))
                         rec["done"] = True
                 except Exception as _pe:                         # noqa: BLE001
                     rec["error"] = str(_pe)[:300]
