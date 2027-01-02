@@ -240,6 +240,15 @@ def _input_shaped(src):
         return True                                      # can't tell -> never claim it is the TV's own app
 
 
+def _is_tuner(src):
+    """2324: is this the display's built-in tuner by name — the generator's one list (_TUNER_NAMES)."""
+    try:
+        from .generator import _TUNER_NAMES
+    except Exception:                                    # noqa: BLE001
+        _TUNER_NAMES = ("tv", "live tv")
+    return str(src).strip().lower() in _TUNER_NAMES
+
+
 def device_verdict(cs, acts, rec, snap, disp_eid, disp_on, mem, now=None):
     """The room's published state, from its devices' own reports.
 
@@ -305,6 +314,8 @@ def device_verdict(cs, acts, rec, snap, disp_eid, disp_on, mem, now=None):
                 return "the TV doesn't report its input"
             if src == own:
                 return None
+            if not own and src not in box_inputs and _is_tuner(src):
+                return None     # 2324: no TV input stored in AV Setup — the TV's own tuner ("TV", "Live TV"…) is its own
             if src in box_inputs or _input_shaped(src):
                 return "the TV reports %s" % src        # an input — a box's, or one no activity uses (a console)
             return None                                  # content, not an input: the TV's own app

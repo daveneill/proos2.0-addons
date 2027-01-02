@@ -1280,5 +1280,19 @@ def _b2323():
         print("   2323 detail:", [n for n, x in enumerate(ok) if not x])
     return all(ok)
 check(_b2323(), "2323 · Test the Room = 1.0's runner on the generated activities (Stop, off/standby words, changes nothing)")
+def _b2324():
+    """2324 (seen 2 Jan 22:00, Bedroom): Watch TV got the TV onto its tuner ("TV") but the room read 'not confirmed', because
+    with no TV input stored in AV Setup the tuner counted as an unknown input. The TV's own tuner now confirms Watch TV; an
+    unused HDMI still doesn't; a box's input still names the box."""
+    from proos import cmdstate as c
+    rec = {"inputs": {"media_player.atv": "HDMI 1", "media_player.sh": "HDMI 2"}}
+    acts = [("watch_tv", "Watch TV", None), ("watch_apple_tv", "Watch Apple TV", "media_player.atv")]
+    def lab(src):
+        snap = {"media_player.tv": {"state": "on", "attributes": {"source": src}}, "media_player.atv": {"state": "on"}}
+        return c.device_verdict({}, acts, rec, snap, "media_player.tv", True, {}, now=0)
+    a, b, d = lab("TV"), lab("HDMI 3"), lab("HDMI 1")
+    return (a["state"] == "watch_tv" and a["confirmed"] is True and b["state"] == "on"
+            and d["state"] == "watch_apple_tv")
+check(_b2324(), "2324 · the TV's own tuner confirms Watch TV when AV Setup stores no TV input")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
