@@ -1118,7 +1118,7 @@ def _b2315s():
     except OSError:
         return True
     return ("/aitest`, {})" in rm and "/aitest/stop`" in rm and "window.confirm(\"Stop the test now?" in rm
-            and "class=\"tlog\"" in rm and "What Assist found" in rm and "left</div>" in rm and ">Stop</ha-button>" in rm
+            and "class=\"tlog\"" in rm and "What Assist changed" in rm and "left</div>" in rm and ">Stop</ha-button>" in rm
             and "Live TV (the TV's tuner)" in av and "_tunerGuess()" in av)
 check(_b2315s(), "2315/2316 screens · Test the Room runs Assist's test (live view, time left, report, Stop, close asks); AV Setup offers the TV's tuner")
 def _b2317():
@@ -1143,5 +1143,114 @@ def _b2315b():
             and '_job["readings"].clear()' in a and "FIRST call test_note with your whole plan" in t
             and "carrying on" in t and 'u.get("is_admin")' in g1 and 'u.get("is_admin")' in g2)
 check(_b2315b(), "2315b/2318 · Test the Room turns get 20 min; a shared step change re-tests every Watch; plan first; Installer sets channel favourites and cast links")
+def _b2319():
+    """2319: AV Setup's connections are the facts — during a test Assist may not switch the display to an input AV Setup
+    doesn't list, nor rewrite an activity onto another input than AV Setup gives its source. 2315c: in Assist's test a No
+    goes straight to Assist (no old 'What's wrong?' box) and activities show by their own short names."""
+    import threading as _th
+    from proos import aitest as ai
+    job = {"run": {}, "_lock": _th.RLock(), "room": "Family Room", "area_id": "family_room", "prefix": "proos_family_room",
+           "entities": {"media_player.family_room_samsung_tv"}, "readings": {}, "witnessed": set(), "rewritten": set(),
+           "stop": False, "display": "media_player.family_room_samsung_tv", "tv_input": "TV",
+           "inputs": {"media_player.family_room_apple_tv": "HDMI 1", "media_player.family_room_shield_tv": "HDMI 2"}}
+    hunt = lambda src: ai.refusal(job, "ha_call_service", {"domain": "media_player", "service": "select_source",
+                                                          "entity_id": "media_player.family_room_samsung_tv",
+                                                          "data": {"source": src}}, False)
+    sv = {"proos_kind": "watch_source", "proos_source": "media_player.family_room_shield_tv"}
+    seq = lambda src: [{"if": [], "then": [{"action": "media_player.select_source",
+                                            "target": {"entity_id": "media_player.family_room_samsung_tv"}, "data": {"source": src}}]}]
+    ok = [hunt("HDMI 3") is not None, hunt("HDMI 4") is not None, hunt("HDMI 2") is None, hunt("TV") is None,
+          bool(ai.wrong_input(job, sv, seq("HDMI 3"))), ai.wrong_input(job, sv, seq("HDMI 2")) is None,
+          ai.wrong_input(job, {"proos_kind": "watch_tv", "proos_tv_input": "TV"}, seq("TV")) is None,
+          bool(ai.wrong_input(job, {"proos_kind": "watch_tv", "proos_tv_input": "TV"}, seq("HDMI 1"))),
+          "AV SETUP — HOW IT IS CONNECTED" in ai.brief("Family Room", "family_room", "d", [], [], {"inputs": job["inputs"]})]
+    a = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos", "assist.py")).read()
+    ok.append("_ait.wrong_input(_job," in a)
+    try:
+        rm = open("/home/claude/p2/fe/src/panels/config/proos/proos-room.ts").read()
+        ok.append('if (this._tRun?.mode === "ai") {\n      this._tAnswer(false);' in rm and '!running && (run.state === "done" || run.state === "stopped")' in rm and "const short =" in rm)
+    except OSError:
+        pass
+    if not all(ok):
+        print("   2319 detail:", [i for i, x in enumerate(ok) if not x])
+    return all(ok)
+check(_b2319(), "2319/2315c · Test the Room keeps to AV Setup's connections (no input hunting); a No goes straight to Assist")
+def _b2321():
+    """2321 (Dave 2 Jan 20:11/20:24): Test the Room is one job — Assist reads the devices (reads only), 1.0's Prove the
+    Room runs every scenario (from the room's own off, words per AV Setup, Stop honoured), Assist fixes only what did not
+    pass with its readings and trace (3 tries), a shared-step change proves the room again, the report is ProCore's from
+    the readings, and the room always ends off."""
+    import threading as _th, time as _t
+    from proos import aitest as ai, activitytest as at
+    ok = []
+    runs, lock = {}, _th.RLock()
+    calls = {"chat": [], "prove": 0, "rest": 0}
+    def chat(text, sess, job):
+        calls["chat"].append((job["phase"], text))
+        if job["phase"] == "devices":
+            ok.append(ai.refusal(job, "activity_rewrite", {"script_entity_id": "script.proos_bedroom_watch_tv"}, False) is not None)
+            ok.append(ai.refusal(job, "ha_get_state", {}, True) is None)
+            ai.device_note(job, "Bedroom TV", "ignores the TV key straight out of standby", "Trace 19:47")
+        elif job["phase"] == "fixing":
+            ok.append("HDMI 1" in text and "trace" in text.lower())
+            job["phase"] = "fixing"
+            for _ in range(3):
+                ai.record_test(job, "script.proos_bedroom_watch_tv", {"passed": False, "readings": [], "alias": "Watch TV"})
+            ok.append(ai.refusal(job, "activity_test", {"script_entity_id": "script.proos_bedroom_watch_tv"}, False) is not None)
+            ai.record_test(job, "script.proos_bedroom_watch_tv", {"passed": True, "readings": [], "alias": "Watch TV"})
+    def prove(job):
+        calls["prove"] += 1
+        return {"steps": [{"script": "script.proos_bedroom_watch_apple_tv", "alias": "Watch Apple TV · from standby",
+                           "kind": "watch_source", "status": "passed", "ok": True},
+                          {"script": "script.proos_bedroom_watch_tv", "alias": "Watch TV · from standby", "kind": "watch_tv",
+                           "status": "unconfirmed", "ok": False,
+                           "failed": [{"what": "Bedroom TV input", "reading": "HDMI 1", "pass": False}]}]}
+    def rest():
+        calls["rest"] += 1
+    good, err = ai.commission(runs, lock, "Bedroom", "bedroom", "proos_bedroom", ["media_player.bedroom_tv"],
+                              ["Watch Apple TV", "Watch TV"], chat, prove, lambda e: [{"step": "sequence/0"}], rest,
+                              [], {"display": "media_player.bedroom_tv"})
+    ok.append(good)
+    for _ in range(100):
+        if runs["Bedroom"].get("state") != "running":
+            break
+        _t.sleep(0.05)
+    r = runs["Bedroom"]
+    ok += [r.get("state") == "done", calls["rest"] == 1, calls["prove"] == 1,
+           [p for p, _ in calls["chat"]] == ["devices", "fixing"],
+           r["devices"][0]["source"] == "Trace 19:47",
+           [s.get("status") for s in r["steps"]] == ["passed", "fixed"],
+           len(r["steps"][1].get("tries") or []) == 4,
+           r["report"]["summary"].startswith("2 of 2 passed")]
+    # Stop: the runner takes no further step and still ends with TV Off; words follow AV Setup's off
+    seen = []
+    class C:
+        pass
+    orig = at.run
+    try:
+        at.run = lambda client, script, display, **kw: (seen.append(kw.get("label")) or {"passed": True, "readings": []})
+        stopflag = {"v": False}
+        plan = [{"script": "script.a", "alias": "Watch A", "kind": "watch_source"},
+                {"script": "script.b", "alias": "Watch B", "kind": "watch_source"},
+                {"script": "script.off", "alias": "TV Off", "kind": "tv_off"}]
+        def prog(step):
+            if step.get("steps"):
+                stopflag["v"] = True
+        out = at.prove(C(), plan, "media_player.x", progress=prog, rest_word="off", stopped=lambda: stopflag["v"])
+        ok += [seen == ["Watch A · from off", "TV Off"], out.get("stopped") is True]
+    finally:
+        at.run = orig
+    sv = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
+    ok += ["_ait.commission(" in sv, 'rest_word=_rw' in sv, '"standby" if rec.get("off_state") == "art" else "off"' in sv,
+           '("done", "stopped")' in sv]
+    try:
+        rm = open("/home/claude/p2/fe/src/panels/config/proos/proos-room.ts").read()
+        ok += ["Step 1 of 3" in rm, "It's working" in rm, "Tell Assist what you see" in rm, "from rest" not in rm]
+    except OSError:
+        pass
+    if not all(ok):
+        print("   2321 detail:", [i for i, x in enumerate(ok) if not x])
+    return all(ok)
+check(_b2321(), "2321 · Test the Room: devices read, 1.0's runner for every scenario, Assist fixes what failed, room ends off")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

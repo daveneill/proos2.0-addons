@@ -6860,6 +6860,98 @@ _proof_runs: dict = {}
 _proof_lock = threading.Lock()
 
 
+def _proof_kit(room, slug):
+    """REGISTER 2321: 1.0's Prove the Room pieces (register 1340/1568) for one room, for Test the Room: the plan (Watch
+    activities, TV Off, app shortcuts), the launcher, progress onto the room's run, the question asked at the moment, and
+    the platform's trace of an activity's last run. Same behaviour as POST rooms/<id>/prove."""
+    from proos import activitytest as _at_k
+    acts = project.activities_status(_client, project.load(), room).get("activities") or []
+    plan = [{"script": a["entity_id"], "alias": a.get("label"), "kind": a.get("kind"), "source": a.get("source_eid")}
+            for a in acts if a.get("kind") in ("watch_source", "watch_tv", "tv_off")]
+    sc_mod = None
+    try:
+        from proos import shortcuts as sc_mod
+        for sc in (sc_mod.room(slug) or []):
+            try:
+                tn = ((_client._req("GET", "/api/states/%s" % sc.get("target")) or {})
+                      .get("attributes") or {}).get("friendly_name") or sc.get("target")
+            except Exception:                            # noqa: BLE001
+                tn = sc.get("target")
+            plan.append({"script": "shortcut:%s@%s" % (sc.get("app"), sc.get("target")),
+                         "alias": "%s on %s" % (sc.get("name") or sc.get("app"), tn), "kind": "shortcut", "sc": sc})
+    except Exception:                                    # noqa: BLE001
+        pass
+
+    def launch(step):
+        return sc_mod.launch(_client, project, slug, step["sc"], power=True)
+
+    def progress(step):
+        with _proof_lock:
+            r = _proof_runs.get(room)
+            if r:
+                if "steps" in step:
+                    r["steps"] = step["steps"]
+                    r["passed"] = sum(1 for x in step["steps"] if x.get("ok"))
+                else:
+                    r["current"] = step.get("alias")
+
+    def ask(q, step_alias, still_failing):
+        ev = threading.Event()
+        with _proof_lock:
+            r = _proof_runs.get(room)
+            if not r:
+                return None
+            n = int(r.get("asked") or 0) + 1
+            r["asked"] = n
+            r["asking"] = {"id": n, "question": q, "step": step_alias, "until": time.time() + _at_k.ASK_WAIT_S,
+                           "_ev": ev, "_ans": None}
+        ans, t0 = None, time.time()
+        while time.time() - t0 < _at_k.ASK_WAIT_S:
+            with _proof_lock:
+                if (_proof_runs.get(room) or {}).get("stop"):
+                    break
+            if ev.wait(2.0):
+                with _proof_lock:
+                    ans = ((_proof_runs.get(room) or {}).get("asking") or {}).get("_ans")
+                break
+            try:
+                if not still_failing():
+                    ans = "seen"
+                    break
+            except Exception:                            # noqa: BLE001
+                pass
+        with _proof_lock:
+            r = _proof_runs.get(room)
+            if r:
+                r.pop("asking", None)
+                if ans in ("yes", "no"):                 # the step's answer goes with it to Assist
+                    r.setdefault("answers", {})[step_alias] = {"question": q, "answer": ans}
+        return ans
+
+    def trace(script_eid):
+        """The platform's own record of the activity's last run: each step, what it did, any error."""
+        try:
+            oid = script_eid.split(".", 1)[1]
+            runs = _ws_call("trace/list", domain="script", item_id=oid) or []
+            if not runs:
+                return []
+            last = sorted(runs, key=lambda t: str((t.get("timestamp") or {}).get("start") or ""))[-1]
+            tr = _ws_call("trace/get", domain="script", item_id=oid, run_id=last.get("run_id")) or {}
+            out = []
+            for path, recs in (tr.get("trace") or {}).items():
+                for rr in recs or []:
+                    out.append({k: v for k, v in {"step": path, "at": rr.get("timestamp"), "error": rr.get("error"),
+                                                  "result": rr.get("result")}.items() if v})
+            out.sort(key=lambda x: str(x.get("at") or ""))
+            return [{"run": last.get("timestamp"), "state": last.get("state"),
+                     "error": last.get("error")}] + out[:60]
+        except Exception as e:                           # noqa: BLE001
+            return [{"error": "couldn't read the trace: %s" % str(e)[:120]}]
+
+    return {"plan": plan, "launch": launch, "progress": progress, "ask": ask, "trace": trace,
+            "sensor": "sensor.proos_activity_%s" % slug}
+
+
 _REMOTE_STATE: dict = {}       # (serial, area) -> (at, room state) — two seconds, so a run of D-pad presses reads once
 
 
@@ -11633,8 +11725,35 @@ class Handler(BaseHTTPRequestHandler):
                         _client._req("POST", "/api/services/script/turn_on", {"entity_id": off})
 
                 prefix = "proos_%s" % slug
-                ok, err = _ait.start(_proof_runs, _proof_lock, room, slug, prefix, ents, _chat, _rest,
-                                     _ait.brief(where["area_name"], slug, disp, acts, devices), who=u.get("name") or "installer")
+                _inputs = {k: v for k, v in (rec.get("inputs") or {}).items() if k != disp}
+                _tvin = (rec.get("inputs") or {}).get(disp) or next((a.get("tv_input") for a in acts if a.get("tv_input")), None)
+                _conn = {"display": disp, "inputs": _inputs, "tv_tuner": _tvin,
+                         "tv_audio": rec.get("tvaudio"), "speakers": rec.get("audio"), "av_switch": rec.get("avswitch")}
+                # REGISTER 2321 (Dave 2 Jan 20:11 "1.0 … did work better"): Assist knows the devices, 1.0's Prove the Room
+                # runs every scenario, Assist fixes what did not pass — one job, the room always ends off.
+                if not disp:
+                    return self._send(400, {"error": "this room has no display in AV Setup yet"})
+                kit = _proof_kit(room, slug)
+                _rw = "standby" if rec.get("off_state") == "art" else "off"
+                _who2 = u.get("name") or "installer"
+
+                def _prove(job):
+                    def _stopped():
+                        return bool(job.get("stop"))
+                    out = _at_ai.prove(_client, kit["plan"], disp, verdict=kit["sensor"], launch=kit["launch"],
+                                       progress=kit["progress"], ask=kit["ask"], who=_who2, rest_word=_rw,
+                                       stopped=_stopped)
+                    ans = (_proof_runs.get(room) or {}).get("answers") or {}
+                    for st in out.get("steps") or []:
+                        a2 = ans.get(st.get("alias"))
+                        if a2:
+                            st.setdefault("question", a2["question"])
+                            st["answer"] = a2["answer"]
+                    return out
+
+                ok, err = _ait.commission(_proof_runs, _proof_lock, room, slug, prefix, ents,
+                                          [p["alias"] for p in kit["plan"]], _chat, _prove, kit["trace"], _rest,
+                                          devices, _conn, who=_who2, display=disp, inputs=_inputs, tv_input=_tvin)
                 return self._send(200 if ok else 409, {"ok": ok, "state": "running"} if ok else {"error": err})
             if len(parts) == 4 and parts[0] == "rooms" and parts[2] == "prove" and parts[3] == "answer":
                 # REGISTER 1568: the installer's answer to the question the running proof is standing on. {id, yes}.
@@ -11667,7 +11786,7 @@ class Handler(BaseHTTPRequestHandler):
                 with _proof_lock:
                     st = _proof_runs.get(room) or {}
                     steps = st.get("steps") or []
-                    if st.get("state") != "done" or not (0 <= idx < len(steps)):
+                    if st.get("state") not in ("done", "stopped") or not (0 <= idx < len(steps)):
                         return self._send(400, {"error": "no such step in the last proof"})
                     step = steps[idx]
                 if step.get("ok"):
@@ -11681,7 +11800,8 @@ class Handler(BaseHTTPRequestHandler):
                     except Exception as e:               # noqa: BLE001
                         return self._send(400, {"error": str(e)})
                 with _proof_lock:
-                    step.update({"ok": True, "witnessed": True, "tested": step.get("kind") in _at_w.TESTABLE_KINDS})
+                    step.update({"ok": True, "witnessed": True, "status": "witnessed",
+                                 "tested": step.get("kind") in _at_w.TESTABLE_KINDS})
                     st["passed"] = sum(1 for x in steps if x.get("ok"))
                     st["tested"] = sum(1 for x in steps if x.get("tested"))
                 if _journal_mod is not None:

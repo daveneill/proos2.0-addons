@@ -1140,6 +1140,13 @@ TOOLS = [
     {"name": "test_note",
      "description": "Test the Room: say in a few plain words what you are about to test (shown live to the installer).",
      "input_schema": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}},
+    {"name": "device_note",
+     "description": "Test the Room, getting to know the devices: one short plain line about a device that matters to "
+                    "turning it on, switching input or sound, or turning it off — only what you read. source: "
+                    "\"Reading\", \"Trace <time>\" or \"Documentation\".",
+     "input_schema": {"type": "object", "properties": {
+         "device": {"type": "string"}, "text": {"type": "string"}, "source": {"type": "string"}},
+         "required": ["device", "text", "source"]}},
     {"name": "ask_installer",
      "description": "Test the Room: ask the installer ONE short yes/no question that no device reading can answer (a "
                     "picture, the sound), naming the activity. Waits for their answer: yes / no / no answer / stopped.",
@@ -1845,7 +1852,7 @@ TOOLS = [
 # home: add an alarm panel and the assistant gains security tools, remove the
 # last lock and lock tools vanish — nothing hardcoded per site.
 _TOOL_GATES = {
-    "test_note": {"aitest": True}, "ask_installer": {"aitest": True}, "test_report": {"aitest": True},   # 2315
+    "test_note": {"aitest": True}, "device_note": {"aitest": True}, "ask_installer": {"aitest": True}, "test_report": {"aitest": True},   # 2315
     "platform_control_enable": {"pro": True},
     "switch_port":  {"pro": True},           # register 1222: switching a switch port is a professional's tool
     "room_record":  {"pro": True},
@@ -2779,7 +2786,7 @@ _PLATFORM_FIRST_KEEP = {"scene_dashboard", "rooms_overview", "room_activity", "r
                         # exactly what Assist is here to add.
                         "memory_get", "memory_set", "history_search",
                         "knowledge_search", "knowledge_read", "knowledge_write",
-                        "test_note", "ask_installer", "test_report"}   # 2315: only while a test runs (their gate)
+                        "test_note", "device_note", "ask_installer", "test_report"}   # 2315: only while a test runs (their gate)
 # REGISTER 1540 (Dave 28 Nov 2026 15:49 "2. yes" — to "give the AI the music tool as a tenth kept tool"): music_search_play.
 # The platform cannot search a streaming service on a Sonos or HEOS speaker at all (1519, read from its own pages), so a music
 # request that reached the AI itself ("Put some music on" — the Office run 1520: it started nothing and turned the volume up)
@@ -3604,6 +3611,16 @@ class ToolRunner:
         eid = (args.get("script_entity_id") or "").strip()
         if not str(args.get("why") or "").strip():
             return {"error": "say why, in one line the installer will read"}
+        _job = getattr(self, "aitest", None)
+        if _job is not None:                           # 2319: AV Setup's connections are the facts
+            from . import aitest as _ait
+            try:
+                _why_in = _ait.wrong_input(_job, (_at.read_activity(self.client, eid.replace("script.", "", 1))
+                                                  .get("variables") or {}), args.get("sequence"))
+            except Exception:                          # noqa: BLE001
+                _why_in = None
+            if _why_in:
+                return {"error": _why_in}
         try:
             out = _at.rewrite(self.client, eid, args.get("sequence"), args.get("why"))
         except Exception as e:  # noqa: BLE001 — the platform's own refusal is the answer
@@ -3618,11 +3635,19 @@ class ToolRunner:
             if "_watch_" not in eid and not eid.endswith("_tv_off"):
                 # 2315b: a shared building block (Display On) changed — every pass before it no longer counts
                 _job["readings"].clear()
+                _job["shared_changed"] = True     # 2321: the whole room is proven again after the fixing
                 _ait.log(_job, "note", "A shared step changed — every Watch activity is tested again")
         out["next"] = "test it with activity_test after the person says yes"
         return out
 
     # ── REGISTER 2315: Test the Room's own tools ──────────────────────────────────────────────────────────────────────
+    def t_device_note(self, args):
+        from . import aitest as _ait
+        job = getattr(self, "aitest", None)
+        if job is None:
+            return {"error": "no test is running"}
+        return _ait.device_note(job, args.get("device"), args.get("text"), args.get("source"))
+
     def t_test_note(self, args):
         from . import aitest as _ait
         job = getattr(self, "aitest", None)

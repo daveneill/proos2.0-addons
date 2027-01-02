@@ -463,7 +463,7 @@ def summary(client, area_slug: str) -> list:
 
 
 def prove(client, plan, display, verdict=None, launch=None, progress=None, sleep=None, clock=None, ask=None,
-          who="installer") -> dict:
+          who="installer", rest_word="standby", stopped=None) -> dict:
     """PROVE THE ROOM IS ITS COMMISSIONING (register 1340, Dave 14 Nov 08:52: "I think prove the room is when it should
     have this commisioning process"). plan: [{script, alias, kind, sc?}] — the room's Watch activities, its TV Off and
     its app shortcuts. In order:
@@ -488,7 +488,11 @@ def prove(client, plan, display, verdict=None, launch=None, progress=None, sleep
             except Exception:                 # noqa: BLE001
                 pass
 
+    halted = lambda: bool(stopped and stopped())    # 2321: Stop — finish the step in hand, then TV Off
+
     def one(p, phase, label, **kw):
+        if phase != "off" and halted():
+            return
         note({"alias": label})
         t0 = clock()
         try:
@@ -508,14 +512,15 @@ def prove(client, plan, display, verdict=None, launch=None, progress=None, sleep
                       "final": {"error": r.get("error") or r.get("say")}})
         note({"steps": list(steps)})
 
+    # 2321 (Dave 2 Jan 20:19 "Don't say from rest — off or standby"): the room's own off, as AV Setup sets it
     for p in watches:
-        one(p, "from_rest", "%s · from rest" % p.get("alias"))
+        one(p, "from_rest", "%s · from %s" % (p.get("alias"), rest_word))
     if len(watches) > 1:
         prev = watches[-1]
         for p in watches:                     # each Watch arrives from the one before it (the first from the last)
             if p is prev:
                 continue
-            one(p, "switch", "%s · switched from %s" % (p.get("alias"), prev.get("alias")), rest=False, mark=False)
+            one(p, "switch", "%s · from %s" % (p.get("alias"), prev.get("alias")), rest=False, mark=False)
             prev = p
     # REGISTER 1342 (Dave 14 Nov 09:56: "a media player will not report what app its on so this can only send the
     # command after confirming the unit is actually on … if its sent the command and it didnt change then all that can
@@ -530,6 +535,8 @@ def prove(client, plan, display, verdict=None, launch=None, progress=None, sleep
             return {"error": str(e)}
 
     for p in scs:
+        if halted():
+            break
         note(p)
         t0 = clock()
         res, again = _go(p), False
@@ -554,7 +561,7 @@ def prove(client, plan, display, verdict=None, launch=None, progress=None, sleep
         note({"steps": list(steps)})
     for p in offs:
         one(p, "off", p.get("alias") or "TV Off")
-    return {"steps": steps, "passed": sum(1 for s in steps if s["ok"]),
+    return {"steps": steps, "passed": sum(1 for s in steps if s["ok"]), "stopped": halted(),
             "sent": 0, "total": len(steps),                          # 1342: a shortcut sent to a confirmed-on device passed
             "tested": sum(1 for s in steps if s.get("tested")),
             "unconfirmed": sum(1 for s in steps if s.get("status") == "unconfirmed"),
