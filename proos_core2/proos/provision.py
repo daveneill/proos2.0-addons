@@ -519,6 +519,98 @@ def owner_password() -> str:
     return "Px-" + digest[:20]
 
 
+# ── REGISTER 2310 (Dave 2 Jan 2027): the Developer login follows the servicing secret ──────────────────────────────
+# A 2.0 image carries no servicing secret, so the box minted its own (register 449) and made the Developer login from it
+# — a password nobody can work out. When Dave puts his servicing secret into Core's hidden setting (owner_secret), Core
+# changes the Developer's password to the one tools/proos-servicing.html gives for this box. The platform refuses
+# admin_change_password to Core's own connection (owner only — register 1953, and its source), so Core signs in AS the
+# Developer with the password it made from its kept secret, and uses the platform's own "change my password" command
+# (config/auth_provider/homeassistant/change_password: current_password, new_password; any user, for themselves).
+DEV_SYNC_PATH = os.path.join(DATA_DIR, "developer_synced")
+
+
+def _derive(secret: str) -> str:
+    import hashlib
+    import hmac
+    return "Px-" + hmac.new(secret.encode(), _hardware_id().encode(), hashlib.sha256).hexdigest()[:20]
+
+
+def _dev_sign_in(password: str):
+    """The platform's own sign-in as the Developer. (base, access_token, refresh_token) or None when refused."""
+    from proos import proauth
+    for base, sv in proauth._bases():
+        cid = base.rstrip("/") + "/"
+        try:
+            flow = proauth._http(base, "/auth/login_flow", {"client_id": cid, "handler": ["homeassistant", None],
+                                                            "redirect_uri": cid}, token=sv)
+            step = proauth._http(base, "/auth/login_flow/" + flow["flow_id"], {
+                "client_id": cid, "username": OWNER_USERNAME, "password": password}, token=sv)
+            if step.get("type") != "create_entry":
+                return None                          # the platform answered: wrong password
+            tok = proauth._http(base, "/auth/token", {"grant_type": "authorization_code", "code": step["result"],
+                                                      "client_id": cid}, token=sv, form=True)
+            return base, tok.get("access_token"), tok.get("refresh_token"), sv
+        except Exception:  # noqa: BLE001 - transport: try the next door
+            continue
+    raise RuntimeError("the platform's sign-in did not answer")
+
+
+def _dev_sign_out(got):
+    """Revoke the sign-in this check made, so it leaves no session behind."""
+    try:
+        from proos import proauth
+        base, _a, refresh, sv = got
+        if refresh:
+            proauth._http(base, "/auth/token", {"action": "revoke", "token": refresh}, token=sv, form=True)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def sync_developer() -> str:
+    """Make the Developer's password the servicing page's answer for this box. Never raises; never logs a password."""
+    import hashlib
+    sec = os.environ.get("PROOS_OWNER_SECRET", "")
+    if not sec:
+        return "no servicing secret set"
+    try:
+        want = _derive(sec)
+        mark = hashlib.sha256(("2310|" + want).encode()).hexdigest()
+        try:
+            if open(DEV_SYNC_PATH, encoding="utf-8").read().strip() == mark:
+                return "already matches the servicing page"
+        except FileNotFoundError:
+            pass
+        got = _dev_sign_in(want)
+        if got:                                      # already right (an image that carried the secret)
+            _dev_sign_out(got)
+            _atomic_write(DEV_SYNC_PATH, mark)
+            return "already matches the servicing page"
+        try:
+            kept = open(OWNER_SECRET_PATH, encoding="utf-8").read().strip()
+        except FileNotFoundError:
+            kept = ""
+        if not kept:
+            return "the Developer's current password is not known to Core; nothing changed"
+        old = _derive(kept)
+        got = _dev_sign_in(old)
+        if not got:
+            return "the platform refused Core's sign-in as the Developer; nothing changed"
+        from proos.ha_ws import ws_command
+        try:
+            ws_command(got[0], got[1], "config/auth_provider/homeassistant/change_password",
+                       current_password=old, new_password=want)
+        finally:
+            _dev_sign_out(got)
+        check = _dev_sign_in(want)
+        if not check:
+            return "the platform did not take the new password; nothing changed"
+        _dev_sign_out(check)
+        _atomic_write(DEV_SYNC_PATH, mark)
+        return "changed to the servicing page's password"
+    except Exception as e:  # noqa: BLE001
+        return "not done: %s" % str(e)[:160]
+
+
 def _onboard_bases():
     # The platform by the Supervisor's own name first — public onboarding
     # needs no token and dodges the Supervisor→Core proxy, which doesn't
@@ -665,6 +757,10 @@ def auto_onboard(ws_call=None) -> dict:
                 # onboarded already — but make sure the installer got made
                 # (self-heal a partial onboard: owner created, installer skipped)
                 out["installer"] = _ensure_installer(ws_call)
+            if state == "done":
+                out["developer"] = sync_developer()                  # register 2310
+                print("  developer login (2310) · %s · hardware id for the servicing page: %s"
+                      % (out["developer"], _hardware_id()), flush=True)
             return out
         r = _http(base, "/api/onboarding/users", "POST", {
             "client_id": ONBOARD_CLIENT, "name": "ProOS Developer",

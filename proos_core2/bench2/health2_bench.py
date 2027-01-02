@@ -931,5 +931,65 @@ def _b2309b():
     return ('.filter((i) => this._proDev || i.domain === "proos")' in d and 'j.tier === "developer"' in d
             and 'fetchWithAuth("/api/proos/whoami")' in d and "this._proAll = repairs.issues;" in d)
 check(_b2309b(), "2309b · Health › Repairs (the page that is shown) lists platform notices for the Developer login only")
+def _b2310():
+    """2310: with the servicing secret set, Core makes the Developer's password the servicing page's answer — signing
+    in AS the Developer with the password it made from its kept secret and using the platform's own "change my
+    password" (admin_change_password is owner-only, 1953). Every sign-in it makes is revoked; a password never in what
+    it returns; nothing at all without the secret; once matched, nothing more."""
+    import tempfile, hashlib, hmac
+    from proos import provision as pv, proauth, ha_ws
+    d = tempfile.mkdtemp()
+    old = (pv.OWNER_SECRET_PATH, pv.DEV_SYNC_PATH, pv._hardware_id, proauth._bases, proauth._http, ha_ws.ws_command,
+           os.environ.get("PROOS_OWNER_SECRET"))
+    der = lambda sec: "Px-" + hmac.new(sec.encode(), b"cpu:10000000abcdef12", hashlib.sha256).hexdigest()[:20]
+    plat = {"pw": None, "signins": 0, "revoked": 0, "changes": []}
+    def http(base, path, payload=None, token=None, form=False, timeout=15):
+        if path == "/auth/login_flow":
+            return {"flow_id": "f"}
+        if path.startswith("/auth/login_flow/"):
+            ok = payload.get("username") == "developer" and payload.get("password") == plat["pw"]
+            return {"type": "create_entry", "result": "code"} if ok else {"type": "form", "errors": {"base": "invalid_auth"}}
+        if path == "/auth/token" and payload.get("action") == "revoke":
+            plat["revoked"] += 1; return {}
+        if path == "/auth/token":
+            plat["signins"] += 1; return {"access_token": "a", "refresh_token": "r"}
+        raise AssertionError(path)
+    def ws(base, token, t, timeout=10.0, **f):
+        plat["changes"].append((t, f))
+        if t == "config/auth_provider/homeassistant/change_password" and f.get("current_password") == plat["pw"]:
+            plat["pw"] = f["new_password"]; return None
+        raise RuntimeError("invalid_current_password")
+    try:
+        pv.OWNER_SECRET_PATH = os.path.join(d, "owner_secret"); pv.DEV_SYNC_PATH = os.path.join(d, "synced")
+        pv._hardware_id = lambda: "cpu:10000000abcdef12"
+        proauth._bases = lambda: [("http://homeassistant:80", "sv")]; proauth._http = http; ha_ws.ws_command = ws
+        os.environ.pop("PROOS_OWNER_SECRET", None)
+        open(pv.OWNER_SECRET_PATH, "w").write("minted-by-the-box")
+        plat["pw"] = der("minted-by-the-box")
+        r0 = pv.sync_developer()
+        a = r0 == "no servicing secret set" and plat["signins"] == 0
+        os.environ["PROOS_OWNER_SECRET"] = "daves-servicing-secret"
+        r1 = pv.sync_developer()
+        b = (r1 == "changed to the servicing page's password" and plat["pw"] == der("daves-servicing-secret")
+             and [c[0] for c in plat["changes"]] == ["config/auth_provider/homeassistant/change_password"]
+             and plat["revoked"] == plat["signins"] and plat["signins"] == 2)
+        n = plat["signins"]; r2 = pv.sync_developer()
+        c = r2 == "already matches the servicing page" and plat["signins"] == n
+        os.remove(pv.DEV_SYNC_PATH); r3 = pv.sync_developer()
+        e = r3 == "already matches the servicing page" and len(plat["changes"]) == 1 and plat["revoked"] == plat["signins"]
+        os.remove(pv.DEV_SYNC_PATH); os.remove(pv.OWNER_SECRET_PATH); plat["pw"] = "set-some-other-way"
+        r4 = pv.sync_developer()
+        g = r4.startswith("the Developer's current password is not known") and plat["pw"] == "set-some-other-way"
+        secret_free = all("Px-" not in x and "servicing-secret" not in x for x in (r0, r1, r2, r3, r4))
+        src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos", "provision.py")).read()
+        wired = ('out["developer"] = sync_developer()' in src and "admin_change_password\", user_id" not in src.split("def sync_developer")[1].split("\ndef ")[0])
+        return a and b and c and e and g and secret_free and wired
+    finally:
+        (pv.OWNER_SECRET_PATH, pv.DEV_SYNC_PATH, pv._hardware_id, proauth._bases, proauth._http, ha_ws.ws_command) = old[:6]
+        if old[6] is None:
+            os.environ.pop("PROOS_OWNER_SECRET", None)
+        else:
+            os.environ["PROOS_OWNER_SECRET"] = old[6]
+check(_b2310(), "2310 · with the servicing secret set, the Developer's password becomes the servicing page's answer (its own sign-in, revoked after; nothing without the secret)")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)
