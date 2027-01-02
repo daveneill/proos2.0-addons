@@ -11560,6 +11560,82 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(status, {"error": str(e), "kind": e.kind})
                 except Exception as e:
                     return self._send(500, {"error": str(e)})
+            if len(parts) in (3, 4) and parts[0] == "rooms" and parts[2] == "aitest":
+                # REGISTER 2315 (Dave 2 Jan 17:28/17:32/17:46): TEST THE ROOM, RUN BY ASSIST. POST …/aitest starts it,
+                # POST …/aitest/stop stops it. It stands where the room proof stands (GET …/prove shows it, POST
+                # …/prove/answer answers its question), so the Test the Room screen watches one place.
+                u = getattr(self, "_user", None)
+                if not (users and u and (u.get("is_admin") or u.get("is_owner")
+                                         or users.is_tech(u.get("id")))):
+                    return self._send(403, {"error": "installer access required"})
+                room = unquote(parts[1])
+                from proos import aitest as _ait
+                if len(parts) == 4:
+                    if parts[3] != "stop":
+                        return self._send(404, {"error": "not found"})
+                    return self._send(200, {"ok": _ait.stop(room)})
+                if not _assist:
+                    return self._send(503, {"error": "Assist is not running on this box"})
+                from proos import activitytest as _at_ai
+                proj = project.load()
+                rec = project._resolve_rec(proj, room) or {}
+                slug = rec.get("area_id") or room.lower().replace(" ", "_")
+                disp = rec.get("display") if isinstance(rec.get("display"), str) else None
+                acts = []
+                for a in (project.activities_status(_client, proj, room).get("activities") or []):
+                    eid = a.get("entity_id") or ""
+                    if not eid.startswith("script."):
+                        continue
+                    try:
+                        cfg = _at_ai.read_activity(_client, eid[7:])
+                        v = cfg.get("variables") or {}
+                        steps = [str(x.get("alias") or x.get("action") or "") for x in cfg.get("sequence") or []]
+                    except Exception:                    # noqa: BLE001
+                        v, steps = {}, []
+                    acts.append({"script": eid, "alias": a.get("label"), "kind": a.get("kind"),
+                                 "source": a.get("source_eid"), "tv_input": v.get("proos_tv_input"), "steps": steps})
+                if not acts:
+                    return self._send(400, {"error": "no activities yet — save the room in AV Setup first"})
+                try:
+                    devs = {d.get("id"): d for d in (_client.device_registry() or [])}
+                    ents = []
+                    for e in (_client.entity_registry() or []):
+                        area = e.get("area_id") or (devs.get(e.get("device_id")) or {}).get("area_id")
+                        if area == slug and str(e.get("entity_id", "")).split(".")[0] in _ait.DEVICE_DOMAINS \
+                                and not e.get("disabled_by"):
+                            ents.append(e["entity_id"])
+                except Exception:                        # noqa: BLE001
+                    ents = []
+                devices = []
+                for eid in ents:
+                    try:
+                        st = _client._req("GET", "/api/states/%s" % eid) or {}
+                    except Exception:                    # noqa: BLE001
+                        st = {}
+                    at = st.get("attributes") or {}
+                    devices.append({k: v for k, v in {
+                        "entity_id": eid, "name": at.get("friendly_name"), "state": st.get("state"),
+                        "source": at.get("source"), "source_list": (at.get("source_list") or [])[:40] or None,
+                        "options": (at.get("options") or [])[:40] or None, "app": at.get("app_name")}.items() if v})
+                uinfo = {"id": u.get("id"), "name": u.get("name"), "is_admin": bool(u.get("is_admin")),
+                         "is_owner": bool(u.get("is_owner")), "tech": bool(users and users.is_tech(u.get("id")))}
+                where = {"area_id": slug, "area_name": rec.get("area") or room, "confidence": "certain"}
+                off = next((a["script"] for a in acts if a.get("kind") == "tv_off"), None)
+
+                def _chat(text, session, job):
+                    return _assist.chat(_client, _ws_call, project, uinfo, text, session=session,
+                                        home_name=_ASSIST_HOME_NAME, ma=_ma, where=where,
+                                        awareness=_assist_awareness(), mcp=_mcp_client(),
+                                        on_runner=lambda r: setattr(r, "aitest", job), tapped_yes=True)
+
+                def _rest():
+                    if off:
+                        _client._req("POST", "/api/services/script/turn_on", {"entity_id": off})
+
+                prefix = "proos_%s" % slug
+                ok, err = _ait.start(_proof_runs, _proof_lock, room, slug, prefix, ents, _chat, _rest,
+                                     _ait.brief(where["area_name"], slug, disp, acts, devices), who=u.get("name") or "installer")
+                return self._send(200 if ok else 409, {"ok": ok, "state": "running"} if ok else {"error": err})
             if len(parts) == 4 and parts[0] == "rooms" and parts[2] == "prove" and parts[3] == "answer":
                 # REGISTER 1568: the installer's answer to the question the running proof is standing on. {id, yes}.
                 u = getattr(self, "_user", None)

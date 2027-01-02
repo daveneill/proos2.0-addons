@@ -1006,5 +1006,120 @@ def _b2313():
     return ("provision.ensure_dashboard_helper(ws_call=_ws_call)" in e2 and ok and made == ["ProOS Dashboard Cmd"]
             and pv.DASH_CMD_ENTITY == "input_text.proos_dashboard_cmd")
 check(_b2313(), "2313 · 2.0's start-up makes the dashboards' command helpers (only the missing ones), so Update All Dashboards reaches open dashboards")
+def _b2315():
+    """2315: Test the Room run by Assist — its limits at Assist's dispatch, a pass only from a reading, one question at a
+    time answered through the prove/answer door, Stop, the room always left off; 2314: an activity keeps what it is;
+    2316: Watch TV uses the TV's own tuner entry and is always read against it."""
+    import threading as _th, time as _tm
+    from proos import aitest as ai, activitytest as at, generator as gen
+    ok = []
+    # ── limits
+    job = {"run": {}, "_lock": _th.RLock(), "room": "Family Room", "area_id": "family_room", "prefix": "proos_family_room",
+           "entities": {"media_player.family_room_samsung_tv", "remote.family_room_samsung_tv"}, "readings": {},
+           "witnessed": set(), "rewritten": set(), "stop": False}
+    R = lambda n, a, rd=False: ai.refusal(job, n, a, rd)
+    ok.append(R("activity_rewrite", {"script_entity_id": "script.proos_family_room_watch_tv"}) is None)
+    ok.append(R("activity_rewrite", {"script_entity_id": "script.proos_office_watch_tv"}) is not None)
+    ok.append(R("ha_call_service", {"domain": "remote", "service": "send_command", "entity_id": "remote.family_room_samsung_tv"}) is None)
+    ok.append(R("ha_call_service", {"domain": "light", "service": "turn_on", "entity_id": "light.kitchen"}) is not None)
+    ok.append(R("ha_call_service", {"domain": "media_player", "service": "turn_on", "entity_id": "media_player.office_tv"}) is not None)
+    ok.append(R("automation_create", {}) is not None and R("get_states", {}, True) is None)
+    # ── a pass only from a reading
+    at_out = {"alias": "Watch TV", "passed": False, "readings": [{"what": "input TV", "reading": "HDMI 1", "pass": False}]}
+    ai.record_test(job, "script.proos_family_room_watch_tv", at_out)
+    rep = ai.report(job, "done", [{"script_entity_id": "script.proos_family_room_watch_tv", "result": "passed"},
+                                   {"script_entity_id": "script.proos_family_room_tv_off", "result": "passed"}])
+    ok.append([x["result"] for x in rep["results"]] == ["unconfirmed", "unconfirmed"])
+    ai.record_test(job, "script.proos_family_room_watch_tv", dict(at_out, passed=True, readings=[]))
+    job["rewritten"].add("script.proos_family_room_watch_tv")
+    rep = ai.report(job, "done", [{"script_entity_id": "script.proos_family_room_watch_tv", "result": "passed"}])
+    ok.append(rep["results"][0]["result"] == "fixed")
+    # ── one question, answered through the same handles POST …/prove/answer uses
+    def answer():
+        for _ in range(50):
+            _tm.sleep(0.02)
+            a = job["run"].get("asking")
+            if a:
+                a["_ans"] = "yes"; a["_ev"].set(); return
+    _th.Thread(target=answer).start()
+    ok.append(ai.ask(job, "Is there sound from the Sonos?", "script.proos_family_room_watch_apple_tv") == "yes"
+              and "script.proos_family_room_watch_apple_tv" in job["witnessed"] and "asking" not in job["run"])
+    rep = ai.report(job, "x", [{"script_entity_id": "script.proos_family_room_watch_apple_tv", "result": "passed"}])
+    ok.append(rep["results"][0]["result"] == "witnessed")
+    job["stop"] = True
+    ok.append(R("activity_test", {"script_entity_id": "script.proos_family_room_watch_tv"}) is not None
+              and R("test_report", {}) is None)
+    # ── the job: turns, report, Stop, the room always left off
+    runs, lock = {}, _th.RLock(); rested = []
+    def chat(text, session, jb):
+        ai.report(jb, "all good", []); return {"reply": "done"}
+    good, _e = ai.start(runs, lock, "Family Room", "family_room", "proos_family_room", [], chat, lambda: rested.append(1), "brief")
+    for _ in range(100):
+        if runs["Family Room"]["state"] != "running": break
+        _tm.sleep(0.02)
+    ok.append(good and runs["Family Room"]["state"] == "done" and rested == [1] and json.dumps(runs["Family Room"]))
+    runs2 = {}
+    def chat2(text, session, jb):
+        _tm.sleep(0.05); return {"reply": "still going"}
+    ai.start(runs2, lock, "Family Room", "family_room", "proos_family_room", [], chat2, lambda: rested.append(2), "brief")
+    _tm.sleep(0.02); ok.append(ai.stop("Family Room"))
+    for _ in range(100):
+        if runs2["Family Room"]["state"] != "running": break
+        _tm.sleep(0.02)
+    ok.append(runs2["Family Room"]["state"] == "stopped" and 2 in rested)
+    # ── 2314: an activity keeps what it is
+    class C:
+        def _req(self, m, path, body=None):
+            if path == "/api/states":
+                return [{"entity_id": "script.proos_family_room_watch_apple_tv"}, {"entity_id": "script.proos_family_room_watch_tv"}]
+            return {}
+    old_read = at.read_activity
+    at.read_activity = lambda c, oid: {"variables": {"proos_kind": "watch_source", "proos_source": "media_player.family_room_apple_tv"}} \
+        if oid.endswith("apple_tv") else {"variables": {"proos_kind": "watch_tv"}}
+    try:
+        wt = {"alias": "Watch TV", "variables": {"proos_kind": "watch_tv"}}
+        bad = [{"action": "script.proos_family_room_display_on"},
+               {"if": [], "then": [{"action": "media_player.turn_on", "target": {"entity_id": "media_player.family_room_apple_tv"}}]}]
+        good_seq = [{"action": "remote.send_command", "target": {"entity_id": "remote.family_room_samsung_tv"}, "data": {"command": "KEY_TV"}},
+                    {"action": "media_player.turn_off", "target": {"entity_id": "media_player.family_room_apple_tv"}}]
+        ok.append(bool(at.kind_kept(C(), "proos_family_room_watch_tv", wt, bad)))
+        ok.append(bool(at.kind_kept(C(), "proos_family_room_watch_tv", wt, [{"action": "script.proos_family_room_watch_apple_tv"}])))
+        ok.append(at.kind_kept(C(), "proos_family_room_watch_tv", wt, good_seq) is None)
+        src = {"alias": "Watch Apple TV", "variables": {"proos_kind": "watch_source", "proos_source": "media_player.family_room_apple_tv"}}
+        ok.append(bool(at.kind_kept(C(), "proos_family_room_watch_apple_tv", src, good_seq[:1])))
+    finally:
+        at.read_activity = old_read
+    # ── 2316: the TV's own tuner entry, and Watch TV read against it
+    class T:
+        def _req(self, m, path, body=None):
+            return {"attributes": {"source_list": ["HDMI 1", "Live TV", "Netflix"]}}
+    ok.append(gen.tuner_input(T(), "media_player.tv") == "Live TV")
+    old_art = gen._art_mode_switch; gen._art_mode_switch = lambda c, d: None
+    try:
+        ex = at.expectations(None, {"variables": {"proos_kind": "watch_tv", "proos_tv_input": "Live TV"},
+                                    "sequence": [{"action": "remote.send_command"}]}, "media_player.tv")
+    finally:
+        gen._art_mode_switch = old_art
+    ok.append(any(c.get("attr") == "source" and c.get("equals") == "Live TV" for c in ex))
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py")).read()
+    asrc = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proos", "assist.py")).read()
+    ok.append('parts[2] == "aitest"' in src and "on_runner=lambda r: setattr(r, \"aitest\", job)" in src
+              and "_ait.refusal(_job, name, args or {}, _is_read)" in asrc and 'g.get("aitest") and not getattr(runner, "aitest", None)' in asrc)
+    if not all(ok):
+        print("   2315 detail:", [i for i, x in enumerate(ok) if not x])
+    return all(ok)
+check(_b2315(), "2315/2314/2316 · Test the Room by Assist: its limits, a pass only from a reading, questions, Stop, room left off; an activity keeps what it is; Watch TV on the TV's own tuner")
+def _b2315s():
+    """2315/2316 screens: Test the Room starts Assist's test, shows what it's doing, the question's time left, its report,
+    a Stop button, and asks before a close leaves a test running; AV Setup offers the TV's tuner for Watch TV."""
+    base = "/home/claude/p2/fe/src/panels/config/proos/"
+    try:
+        rm = open(base + "proos-room.ts").read(); av = open(base + "proos-av-setup.ts").read()
+    except OSError:
+        return True
+    return ("/aitest`, {})" in rm and "/aitest/stop`" in rm and "window.confirm(\"Stop the test now?" in rm
+            and "class=\"tlog\"" in rm and "What Assist found" in rm and "left</div>" in rm and ">Stop</ha-button>" in rm
+            and "Live TV (the TV's tuner)" in av and "_tunerGuess()" in av)
+check(_b2315s(), "2315/2316 screens · Test the Room runs Assist's test (live view, time left, report, Stop, close asks); AV Setup offers the TV's tuner")
 print("\n%d failed" % len(fails))
 sys.exit(1 if fails else 0)

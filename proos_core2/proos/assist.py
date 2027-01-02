@@ -1134,6 +1134,28 @@ TOOLS = [
          "script_entity_id": {"type": "string"},
          "consented": {"type": "boolean", "description": "the person said yes to testing exactly this, now"}},
          "required": ["script_entity_id", "consented"]}},
+    # ── REGISTER 2315: TEST THE ROOM, RUN BY ASSIST — offered only while a test runs (gate "aitest") ──────────────────
+    {"name": "test_note",
+     "description": "Test the Room: say in a few plain words what you are about to test (shown live to the installer).",
+     "input_schema": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}},
+    {"name": "ask_installer",
+     "description": "Test the Room: ask the installer ONE short yes/no question that no device reading can answer (a "
+                    "picture, the sound), naming the activity. Waits for their answer: yes / no / no answer / stopped.",
+     "input_schema": {"type": "object", "properties": {
+         "question": {"type": "string"},
+         "script_entity_id": {"type": "string", "description": "the activity the question is about"}},
+         "required": ["question"]}},
+    {"name": "test_report",
+     "description": "Test the Room: finish with one result per scenario and a short plain summary of what you tested, "
+                    "what you changed and why. A result of passed or fixed stands only if this test's own reading "
+                    "passed; witnessed only if the installer said yes.",
+     "input_schema": {"type": "object", "properties": {
+         "summary": {"type": "string"},
+         "results": {"type": "array", "items": {"type": "object", "properties": {
+             "scenario": {"type": "string"}, "script_entity_id": {"type": "string"},
+             "result": {"type": "string", "enum": ["passed", "fixed", "witnessed", "unconfirmed", "failed"]},
+             "note": {"type": "string"}}}}},
+         "required": ["summary", "results"]}},
     {"name": "room_on",
      "description": "Turn a room's lights, switches and fans ON, skipping the installer's "
                     "power-protect list. AV is NOT started — starting a room means choosing an "
@@ -1821,6 +1843,7 @@ TOOLS = [
 # home: add an alarm panel and the assistant gains security tools, remove the
 # last lock and lock tools vanish — nothing hardcoded per site.
 _TOOL_GATES = {
+    "test_note": {"aitest": True}, "ask_installer": {"aitest": True}, "test_report": {"aitest": True},   # 2315
     "platform_control_enable": {"pro": True},
     "switch_port":  {"pro": True},           # register 1222: switching a switch port is a professional's tool
     "room_record":  {"pro": True},
@@ -2224,6 +2247,8 @@ def _active_tools(runner) -> list:
                 continue
         g = _TOOL_GATES.get(t["name"])
         if g:
+            if g.get("aitest") and not getattr(runner, "aitest", None):
+                continue                  # 2315: Test the Room's own tools exist only while a test runs
             if g.get("pro") and not (pro or home):
                 continue
             if g.get("engine") and not getattr(runner, "ma", None):
@@ -2751,7 +2776,8 @@ _PLATFORM_FIRST_KEEP = {"scene_dashboard", "rooms_overview", "room_activity", "r
                         # learned. The platform has no memory of a person, of a past conversation or of this house:
                         # exactly what Assist is here to add.
                         "memory_get", "memory_set", "history_search",
-                        "knowledge_search", "knowledge_read", "knowledge_write"}
+                        "knowledge_search", "knowledge_read", "knowledge_write",
+                        "test_note", "ask_installer", "test_report"}   # 2315: only while a test runs (their gate)
 # REGISTER 1540 (Dave 28 Nov 2026 15:49 "2. yes" — to "give the AI the music tool as a tenth kept tool"): music_search_play.
 # The platform cannot search a streaming service on a Sonos or HEOS speaker at all (1519, read from its own pages), so a music
 # request that reached the AI itself ("Put some music on" — the Office run 1520: it started nothing and turned the volume up)
@@ -3258,6 +3284,17 @@ class ToolRunner:
         return out
 
     def run(self, name: str, args: dict):
+        _job = getattr(self, "aitest", None)
+        if _job is not None:
+            # REGISTER 2315: while Test the Room runs, its limits are kept HERE, not by the model
+            from . import aitest as _ait
+            _is_read = name in _READ_TOOLS
+            if not _is_read and not getattr(self, "t_" + name, None):
+                _m = next((t for t in self._mcp_list() if t.get("name") == name), None)
+                _is_read = bool(_m and _m.get("read_only"))
+            _ref = _ait.refusal(_job, name, args or {}, _is_read)
+            if _ref is not None:
+                return _ref
         if (getattr(self, "user", None) or {}).get("engine"):
             # enforced again at dispatch (ruling, 5 Oct 2026): a name arriving out of
             # thin air obeys it too; a platform READ passes through _run_mcp's own law
@@ -3571,11 +3608,46 @@ class ToolRunner:
             return {"error": str(e)}
         self.actions.append({"tool": "activity_rewrite", "target": eid})
         self._audit("activity_rewrite", entity=eid, why=str(args.get("why"))[:300])
+        _job = getattr(self, "aitest", None)
+        if _job is not None:                           # 2315: shown live, and the report says it was fixed
+            from . import aitest as _ait
+            _job["rewritten"].add(eid)
+            _ait.log(_job, "changed", "%s — %s" % (out.get("alias") or eid, str(args.get("why"))[:240]))
         out["next"] = "test it with activity_test after the person says yes"
         return out
 
+    # ── REGISTER 2315: Test the Room's own tools ──────────────────────────────────────────────────────────────────────
+    def t_test_note(self, args):
+        from . import aitest as _ait
+        job = getattr(self, "aitest", None)
+        if job is None:
+            return {"error": "no test is running"}
+        _ait.log(job, "note", args.get("text") or "")
+        return {"ok": True}
+
+    def t_ask_installer(self, args):
+        from . import aitest as _ait
+        job = getattr(self, "aitest", None)
+        if job is None:
+            return {"error": "no test is running"}
+        q = str(args.get("question") or "").strip()
+        if not q:
+            return {"error": "a question is needed"}
+        return {"answer": _ait.ask(job, q, str(args.get("script_entity_id") or "") or None)}
+
+    def t_test_report(self, args):
+        from . import aitest as _ait
+        job = getattr(self, "aitest", None)
+        if job is None:
+            return {"error": "no test is running"}
+        return _ait.report(job, args.get("summary"), args.get("results"))
+
     def t_activity_test(self, args):
         from . import activitytest as _at
+        _job = getattr(self, "aitest", None)
+        if _job is not None:
+            args = dict(args or {}, consented=True)     # 2315: the installer pressed Start on Test the Room — their yes
+            self.consent_ok = True
         if args.get("consented") and not getattr(self, "consent_ok", False):
             return {"error": _CONSENT_UNPROVEN}
         if not args.get("consented"):
@@ -3591,6 +3663,9 @@ class ToolRunner:
             out = _at.run(self.client, eid, disp)
         except Exception as e:  # noqa: BLE001
             return {"error": str(e)}
+        if _job is not None:
+            from . import aitest as _ait
+            _ait.record_test(_job, eid, out)
         self.actions.append({"tool": "activity_test", "target": eid})
         self._audit("activity_test", entity=eid, consent="person-answered", passed=out.get("passed"))
         return out

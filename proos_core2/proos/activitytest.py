@@ -80,6 +80,84 @@ def read_activity(client, oid: str) -> dict:
     return cfg
 
 
+# ── REGISTER 2314/2315 (Dave 2 Jan 2027 17:32): AN ACTIVITY KEEPS WHAT IT IS ─────────────────────────────────────────
+# Assist turned the Family Room's Watch TV (the TV's own live TV) into an Apple TV activity, and the test passed it —
+# because the test reads an activity against its OWN steps. So what an activity is, is enforced here, for every rewrite.
+_OFF_ACTIONS = ("media_player.turn_off", "media_player.media_stop", "media_player.media_pause", "remote.turn_off",
+                "media_player.volume_mute")
+
+
+def _actions(seq):
+    """Every (action, [entity ids]) in a script's steps, nested ones (if/then/else, repeat, parallel, choose) too."""
+    out = []
+
+    def ids(x):
+        if isinstance(x, str):
+            return [x]
+        return [i for i in x if isinstance(i, str)] if isinstance(x, list) else []
+
+    def walk(node):
+        if isinstance(node, list):
+            for n in node:
+                walk(n)
+        elif isinstance(node, dict):
+            act = node.get("action") or node.get("service")
+            if isinstance(act, str):
+                t = node.get("target") or {}
+                e = ids(t.get("entity_id") if isinstance(t, dict) else None) + ids(node.get("entity_id")) + \
+                    ids((node.get("data") or {}).get("entity_id") if isinstance(node.get("data"), dict) else None)
+                out.append((act, e))
+            for v in node.values():
+                if isinstance(v, (list, dict)):
+                    walk(v)
+    walk(seq)
+    return out
+
+
+def _room_sources(client, oid):
+    """The room's source devices — read from its own Watch <source> activities (proos_source)."""
+    i = max(oid.rfind("_watch_"), oid.rfind("_tv_off"))
+    prefix = oid[:i] if i > 0 else oid
+    found = {}
+    try:
+        for st in client._req("GET", "/api/states") or []:
+            eid = str(st.get("entity_id") or "")
+            if eid.startswith("script.%s_watch_" % prefix):
+                try:
+                    src = _vars(read_activity(client, eid[7:])).get("proos_source")
+                except Exception:             # noqa: BLE001
+                    src = None
+                if src:
+                    found[src] = eid
+    except Exception:                         # noqa: BLE001
+        pass
+    return prefix, found
+
+
+def kind_kept(client, oid, cfg, sequence):
+    """None when the new steps are still the same activity; else the reason, in words the installer reads."""
+    v = _vars(cfg)
+    kind = v.get("proos_kind")
+    own = v.get("proos_source")
+    prefix, sources = _room_sources(client, oid)
+    acts = _actions(sequence)
+    name = cfg.get("alias") or oid
+    for act, ents in acts:
+        if act.startswith("script.%s_watch_" % prefix) and kind in ("watch_tv", "tv_off"):
+            return "%s may not run a Watch activity (%s) — it would become a different activity" % (name, act)
+        if act.startswith("script.%s_watch_" % prefix) and kind == "watch_source" and act != "script." + oid:
+            return "%s may not run another Watch activity (%s)" % (name, act)
+        for e in ents:
+            if e in sources and e != own and act not in _OFF_ACTIONS:
+                what = "the TV's own live TV" if kind == "watch_tv" else ("turning the room off" if kind == "tv_off"
+                                                                          else "watching %s" % own)
+                return ("%s is %s — it may not turn on, wake or switch to %s (%s). It may only rest it."
+                        % (name, what, e, act))
+    if kind == "watch_source" and own and not any(own in ents for _a, ents in acts):
+        return "%s must still use its own source, %s" % (name, own)
+    return None
+
+
 def rewrite(client, oid: str, sequence, why: str = "") -> dict:
     """New steps for an existing ProOS activity — same script, same name, same markers."""
     oid = str(oid or "").replace("script.", "", 1).strip()
@@ -88,6 +166,9 @@ def rewrite(client, oid: str, sequence, why: str = "") -> dict:
         raise ValueError("sequence must be the activity's list of steps, as the platform's script editor writes them")
     if any(str(s.get("action") or "") == "script." + oid for s in sequence):
         raise ValueError("an activity cannot run itself")
+    _why_not = kind_kept(client, oid, cfg, sequence)          # 2314/2315: an activity keeps what it is
+    if _why_not:
+        raise ValueError(_why_not)
     if _gen.owner(cfg) == "installer":
         # REGISTER 1554 (Dave 28 Nov 18:08: "it cant get over ridden if edited by installer"): not by Save Room, and not here.
         raise ValueError("the installer edited %s by hand, so it is left as they made it — it can be put back to the "
@@ -148,6 +229,10 @@ def expectations(client, cfg, display=None) -> list:
             add({"entity_id": e, "what": "it is off", "state_in": list(ASLEEP)})
         elif e and act in ("switch.turn_on", "switch.turn_off"):
             add({"entity_id": e, "what": "switched %s" % act.split("_")[-1], "state_in": [act.split("_")[-1]]})
+    if kind == "watch_tv" and display and not any(c["entity_id"] == display and c.get("attr") == "source" for c in out):
+        # 2315: Watch TV is the TV's own live TV — read its input whatever road the steps take to get there
+        tv_in = str(v.get("proos_tv_input") or "TV")
+        add({"entity_id": display, "what": "input %s" % tv_in, "attr": "source", "equals": tv_in})
     return out
 
 

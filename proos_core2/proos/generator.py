@@ -141,6 +141,21 @@ def _content_hash(cfg: dict) -> str:
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
 
 
+_TUNER_NAMES = ("tv", "live tv", "digital tv", "dtv", "antenna", "aerial", "tuner", "freeview", "air", "digitaltv")
+
+
+def tuner_input(client, display):
+    """2316: the display's own source-list entry for its built-in tuner (live TV), or None when it lists none."""
+    try:
+        st = client._req("GET", "/api/states/%s" % display) or {}
+    except Exception:                                  # noqa: BLE001
+        return None
+    for name in (st.get("attributes") or {}).get("source_list") or []:
+        if str(name).strip().lower() in _TUNER_NAMES:
+            return name
+    return None
+
+
 def _assist_owned(cfg) -> bool:
     """REGISTER 1338 (Dave 14 Nov 07:02 "Yes"): an activity Assist has rebuilt (proos_built_by) or tested (proos_tested)
     for this room is never written over or removed by the generator — not by a sync, not by Regenerate. The generator
@@ -672,7 +687,9 @@ def build_room_scripts(client, cluster, commissioning=None) -> dict:
 
     # Watch TV -- only when the display itself is committed as a source.
     if cluster.display_is_source:
-        tv_source_input = cluster.display_input or "TV"
+        # 2316 (Dave 2 Jan 17:49: "if we say the TV is a source then its not just the apps its the inbuilt live tv tuner"):
+        # the tuner entry the installer chose in AV Setup; else the TV's own entry that names its tuner; "TV" last.
+        tv_source_input = cluster.display_input or tuner_input(client, disp) or "TV"
         oid = f"{PROOS_PREFIX}_{area_slug}_watch_tv"
         seq = [display_on_step, _input_step(tv_source_input)]
         seq += _audio_fire_steps(broadcast=True)
@@ -681,7 +698,7 @@ def build_room_scripts(client, cluster, commissioning=None) -> dict:
             "icon": "mdi:television-classic",
             "mode": "restart",
             "description": "Turns on the room and switches to the TV's own input.",
-            "variables": _marker("watch_tv", audio, cluster.area, room_slug(cluster)),
+            "variables": {**_marker("watch_tv", audio, cluster.area, room_slug(cluster)), "proos_tv_input": tv_source_input},
             "sequence": seq,
         }
 
